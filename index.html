@@ -588,7 +588,7 @@
   </div>
   <input type="file" id="mediaInput" accept="image/png,image/jpeg,image/gif,image/webp,image/heic,image/heif,video/*" multiple>
   <div class="info" id="clipInfo">まだ素材がありません</div>
-  <div class="info">取り込んだ素材は下の素材プールに並びます。素材を選んで「＋ 追加」を押すと、タイムラインの末尾に順番に入ります。同じ素材を何回でも追加できます。<br>クリップ行は左端の「＋」で増やせます。クリップ帯を上の行へ上下ドラッグ（またはクリップ設定の「行」）で移すと、下の行の動画・写真の上に小さく重なって表示されます（プレビューでドラッグして位置、2本指／ホイールで大きさ。クリップ設定でも調整可）。重ねた動画の音はそのクリップの音量・ミュート・フェード設定どおりに重なります。切り替え効果は本編（1行目）だけに効きます。</div>
+  <div class="info">取り込んだ素材は下の素材プールに並びます。素材を選んで「＋ 追加」を押すと、タイムラインの末尾に順番に入ります。同じ素材を何回でも追加できます。<br>クリップ行は元の行（クリップ）の左端の「＋」で増やせます（押すたびにクリップ2、クリップ3…がその下にできます）。クリップ帯を下の行（クリップ2以降）へ上下ドラッグ（またはクリップ設定の「行」）で移すと、本編の動画・写真の上に小さく重なって表示されます（番号が大きいほど前面。プレビューでドラッグして位置、2本指／ホイールで大きさ。クリップ設定でも調整可）。重ねた動画の音はそのクリップの音量・ミュート・フェード設定どおりに重なります。切り替え効果は本編（1行目）だけに効きます。</div>
 <aside class="card" id="poolCard">
   <h2>🗂 素材プール</h2>
   <div id="assetPool"><div id="poolEmpty">取り込んだ写真・動画がここに並びます。選んで「＋ 追加」でタイムラインへ入れます。</div></div>
@@ -833,7 +833,7 @@
 </div></div>
 <div class="card" data-cat="stamp">
   <div class="panelHead"><h2>5. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ」行の帯ドラッグで開始位置、右端で長さ、上下ドラッグでスタンプ行どうしの行移動、選択してDeleteキーで削除できます。文字・効果・スタンプはそれぞれ別の行に表示され、各行の左端の「＋」でそのカテゴリの行を増やして同じタイミングの帯を分けられます（行は表示のみで、重なり順は変わりません）。<br>スタンプのジャンルは「可愛い」62種と「吹き出し」48種と「ウォーターマーク」24種です。吹き出しは中が白いので、文字を重ねて使えます。飾り枠（フィルム）は下のメニュー「飾り枠」から追加できます。端末の絵文字ではないため、どの端末でも同じ見た目になります。<br><b>重なり順（後面→前面）：クリップ／無地背景 → 画面効果 → 飾り枠 → スタンプ → 文字（最前面）</b>。文字は常にスタンプより前に表示されます。スタンプ同士は、下の一覧で<b>上が前面・下が後面</b>です。各スタンプの「↑ 前面へ」「↓ 後面へ」で一つずつ入れ替えられます（新しく追加したスタンプが一番前面に入ります）。</div>
+  <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ」行の帯ドラッグで開始位置、右端で長さ、上下ドラッグでスタンプ行どうしの行移動、選択してDeleteキーで削除できます。文字・効果・スタンプはそれぞれ別の行に表示され、元の行の左端の「＋」でそのカテゴリの行を下に増やして（スタンプ2、スタンプ3…）同じタイミングの帯を分けられます（行は表示のみで、重なり順は変わりません）。<br>スタンプのジャンルは「可愛い」62種と「吹き出し」48種と「ウォーターマーク」24種です。吹き出しは中が白いので、文字を重ねて使えます。飾り枠（フィルム）は下のメニュー「飾り枠」から追加できます。端末の絵文字ではないため、どの端末でも同じ見た目になります。<br><b>重なり順（後面→前面）：クリップ／無地背景 → 画面効果 → 飾り枠 → スタンプ → 文字（最前面）</b>。文字は常にスタンプより前に表示されます。スタンプ同士は、下の一覧で<b>上が前面・下が後面</b>です。各スタンプの「↑ 前面へ」「↓ 後面へ」で一つずつ入れ替えられます（新しく追加したスタンプが一番前面に入ります）。</div>
   <div class="row" style="margin-top:8px"><label>ジャンル <select id="stampGenre" aria-label="スタンプのジャンル"></select></label></div>
   <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp"></div>
   <div id="stampList" data-lock-track="stamp"></div>
@@ -865,7 +865,7 @@
   <div class="info" style="line-height:1.9">
   1. 「クリップ」で素材を取り込み、素材プールで選んで「＋ 追加」<br>
   2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。<br>
-  行：文字・効果・スタンプはそれぞれ別の行に表示されます。同じカテゴリで同じタイミングに重なる帯は、その行の左端の「＋」でそのカテゴリの行を増やし、帯を上下にドラッグして同じカテゴリの別の行へ分けてください（PCでは帯を選んでAlt＋↑↓でも行移動。行は表示のみで、プレビュー・書き出しの重なり順は変わりません）。行の「×」でその行を消すと、中の帯は1つ下の行へ移ります（帯自体は消えません）。クリップも「＋」で行を増やせて、上の行のクリップは下の行の上に小さく重なって表示されます（写真を動画の上に重ねる等）。重ねたクリップは横ドラッグで開始位置、プレビューでドラッグして位置、2本指／ホイールで大きさを変えられます。重ねた動画の音は各クリップの音量・ミュート・フェード設定どおりに重なり、切り替え効果は本編（1行目）だけに効きます（重ねクリップは短いフェードで出入りします）。ロック中のトラックの帯は行移動できず、その帯を含む行の削除もできません（空の行の追加はできます）<br>赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したクリップ（無地背景含む）の直後の境目だけ個別に設定できます<br>
+  行：文字・効果・スタンプはそれぞれ別の行に表示されます。同じカテゴリで同じタイミングに重なる帯は、元の行の左端の「＋」でそのカテゴリの行を下に増やし（効果2、効果3…。＋は元の行についたままです）、帯を上下にドラッグして同じカテゴリの別の行へ分けてください（PCでは帯を選んでAlt＋↑↓でも行移動。行は表示のみで、プレビュー・書き出しの重なり順は変わりません）。追加した行の「×」でその行を消すと、中の帯は1つ下の行へ移ります（最後の行を消した場合は1つ上の行へ。帯自体は消えません）。クリップも元の行の「＋」で行を下に増やせて、クリップ2以降のクリップは本編の上に小さく重なって表示されます（番号が大きいほど前面。写真を動画の上に重ねる等）。重ねたクリップは横ドラッグで開始位置、プレビューでドラッグして位置、2本指／ホイールで大きさを変えられます。重ねた動画の音は各クリップの音量・ミュート・フェード設定どおりに重なり、切り替え効果は本編（1行目）だけに効きます（重ねクリップは短いフェードで出入りします）。ロック中のトラックの帯は行移動できず、その帯を含む行の削除もできません（空の行の追加はできます）<br>赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したクリップ（無地背景含む）の直後の境目だけ個別に設定できます<br>
   3. 文字はプレビューでドラッグ移動、ピンチで大きさ、丸ハンドルで回転。改行できます<br>
   4. BGM・効果音はフリー素材（商用OK・クレジット不要）も使えます。フェード設定あり<br>
   5. 飾り枠（フィルム）は下部メニュー「飾り枠」から追加できます（選択できる出力サイズごとに用意した枠で、動画は枠の内側に収まり、穴からは見えません）。帯を選択してDeleteキーで削除。「もとに戻す」（Ctrl+Z）で復元できます<br>
@@ -1185,7 +1185,7 @@ function addTimelineRow(kind) { // kind: 'clip'|'text'|'effect'|'stamp'
   if (kind === "clip") {
     if (clipRowCount >= MAX_CLIP_ROWS) { showToast("クリップの行は" + MAX_CLIP_ROWS + "行までです", false); return; }
     clipRowCount++;
-    logMsg("クリップの行を追加しました（" + clipRowCount + "行。上の行のクリップが下の行の上に重なって表示されます。帯を上下にドラッグして行を移せます）");
+    logMsg("クリップの行を追加しました（クリップ" + clipRowCount + "行が元の行の下にできました。クリップ2以降のクリップが本編の上に重なって表示され、番号が大きいほど前面です。帯を上下にドラッグして行を移せます）");
     showToast("クリップ行を追加しました（帯を上下ドラッグで移動）", true);
   } else {
     const label = OVERLAY_ROW_LABELS[kind];
@@ -1194,8 +1194,9 @@ function addTimelineRow(kind) { // kind: 'clip'|'text'|'effect'|'stamp'
       showToast(label + "の行は" + MAX_OVERLAY_ROWS + "行までです", false); return;
     }
     setOverlayRowCount(kind, overlayRowCountOf(kind) + 1);
-    logMsg(label + "の行を追加しました（" + label + "は" + overlayRowCountOf(kind) +
-      "行。帯を上下にドラッグして" + label + "の行どうしを移せます。表示順は変わりません）");
+    logMsg(label + "の行を追加しました（" + label + overlayRowCountOf(kind) +
+      "行が元の行の下にできました。帯を上下にドラッグして" + label +
+      "の行どうしを移せます。重なり順は変わりません）");
     showToast(label + "行を追加しました（帯を上下ドラッグで移動）", true);
   }
   updateInfo(); drawFrame(currentT);
@@ -1208,32 +1209,44 @@ function addTimelineRow(kind) { // kind: 'clip'|'text'|'effect'|'stamp'
 }
 function deleteTimelineRow(kind, row) { // kind: 'clip'|'text'|'effect'|'stamp'
   if (playing || exporting) return;
+  let movedToBelow = true; // 削除した行の帯の移動先（最後の行を消したときだけ上）
   if (kind === "clip") {
     if (clipRowCount <= 1 || row <= 0) return;
-    // 中・上の行にクリップがあるときだけロックで止める（空行の削除は表示のみ）
+    // その行以降にクリップがあるときだけロックで止める（空行の削除は表示のみ）
     if (isTrackLocked("clip") &&
         clips.some(c => rowOf(c.row, MAX_CLIP_ROWS) >= row)) { notifyLocked("clip"); return; }
+    // 帯は1つ下の行へ移す（最後の行なら1つ上）。下の行は詰めて番号を繰り上げるため、
+    // 下へ移した帯の新しい行番号は削除した行と同じ番号になる
+    const isLast = row >= clipRowCount - 1;
+    movedToBelow = !isLast;
     clips.forEach(c => { const r = rowOf(c.row, MAX_CLIP_ROWS);
-      if (r === row) c.row = row - 1; else if (r > row) c.row = r - 1; });
+      if (r === row) c.row = isLast ? row - 1 : row; else if (r > row) c.row = r - 1; });
     clipRowCount--;
-    logMsg("クリップの行を削除しました（その行のクリップは1つ下の行へ移り、上の行は詰めました）");
+    logMsg("クリップの行を削除しました（その行のクリップは" +
+      (isLast ? "1つ上の行へ移りました）"
+              : "1つ下の行へ移り、それより下の行は詰めて番号を繰り上げました）"));
   } else {
     const label = OVERLAY_ROW_LABELS[kind];
     if (!label || overlayRowCountOf(kind) <= 1 || row <= 0) return;
-    // そのカテゴリの帯が中・上の行にあるときだけロックで止める（他カテゴリは無関係）
+    // そのカテゴリの帯がその行以降にあるときだけロックで止める（他カテゴリは無関係）
     if (isTrackLocked(kind) &&
         categoryRowAssignments(kind).some(r => r >= row)) { notifyLocked(kind); return; }
-    const shift = (v) => { const r = rowOf(v); return r === row ? row - 1 : r > row ? r - 1 : r; };
+    const isLast = row >= overlayRowCountOf(kind) - 1;
+    movedToBelow = !isLast;
+    const shift = (v) => { const r = rowOf(v);
+      return r === row ? (isLast ? row - 1 : row) : r > row ? r - 1 : r; };
     if (kind === "text") {
       clips.forEach(c => { c.textRow = shift(c.textRow); });
       commonTextRow = shift(commonTextRow);
     } else if (kind === "effect") effectItems.forEach(x => { x.tlRow = shift(x.tlRow); });
     else stampItems.forEach(x => { x.tlRow = shift(x.tlRow); });
     setOverlayRowCount(kind, overlayRowCountOf(kind) - 1);
-    logMsg(label + "の行を削除しました（その行の帯は1つ下の" + label +
-      "行へ移り、上の行は詰めました。帯自体は消えません）");
+    logMsg(label + "の行を削除しました（その行の帯は" +
+      (isLast ? "1つ上の" + label + "行へ移りました。帯自体は消えません）"
+              : "1つ下の" + label +
+                "行へ移り、それより下の行は詰めて番号を繰り上げました。帯自体は消えません）"));
   }
-  showToast("行を削除しました（帯は下の行へ移動）", true);
+  showToast("行を削除しました（帯は" + (movedToBelow ? "下" : "上") + "の行へ移動）", true);
   renderClipList(); updateInfo(); drawFrame(currentT);
 }
 // クリップを行へ移す。0行目=本編（順番に再生）、1行目以上=重ね表示（開始時刻を持つ）
@@ -2372,7 +2385,7 @@ function drawGroupedTexts(tAbs) {
     }
   }
 }
-// 重ねクリップ（本編の上の行）：小さな枠で表示。位置・大きさは pipX/pipY/pipScale。
+// 重ねクリップ（クリップ2以降の行）：小さな枠で表示。位置・大きさは pipX/pipY/pipScale。
 // 切り替え効果は効かず、短いフェードで出入りする。プレビュー・書き出し共通。
 function drawOverlayClip(c, local) {
   const src = c.type === "photo" ? c.img : c.type === "video" ? c.video : null;
@@ -2437,7 +2450,7 @@ function drawOverlayClip(c, local) {
   lastPipBoxes.push({ id: c.id, x, y, w, h });
 }
 // tSec時点で有効なクリップ。本編の切り替え中は2つ、
-// 重ねクリップも含む。行の小さい順（下の行から描く）。
+// 重ねクリップも含む。行番号の小さい順（本編から描き、番号が大きいほど前面）。
 function activeClips(tSec) {
   const starts = clipStarts();
   const list = [];
@@ -2565,7 +2578,7 @@ function drawFrame(tSec) {
   } else if (baseAct.length === 1) {
     drawClip(baseAct[0].clip, 1, 0, baseAct[0].local);
   }
-  // 重ねクリップは本編の上、画面効果・飾り枠・スタンプ・文字より下
+  // 重ねクリップは映像として本編の上、画面効果・飾り枠・スタンプ・文字より下
   overAct.forEach(a => drawOverlayClip(a.clip, a.local));
   drawEffects(tAbs, main ? main.clip.id : null, main ? main.clip.type : null, false);
   drawStamps(tAbs);
@@ -2810,7 +2823,7 @@ function renderClipList() {
       o.value = r; rowSel.appendChild(o);
     }
     rowSel.value = rowOf(c.row, MAX_CLIP_ROWS);
-    rowSel.title = "クリップの行（上の行が下の行の上に重なって表示されます。行はタイムライン左端の＋で追加）";
+    rowSel.title = "クリップの行（クリップ2以降のクリップが本編の上に重なって表示されます。番号が大きいほど前面。行は元の行の左端の＋で下に追加）";
     rowSel.addEventListener("change", () => {
       if (guardLocked("clip")) { rowSel.value = rowOf(c.row, MAX_CLIP_ROWS); return; }
       if (moveClipToRow(c, parseInt(rowSel.value, 10))) {
@@ -6404,10 +6417,10 @@ function attachSegDrag(seg, clip) {
           (rowDrag || (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)))) {
         rowDrag = true; moved = true;
         const pitch = (seg.offsetHeight || 48) + 5;
-        targetRow = clamp(origRow + Math.round(-dy / pitch), 0, clipRowCount - 1);
+        targetRow = clamp(origRow + Math.round(dy / pitch), 0, clipRowCount - 1);
         seg.classList.add("dragging", "rowDragging");
         seg.style.transform = "translateY(" +
-          clamp(dy, -(clipRowCount - 1 - origRow) * pitch, origRow * pitch) + "px)";
+          clamp(dy, -origRow * pitch, (clipRowCount - 1 - origRow) * pitch) + "px)";
         if (insertLine) { insertLine.remove(); insertLine = null; }
         mv.preventDefault();
         return;
@@ -6593,10 +6606,10 @@ function attachAbsDrag(seg, item, kind, opts) {
           seg.style.width = Math.max(2, clamp(item.dur / tot0 * 100, 0, 100)) + "%";
         }
         const pitch = (seg.offsetHeight || 28) + 5;
-        targetRow = clamp((opts.row || 0) + Math.round(-dy / pitch), 0, rowCount - 1);
+        targetRow = clamp((opts.row || 0) + Math.round(dy / pitch), 0, rowCount - 1);
         seg.classList.add("rowDragging");
         seg.style.transform = "translateY(" +
-          clamp(dy, -(rowCount - 1 - (opts.row || 0)) * pitch, (opts.row || 0) * pitch) + "px)";
+          clamp(dy, -(opts.row || 0) * pitch, (rowCount - 1 - (opts.row || 0)) * pitch) + "px)";
         mv.preventDefault();
         return;
       }
@@ -6728,9 +6741,9 @@ function renderBandsImpl() {
       const ab = el("button", "rowBtn", "＋"); ab.type = "button";
       ab.dataset.addRow = opts.addKind;
       ab.title = opts.addKind === "clip"
-        ? "クリップの行を追加（上の行のクリップが下の行の上に重なって表示されます）"
+        ? "クリップの行を下に追加（クリップ2以降のクリップが本編の上に重なって表示されます。番号が大きいほど前面）"
         : (OVERLAY_ROW_LABELS[opts.addKind] || "") +
-          "の行を追加（同じタイミングの帯を分けて表示できます）";
+          "の行を下に追加（同じタイミングの帯を分けて表示できます）";
       ab.setAttribute("aria-label", ab.title);
       ab.addEventListener("pointerdown", (ev) => ev.stopPropagation());
       ab.addEventListener("click", (ev) => { ev.stopPropagation(); addTimelineRow(opts.addKind); });
@@ -6739,7 +6752,11 @@ function renderBandsImpl() {
     if (opts.delKind) {
       const db = el("button", "rowBtn", "×"); db.type = "button";
       db.dataset.delRow = opts.delKind + ":" + opts.delRow;
-      db.title = "この行を削除（中の帯は1つ下の行へ移ります。帯自体は消えません）";
+      const delCount = opts.delKind === "clip" ? clipRowCount
+        : overlayRowCountOf(opts.delKind);
+      db.title = "この行を削除（中の帯は" +
+        (opts.delRow >= delCount - 1 ? "1つ上" : "1つ下") +
+        "の行へ移ります。帯自体は消えません）";
       db.setAttribute("aria-label", db.title);
       db.addEventListener("pointerdown", (ev) => ev.stopPropagation());
       db.addEventListener("click", (ev) => {
@@ -6759,15 +6776,17 @@ function renderBandsImpl() {
     e.addEventListener("click", () => openPanel(cat));
     track.appendChild(e);
   };
-  // クリップ帯（上の行ほど前面。1行目=本編、2行目以上=重ね表示）
-  for (let r = clipRowCount - 1; r >= 0; r--) {
-    const isTop = r === clipRowCount - 1;
+  // クリップ帯（元の行が一番上で、クリップ2、クリップ3…がその下に並ぶ。
+  // 映像の重なりは従来どおり：クリップ＝本編、クリップ2以降＝本編の上に重ね表示で、
+  // 番号が大きいほど前面。＋とロックは元の行のみ、×は追加行のみ）
+  for (let r = 0; r < clipRowCount; r++) {
     const clipTrack = mkRow(r === 0 ? "クリップ" : "クリップ" + (r + 1), true, {
       locks: r === 0 ? ["clip"] : [],
-      addKind: isTop ? "clip" : null,
+      addKind: r === 0 ? "clip" : null,
       delKind: r > 0 ? "clip" : null, delRow: r,
       rowKind: "clip", rowIndex: r,
-      labelTitle: r === 0 ? "クリップ（本編）" : "クリップ" + (r + 1) + "行目（下の行の上に重なって表示）"
+      labelTitle: r === 0 ? "クリップ（本編。＋でクリップ2以降の行を下に追加）"
+        : "クリップ" + (r + 1) + "行目（本編の上に重なって表示。番号が大きいほど前面）"
     });
     clipTrack.style.height = (window.innerWidth <= 599 ? 48 : 72) + "px";
     let inRow = 0;
@@ -6821,16 +6840,17 @@ function renderBandsImpl() {
   const mkCatRows = (kind) => {
     const label = OVERLAY_ROW_LABELS[kind];
     const count = overlayRowCountOf(kind);
-    for (let r = count - 1; r >= 0; r--) { // 上の行ほど上（上下ドラッグの向きと一致）
-      const isTop = r === count - 1;
+    // 元の行が一番上で、2、3…がその下に並ぶ（＋とロックは元の行のみ、×は追加行のみ）
+    for (let r = 0; r < count; r++) {
       catTracks[kind][r] = mkRow(r === 0 ? label : label + (r + 1), true, {
         locks: r === 0 ? [kind] : [],
-        addKind: isTop ? kind : null,
+        addKind: r === 0 ? kind : null,
         delKind: r > 0 ? kind : null, delRow: r,
         rowKind: kind, rowIndex: r,
         labelTitle: (kind === "stamp" ? "スタンプ・飾り枠" : label) +
           (r === 0 ? "" : " " + (r + 1) + "行目") +
-          "（＋で" + label + "の行追加、帯を上下ドラッグで" + label +
+          (r === 0 ? "（＋で" + label + "の行を下に追加、帯を上下ドラッグで"
+                   : "（帯を上下ドラッグで") + label +
           "の行どうしを移動。表示のみで重なり順は変わりません）"
       });
     }
@@ -7737,7 +7757,7 @@ document.addEventListener("keydown", (ev) => {
   if (bandEl && ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
     ev.preventDefault();
     if (playing || exporting) return;
-    const dir = ev.key === "ArrowUp" ? 1 : -1;
+    const dir = ev.key === "ArrowUp" ? -1 : 1; // Alt＋↑＝上の行（番号-1）、Alt＋↓＝下の行（番号+1）
     const key = bandEl.dataset.bandKey || "";
     let changed = false;
     if (key.indexOf("clip:") === 0) {
@@ -7771,7 +7791,7 @@ document.addEventListener("keydown", (ev) => {
     }
     if (changed) {
       updateInfo(); drawFrame(currentT);
-      logMsg("帯を行移動しました（Alt＋" + (dir > 0 ? "↑" : "↓") + "）");
+      logMsg("帯を行移動しました（Alt＋" + (dir < 0 ? "↑" : "↓") + "）");
       setTimeout(() => {
         const n = document.querySelector('[data-band-key="' + key + '"]');
         if (n) n.focus({ preventScroll: true });
