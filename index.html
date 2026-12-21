@@ -275,7 +275,11 @@
     background: rgba(0,194,255,.10); }
   .clip .selBadge { background: #00e5ff; color: #00222b; font-size: 11px; font-weight: 800;
     border-radius: 999px; padding: 2px 8px; flex: none; }
-  #timelineCard { order: 4; flex: none; padding: 6px 10px 8px; margin-bottom: 8px; }
+  /* position+z-index:0で重なり順をタイムライン内に閉じ込める：文字帯等は
+     帯同士の順序のためz-index:100〜200を持ち、そのままだと拡大プレビュー
+     （z-index:100）より前に出てしまうため */
+  #timelineCard { order: 4; flex: none; padding: 6px 10px 8px; margin-bottom: 8px;
+    position: relative; z-index: 0; }
   /* タイムライン上端の境界ハンドル：上下ドラッグで縦幅を変更 */
   #tlResizeHandle { height: 22px; margin: 0 0 4px; display: flex; align-items: center;
     justify-content: center; gap: 8px; cursor: ns-resize; touch-action: none;
