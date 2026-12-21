@@ -60,8 +60,9 @@
   #rangeWarn { display:none; margin-top:5px; padding:5px 8px; border-radius:8px; font-size:11.5px;
     color:#ffe0a3; background:rgba(255,160,40,.14); border:1px solid rgba(255,180,60,.45); }
   #poolAdd.flash { box-shadow:0 0 0 3px #00e5ff, 0 0 18px rgba(0,229,255,.8); }
-  .clip:not(.sel) .grid { display:none; }
-  .clip:not(.sel) { padding:7px 10px; }
+  /* 折りたたみはクリップ一覧だけ。フリー素材/効果音/効果/スタンプの行も .clip/.grid を使うため、全体に効かせると空行になる */
+  #clipList .clip:not(.sel) .grid { display:none; }
+  #clipList .clip:not(.sel) { padding:7px 10px; }
   @media (max-width: 560px) {
     #topBar { flex-wrap: nowrap; gap:4px; }
     #topBar h1 { font-size: 14px; flex:none; }
@@ -440,6 +441,8 @@
   #frameWarn { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(5,5,20,.94);
     color: #fff; padding: 40px 22px; font-size: 16px; line-height: 1.8; }
   #frameWarn button { margin-top: 16px; }
+  #frameShield { display: none; position: fixed; inset: 0; z-index: 190; background: rgba(5,5,20,.35);
+    color: #fff; font-size: 14px; align-items: flex-end; justify-content: center; padding: 18px; text-align: center; }
   #restoreOverlay { display: none; position: fixed; inset: 0; z-index: 150;
     background: rgba(5,5,20,.72); color: #fff; font-size: 16px; font-weight: 700;
     align-items: center; justify-content: center; text-align: center; padding: 24px; }
@@ -478,7 +481,9 @@
 
 <div id="frameWarn"><h2>⚠ 埋め込み表示の警告</h2>
 <p>このページが他のサイトの中（iframe）に埋め込まれて表示されています。なりすましや誤操作を防ぐため、通常は元のURLを直接開いてください。素材はこの端末内でのみ処理されます。</p>
-<button type="button" id="frameWarnContinue">理解してこのまま使う</button></div>
+<p>誤クリックを防ぐため、数秒待ってからでないと進めません。進んだ直後も数秒間は画面全体で操作を受け付けません。</p>
+<button type="button" id="frameWarnContinue" disabled>理解してこのまま使う</button></div>
+<div id="frameShield" aria-hidden="true"><div>埋め込み表示のため、誤操作防止で数秒間操作を受け付けません…</div></div>
 <div id="error" role="alert" title="タップで閉じる"></div>
 <div id="restoreOverlay">⏳ 自動保存を読み込んでいます…<br>終わるまで少しお待ちください</div>
 <div id="restoreWarn" role="alert"></div>
@@ -536,6 +541,12 @@
 </aside>
   <div class="row" style="margin-top:10px">
     <span id="saveInfo">💾 自動保存：準備中（この端末内のみ・ネット送信なし）</span>
+  </div>
+  <div class="info" id="deviceInfo"></div>
+  <div class="info">⚠ 自動保存はパスワード等なしで、次にこのブラウザで開いた人にそのまま復元されます。共有端末・家族共用端末では、終わったら自動保存を消去してください。</div>
+  <div class="row" style="margin-top:6px">
+    <button type="button" id="clearAutosaveBtn" class="small">🧹 自動保存を消去する</button>
+    <span class="info" style="margin:0">消去後は再読み込みするまで自動保存しません（今の編集は画面に残ります）</span>
   </div>
   <div class="row" style="margin-top:12px">
     <span>写真の表示秒数（全写真に適用）</span>
@@ -804,7 +815,9 @@
   クリップの分割：分割したいクリップを選んで「複製」し、前半は長さを短く、後半は開始位置（トリム）を後ろにずらすと分割と同じ結果になります。<br>
   7. 左端の🔓でトラックをロックすると、帯・パネル・プレビュー・テンプレート・もとに戻すでもそのラインを変更できなくなります<br>
   8. 分割は、クリップを選んで再生バーを途中へ動かし、タイムライン上の「✂ 分割」を押します。切り抜きはクリップ設定の「拡大・左右・上下」か、プレビューをドラッグ／ピンチ／ホイールで調整できます。動画の速度はクリップ設定で0.25〜4倍に変えられます（音程はなるべく保ちます）。素材プールと帯は、クリック後に矢印キーで移動、Enterで選択・追加できます。<br>
-  9. 「プロジェクト保存」で素材入りのファイルを保存し、「読み込み」で戻せます。自動保存はこのブラウザ内だけです<br>
+  9. 「プロジェクト保存」で素材入りのファイルを保存し、「読み込み」で戻せます。自動保存はこのブラウザ内だけです。ただし自動保存は認証なしで次に開いた人に復元されるため、共有端末ではクリップ画面の「自動保存を消去する」を使ってください<br>
+  10. 端末スペック判定：ブラウザから取得できるメモリ量（対応ブラウザのみ）・CPUコア数・画面サイズ・モバイル判定などから「低スペック／標準／高スペック」を判定し、低スペックでは素材・クリップ・効果音・画面効果・スタンプの上限、合計時間、音声の読み込み量、画面効果の同時表示数・粒子数を抑え、大きな書き出しサイズでは確認を出します。判定結果と制限値はクリップ画面とログに表示されます。端末情報は外部へ送信されません<br>
+  11. プロジェクトファイルには素材の元ファイルが入ります。保存時に静止画（JPEG/PNG/WebP）の位置情報等のメタデータ除去を試みますが、動画・音声等はそのまま入る場合があります。共有前によく確認し、共有には書き出した動画が安全です<br>
   ※ 素材と完成品はこの端末の中だけで処理され、ネットに送信されません。書き出した動画は「ダウンロード」または「共有／保存」から写真アプリ等へ保存してください。困ったときは下の「ログ」に理由が残ります。プロジェクトファイルには素材の元ファイル（位置情報等を含む場合があります）がそのまま入るので、共有するときはご注意ください。
   </div>
   <h3 id="logSection" style="margin:14px 0 6px">📋 ログ</h3>
@@ -823,6 +836,7 @@ let assets = []; // 素材プール {id,type:'photo'|'video',name,file,url,img?,
 let selectedAssetId = null;
 let nextAssetId = 1;
 let restoring = false;
+let autosaveOff = false; // 自動保存消去後は再読み込みまで自動保存しない
 let saveTimer = 0;
 let nextClipId = 1;
 let bgmFile = null, bgmBuffer = null;
@@ -884,10 +898,174 @@ let lockedTracks = { title: false, clip: false, text: false, effect: false, stam
 let projectEpoch = 0; // 非同期読み込み完了が古い状態へ差し込まれないようにする世代番号
 let bgmSeq = 0; // BGM選択の最新判定（後から選んだものが勝つ）
 let restoreIncomplete = false; // 一部復元失敗時は自動保存で元の保存を上書きしない
-const LIMITS = { assets: 200, clips: 200, sfx: 50, effects: 50, stamps: 100,
+// ---- 端末スペック判定（取得できる範囲だけ。外部送信なし） ----
+// navigator.deviceMemory は対応ブラウザ（主にChrome系）のみで概数（GB）。
+// 取得できない項目は推測せず、残りの信号だけで判定する。
+const DEVICE = (() => {
+  const nav = navigator || {};
+  const memGB = (typeof nav.deviceMemory === "number" && nav.deviceMemory > 0) ? nav.deviceMemory : null;
+  const cores = (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency > 0)
+    ? nav.hardwareConcurrency : null;
+  let mobile = null;
+  try {
+    if (nav.userAgentData && typeof nav.userAgentData.mobile === "boolean") mobile = nav.userAgentData.mobile;
+    else if (window.matchMedia) {
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const narrow = Math.min(window.screen ? window.screen.width : 9999,
+                              window.screen ? window.screen.height : 9999) <= 500;
+      mobile = coarse && narrow;
+    }
+  } catch (e) { mobile = null; }
+  const screenMin = window.screen ? Math.min(window.screen.width || 0, window.screen.height || 0) : null;
+  let heapLimitGB = null; // Chrome系のみ・参考程度
+  try {
+    if (window.performance && performance.memory && performance.memory.jsHeapSizeLimit)
+      heapLimitGB = performance.memory.jsHeapSizeLimit / 1073741824;
+  } catch (e) { heapLimitGB = null; }
+  let lowScore = 0, highScore = 0;
+  if (memGB != null) {
+    if (memGB <= 2) lowScore += 2;
+    else if (memGB <= 4) lowScore += 1;
+    if (memGB >= 8) highScore += 1;
+  }
+  if (cores != null) {
+    if (cores <= 2) lowScore += 2;
+    else if (cores <= 4) lowScore += 1;
+    if (cores >= 8) highScore += 1;
+    if (cores >= 16) highScore += 1;
+  }
+  if (heapLimitGB != null && heapLimitGB < 2) lowScore += 1;
+  const tier = lowScore >= 2 ? "low"
+    : (highScore >= 2 && lowScore === 0 && mobile !== true) ? "high" : "standard";
+  const table = {
+    low:      { label: "低スペック", assets: 60,  clips: 60,  sfx: 20, effects: 20, stamps: 40,
+                totalDurSec: 1800, audioDecodedBytes: 192 * 1024 * 1024,
+                exportPixels: 1000 * 1000, effectActiveMax: 3, particles: 18, previewCap: 720 },
+    standard: { label: "標準",       assets: 200, clips: 200, sfx: 50, effects: 50, stamps: 100,
+                totalDurSec: 3600, audioDecodedBytes: 512 * 1024 * 1024,
+                exportPixels: 4000 * 1000, effectActiveMax: 10, particles: 42, previewCap: 960 },
+    high:     { label: "高スペック", assets: 200, clips: 200, sfx: 50, effects: 50, stamps: 100,
+                totalDurSec: 3600, audioDecodedBytes: 768 * 1024 * 1024,
+                exportPixels: 4000 * 1000, effectActiveMax: 16, particles: 42, previewCap: 960 }
+  };
+  const t = table[tier];
+  const reasons = [];
+  if (memGB != null) reasons.push("メモリ約" + memGB + "GB");
+  if (cores != null) reasons.push("CPU " + cores + "コア");
+  if (mobile != null) reasons.push(mobile ? "モバイル端末" : "非モバイル");
+  if (screenMin) reasons.push("画面短辺" + screenMin + "px");
+  return Object.assign({ tier, memGB, cores, mobile, screenMin, heapLimitGB,
+    reasonText: reasons.join("・") || "取得できる情報なし" }, t);
+})();
+const LIMITS = { assets: DEVICE.assets, clips: DEVICE.clips, sfx: DEVICE.sfx,
+  effects: DEVICE.effects, stamps: DEVICE.stamps,
   assetFileBytes: 500 * 1024 * 1024, totalFileBytes: 1024 * 1024 * 1024,
-  audioFileBytes: 100 * 1024 * 1024, totalDurSec: 3600, clipDurSec: 600,
-  photoDurSec: 30, bgmDurSec: 3600, sfxDurSec: 600, pixels: 50 * 1000 * 1000 };
+  audioFileBytes: 100 * 1024 * 1024, totalDurSec: DEVICE.totalDurSec, clipDurSec: 600,
+  photoDurSec: 30, bgmDurSec: 3600, sfxDurSec: 600, pixels: 50 * 1000 * 1000,
+  audioDecodedBytes: DEVICE.audioDecodedBytes };
+// ファイル名等の表示用サニタイズ：双方向制御文字・不可視制御文字を除去する
+// （拡張子偽装などの表示なりすまし防止。全表示経路で使う）
+function safeName(t) {
+  return String(t == null ? "" : t)
+    .replace(/[\u0000-\u001f\u007f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, "");
+}
+// ---- デコード済み音声の累計上限（メモリ膨張→タブ落ち→復元ループ防止） ----
+// AudioBufferは概ね length×ch×4バイト（Float32）。現在分＋もとに戻す履歴に
+// 残っている分＋フリー素材キャッシュ分まで含めて数える（実際に保持されるため）。
+function audioBufferBytes(buf) {
+  if (!buf) return 0;
+  const len = buf.length || Math.round((buf.duration || 0) * (buf.sampleRate || 44100));
+  return len * (buf.numberOfChannels || 2) * 4;
+}
+function decodedAudioBytesTotal(extraBuffer) {
+  const seen = new Set();
+  let total = 0;
+  const add = (buf) => {
+    if (!buf || seen.has(buf)) return;
+    seen.add(buf); total += audioBufferBytes(buf);
+  };
+  add(bgmBuffer);
+  sfxList.forEach(x => add(x.buffer));
+  [historyCurrent, ...undoStack, ...redoStack].forEach(snap => {
+    if (!snap) return;
+    add(snap.bgmBuffer);
+    (snap.sfx || []).forEach(x => add(x.buffer));
+  });
+  try { // フリー素材キャッシュ（解決済みのみ。未解決Promiseは数えない）
+    if (typeof freeBufferCache !== "undefined")
+      freeBufferCache.forEach(pr => { if (pr && pr._resolvedBuffer) add(pr._resolvedBuffer); });
+  } catch (e) {}
+  add(extraBuffer);
+  return total;
+}
+function audioBudgetMB() { return Math.round(LIMITS.audioDecodedBytes / 1048576); }
+// 追加予定バッファを入れると上限を超えるか。超える場合は理由文字列、OKならnull
+function audioBudgetError(extraBuffer) {
+  const total = decodedAudioBytesTotal(extraBuffer);
+  if (total <= LIMITS.audioDecodedBytes) return null;
+  return "音声の読み込み量が上限（約" + audioBudgetMB() + "MB、この端末のスペック判定：" +
+    DEVICE.label + "）を超えるため読み込みません。長いBGM・効果音を減らすか、短い音声に差し替えてください" +
+    "（もとに戻す履歴に残った音声も数えています。大きく減らしたい場合は新規作成してください）。";
+}
+// デコード前に長さだけ調べる（細工した「小さいのに何時間もある」音声を
+// デコード自体でメモリ膨張させないため）。取得できない場合はnull。
+function probeAudioDuration(file) {
+  return new Promise((res) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; res(v); } };
+    try {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("audio");
+      a.preload = "metadata";
+      const cleanup = () => { try { URL.revokeObjectURL(url); } catch (e) {} a.removeAttribute("src"); };
+      a.onloadedmetadata = () => {
+        const d = a.duration;
+        cleanup();
+        finish(isFinite(d) && d > 0 ? d : null);
+      };
+      a.onerror = () => { cleanup(); finish(null); };
+      setTimeout(() => { cleanup(); finish(null); }, 5000);
+      a.src = url;
+    } catch (e) { finish(null); }
+  });
+}
+// デコード前の見積りチェック（48kHzステレオFloat32換算で保守的に見積もる）
+async function audioPrecheckError(file, maxDurSec, label) {
+  const dur = await probeAudioDuration(file);
+  if (dur == null) return null; // 長さ不明はデコード後チェックに任せる
+  if (dur > maxDurSec)
+    return label + "が長すぎます（" + Math.round(maxDurSec / 60) + "分まで、約" +
+      Math.round(dur / 60) + "分あります）： " + safeName(file.name);
+  const estBytes = dur * 48000 * 2 * 4;
+  if (decodedAudioBytesTotal(null) + estBytes > LIMITS.audioDecodedBytes)
+    return "音声の読み込み量が上限（約" + audioBudgetMB() + "MB、この端末のスペック判定：" +
+      DEVICE.label + "）を超えるため読み込みません：" + safeName(file.name) +
+      "。長いBGM・効果音を減らすか、短い音声に差し替えてください。";
+  return null;
+}
+// ---- 合計時間上限（編集時チェック。リロードで超過分が消える事態を防ぐ） ----
+function totalDurLimitText() {
+  return LIMITS.totalDurSec >= 3600 ? "60分" : Math.round(LIMITS.totalDurSec / 60) + "分";
+}
+let lastTotalWarnAt = 0;
+function warnTotalDur() {
+  const now = Date.now();
+  if (now - lastTotalWarnAt < 2500) return;
+  lastTotalWarnAt = now;
+  showError("合計時間が上限（" + totalDurLimitText() + "、この端末のスペック判定：" + DEVICE.label +
+    "）を超えるため、これ以上長くできません。クリップを短く・削除してください。");
+}
+// 追加で deltaSec 増える操作が上限内か（切り替えの重なりは保守的に無視）
+function canGrowTotal(deltaSec) {
+  return totalSec() + Math.max(0, deltaSec) <= LIMITS.totalDurSec + 0.001;
+}
+// クリップ1つの長さを desired にしたいとき、上限内に収まる最大値を返す
+function clampClipDurByTotal(clip, desired) {
+  const room = LIMITS.totalDurSec - (totalSec() - clip.dur);
+  const allowed = Math.max(0.1, Math.min(desired, room));
+  if (desired > allowed + 0.001) warnTotalDur();
+  return allowed;
+}
 const TRACK_LABELS = { title: "タイトル", clip: "クリップ", text: "文字", effect: "効果", stamp: "スタンプ", sfx: "効果音", bgm: "BGM" };
 const TL_LABEL_W = 71; // 左端ラベル（トラック名＋ロックボタン）68px＋すき間3px
 function normalizeLockedTracks(v) {
@@ -910,6 +1088,7 @@ function anyLocked(keys) { return keys.some(k => isTrackLocked(k)); }
 // ロック中のトラックに属する入力をまとめて無効化する（data-lock-track の箱単位）
 function applyLockUI() {
   document.querySelectorAll("[data-lock-track]").forEach(box => {
+    if (box.classList && box.classList.contains("lockBtn")) return; // ロック解除ボタン自体は無効化しない
     const locked = isTrackLocked(box.dataset.lockTrack);
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(box.tagName)) {
       if (locked) { box.disabled = true; box.dataset.lockDisabled = "1"; }
@@ -989,6 +1168,7 @@ const TRANS_TYPES = [["none","なし"],["crossfade","クロスフェード"],["b
 const ctxFilterSupported = (() => { try { return "filter" in ctx; } catch (e) { return false; } })();
 
 function logMsg(msg) {
+  msg = safeName(msg); // ファイル名由来の双方向制御文字等をログ表示でも除去
   const el = $("log");
   const now = new Date();
   const ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
@@ -1001,6 +1181,7 @@ function logMsg(msg) {
 }
 let errorTimer = null;
 function showToast(msg, ok) {
+  msg = safeName(msg);
   const e = $("error");
   clearTimeout(errorTimer);
   e.textContent = msg ? msg + "（タップでログ）" : "";
@@ -1034,7 +1215,7 @@ function updateOpsScrollHints() {
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function num(v, def) { const n = parseFloat(v); return isFinite(n) ? n : def; }
 function fmt(t) { return t.toFixed(1) + "秒"; }
-function oneLine(t) { return String(t == null ? "" : t).replace(/\r\n|\r|\n/g, "⏎"); }
+function oneLine(t) { return safeName(t).replace(/\r\n|\r|\n/g, "⏎"); }
 function snapAngle(a) {
   a = ((a + 180) % 360 + 360) % 360 - 180;
   for (const base of [-180, -90, 0, 90, 180]) if (Math.abs(a - base) <= 5) return base === 180 ? 180 : base;
@@ -1044,12 +1225,12 @@ function exportBitrate() { return Math.round(clamp(8000000 * (outW * outH) / (72
 function setCanvasResolution() {
   // プレビューは表示サイズ×画面密度までに抑える（書き出しは実解像度）。
   // iPadでは表示116×207に対して540×960で描いていて無駄が大きかった。
-  let cap = 960;
+  let cap = DEVICE.previewCap;
   if (!exporting) {
     const dispLong = Math.max(canvas.clientWidth || 0, canvas.clientHeight || 0);
     if (dispLong > 0) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      cap = clamp(Math.round(dispLong * dpr), 360, 960);
+      cap = clamp(Math.round(dispLong * dpr), 360, DEVICE.previewCap);
     }
   }
   renderScale = exporting ? 1 : Math.min(1, cap / Math.max(outW, outH));
@@ -1471,7 +1652,7 @@ function photoCanvas(clip) {
   }
   photoCache.set(key, bc);
   photoCacheBytes += W * H * 4;
-  while (photoCacheBytes > 48 * 1024 * 1024 && photoCache.size > 1) {
+  while (photoCacheBytes > (DEVICE.tier === "low" ? 24 : 48) * 1024 * 1024 && photoCache.size > 1) {
     const k0 = photoCache.keys().next().value;
     const old = photoCache.get(k0);
     photoCacheBytes -= old.width * old.height * 4;
@@ -1617,7 +1798,7 @@ function seeded(i, salt) {
 const PARTICLES = Array.from({ length: 42 }, (_, i) =>
   [seeded(i, 1), seeded(i, 2), seeded(i, 3), seeded(i, 4)]);
 function drawEffectType(effectType, t) {
-  const N = 42;
+  const N = Math.min(42, DEVICE.particles);
   ctx.save();
   for (let i = 0; i < N; i++) {
     const rx = PARTICLES[i][0], ry = PARTICLES[i][1], rs = PARTICLES[i][2], rsp = PARTICLES[i][3];
@@ -1786,9 +1967,11 @@ function effectActive(item, tAbs, clipId, clipType, isTitle) {
   return tAbs >= item.start && tAbs < item.start + item.dur;
 }
 function drawEffects(tAbs, clipId, clipType, isTitle) {
-  effectItems.forEach(item => {
-    if (effectActive(item, tAbs, clipId, clipType, isTitle)) drawEffectType(item.type, tAbs);
-  });
+  let drawn = 0;
+  for (const item of effectItems) {
+    if (drawn >= DEVICE.effectActiveMax) break; // 同時表示数の上限（スペック判定）
+    if (effectActive(item, tAbs, clipId, clipType, isTitle)) { drawEffectType(item.type, tAbs); drawn++; }
+  }
 }
 function drawStamps(tAbs) {
   lastStampBoxes = [];
@@ -2121,7 +2304,7 @@ function renderClipList() {
       const durIn = numInput(c.dur, 0.5, 30, 0.5);
       durIn.addEventListener("input", () => {
         if (durIn.value === "") return; // 空欄では即上書きしない
-        c.dur = clamp(num(durIn.value, c.dur), 0.5, 30); updateInfo();
+        c.dur = clampClipDurByTotal(c, clamp(num(durIn.value, c.dur), 0.5, 30)); updateInfo();
       });
       durIn.addEventListener("change", () => { durIn.value = c.dur; });
       g1.append(labeled("表示秒数", durIn));
@@ -2144,7 +2327,8 @@ function renderClipList() {
       });
       lenIn.addEventListener("input", () => {
         if (lenIn.value === "") return;
-        c.dur = clamp(num(lenIn.value, c.dur), 0.1, Math.max(0.1, (c.srcDur - c.trimStart) / (c.speed || 1)));
+        c.dur = clampClipDurByTotal(c, clamp(num(lenIn.value, c.dur), 0.1,
+          Math.min(LIMITS.clipDurSec, Math.max(0.1, (c.srcDur - c.trimStart) / (c.speed || 1)))));
         updateInfo();
       });
       startIn.addEventListener("change", () => { startIn.value = c.trimStart.toFixed(1); });
@@ -2177,8 +2361,12 @@ function renderClipList() {
       const speedIn = numInput(c.speed || 1, 0.25, 4, 0.25);
       speedIn.addEventListener("input", () => {
         if (speedIn.value === "") return;
-        const old = c.speed || 1, nw = clamp(num(speedIn.value, old), 0.25, 4);
-        c.dur = clamp(c.dur * old / nw, 0.1, 600); c.speed = nw;
+        const old = c.speed || 1;
+        let nw = clamp(num(speedIn.value, old), 0.25, 4);
+        const wantDur = clamp(c.dur * old / nw, 0.1, LIMITS.clipDurSec);
+        const allowedDur = clampClipDurByTotal(c, wantDur);
+        if (allowedDur < wantDur - 0.001 && allowedDur > 0.1) nw = clamp(old * c.dur / allowedDur, 0.25, 4);
+        c.dur = allowedDur; c.speed = nw;
         lenIn.value = c.dur.toFixed(1);
         if (c.video) { try { c.video.playbackRate = nw; c.video.preservesPitch = true; } catch (e) {} }
         updateInfo(); drawFrame(currentT); scheduleSave();
@@ -2327,10 +2515,15 @@ function renderClipList() {
       const trSecIn = numInput(isCustom ? c.transInSec : bulkTransSecVal, 0.1, 3, 0.1);
       trSecIn.disabled = bulk.type === "none";
       trIn.addEventListener("change", () => {
+        const savedT = c.transInType, savedS = c.transInSec;
         if (trIn.value === "") { c.transInType = null; c.transInSec = null; }
         else {
           c.transInType = trIn.value;
           c.transInSec = clamp(num(trSecIn.value, bulkTransSecVal), 0.1, 3);
+        }
+        if (totalSec() > LIMITS.totalDurSec + 0.001) {
+          c.transInType = savedT; c.transInSec = savedS; warnTotalDur();
+          renderClipList(); updateInfo(); return;
         }
         renderClipList(); updateInfo(); drawFrame(currentT);
         logMsg("切り替えを" + (c.transInType == null ? "一括に戻しました" : "個別に設定しました") +
@@ -2338,8 +2531,12 @@ function renderClipList() {
       });
       trSecIn.addEventListener("input", () => {
         if (trSecIn.value === "") return;
+        const savedT = c.transInType, savedS = c.transInSec;
         if (c.transInType == null) c.transInType = transType;
         c.transInSec = clamp(num(trSecIn.value, bulkTransSecVal), 0.1, 3);
+        if (totalSec() > LIMITS.totalDurSec + 0.001) {
+          c.transInType = savedT; c.transInSec = savedS; warnTotalDur(); return;
+        }
         updateInfo(); drawFrame(currentT);
       });
       trSecIn.addEventListener("change", () => { renderClipList(); });
@@ -2382,18 +2579,32 @@ function clipRemovalBlockedByLock(idxs) {
   }
   return false;
 }
+let lastDeleteAt = 0;
+function deleteGuardHit() {
+  // 削除連打で次のクリップまで消えるのを防ぐ短時間ガード
+  if (Date.now() - lastDeleteAt < 700) {
+    showToast("連続削除を防ぐため、少し待ってからもう一度押してください（もとに戻すで復元できます）", false);
+    return true;
+  }
+  return false;
+}
 function removeClip(idx) {
-  if (playing || exporting) return;
-  if (guardLocked("clip")) return;
-  if (clipRemovalBlockedByLock([idx])) return;
+  if (playing || exporting) return false;
+  if (guardLocked("clip")) return false;
+  if (clipRemovalBlockedByLock([idx])) return false;
+  if (deleteGuardHit()) return false;
+  lastDeleteAt = Date.now();
   const [c] = clips.splice(idx, 1);
-  if (selectedClipIdx === idx) selectedClipIdx = clips.length ? Math.min(idx, clips.length - 1) : -1;
+  // 削除後は選択を外す（次のクリップへ選択が移って連打で消えるのを防ぐ）
+  if (selectedClipIdx === idx) selectedClipIdx = -1;
   else if (selectedClipIdx > idx) selectedClipIdx--;
+  if (selectedBand && selectedBand.kind === "clip" && selectedBand.clipId === c.id) selectedBand = null;
   if (c.type === "video" && c.video) { c.video.pause(); c.video.remove(); }
   // URLは素材プール側が所有するので解放しない（同じ素材を再追加できる）
   clearPhotoCache();
   renderClipList(); renderAssetPool(); updateInfo(); drawFrame(currentT);
   logMsg("クリップをタイムラインから削除しました：" + c.name + "（素材プールには残っています）");
+  return true;
 }
 
 // ---- 素材プール（取り込みとタイムライン配置を分ける） ----
@@ -2405,7 +2616,7 @@ async function createAsset(file, restoreId, shouldCommit) {
   const type = (file.type && file.type.indexOf("video/") === 0) ||
     ((!file.type || file.type === "application/octet-stream") && ext &&
      ["mp4","mov","m4v","webm"].indexOf(ext[1]) >= 0) ? "video" : "photo";
-  const asset = { id: restoreId || nextAssetId++, type, name: file.name || "素材", file, url, srcDur: 0 };
+  const asset = { id: restoreId || nextAssetId++, type, name: safeName(file.name) || "素材", file, url, srcDur: 0 };
   if (restoreId && restoreId >= nextAssetId) nextAssetId = restoreId + 1;
   try {
   if (type === "video") {
@@ -2468,7 +2679,7 @@ async function createClipFromAsset(asset, saved) {
     id: saved && saved.id ? saved.id : nextClipId++,
     assetId: asset.id, type: asset.type, name: asset.name, url: asset.url, thumb: asset.thumb || null,
     srcDur: asset.srcDur || 0,
-    dur: asset.type === "video" ? asset.srcDur : secPer(),
+    dur: asset.type === "video" ? Math.min(asset.srcDur, LIMITS.clipDurSec) : secPer(),
     trimStart: 0, volume: 1, muted: false,
     text: "", textColor: "#ffffff", textSize: 7, textPos: "bottom", textFont: "gothic",
     filter: bulkFilterVal, motion: bulkMotionVal, textAnim: "none", textX: 0.5, textY: 0.88,
@@ -2588,7 +2799,9 @@ async function addSelectedAssetToTimeline() {
   if (!asset) { showError("先に素材プールから素材を選んでください。"); return; }
   if (playing || exporting || addingClip) return;
   if (guardLocked("clip")) return;
-  if (clips.length >= 200) { showError("クリップは200個までです。不要なクリップを削除してください。"); return; }
+  if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
+  const addDur = asset.type === "video" ? Math.min(asset.srcDur, LIMITS.clipDurSec) : secPer();
+  if (!canGrowTotal(addDur)) { warnTotalDur(); return; }
   addingClip = true;
   showError("");
   const epoch = projectEpoch;
@@ -2612,7 +2825,8 @@ $("poolAdd").addEventListener("click", addSelectedAssetToTimeline);
 $("blackAdd").addEventListener("click", () => {
   if (playing || exporting) return;
   if (guardLocked("clip")) return;
-  if (clips.length >= 200) { showError("クリップは200個までです。不要なクリップを削除してください。"); return; }
+  if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
+  if (!canGrowTotal(2.5)) { warnTotalDur(); return; }
   const pos = $("blackPos").value;
   let idx = clips.length;
   if (pos === "start") idx = 0;
@@ -2641,7 +2855,7 @@ $("poolDelete").addEventListener("click", () => {
   clips = clips.filter(c => c.assetId !== asset.id);
   assets = assets.filter(a => a.id !== asset.id);
   URL.revokeObjectURL(asset.url);
-  selectedAssetId = assets.length ? assets[assets.length - 1].id : null;
+  selectedAssetId = null;
   selectedClipIdx = -1;
   clearPhotoCache();
   renderClipList(); renderAssetPool(); updateInfo(); drawFrame(currentT);
@@ -2661,24 +2875,24 @@ $("mediaInput").addEventListener("change", async (ev) => {
     const totalBytes = assets.reduce((n, a) => n + (a.file ? a.file.size || 0 : 0), 0);
     if (file.size > LIMITS.assetFileBytes || totalBytes + file.size > LIMITS.totalFileBytes) {
       skipped++;
-      showError("大きすぎるため取り込めませんでした：" + file.name + "（1ファイル500MBまで、素材合計1GBまで）。短く切り取るか、圧縮してお試しください。");
+      showError("大きすぎるため取り込めませんでした：" + safeName(file.name) + "（1ファイル500MBまで、素材合計1GBまで）。短く切り取るか、圧縮してお試しください。");
       continue;
     }
     try {
       last = await createAsset(file, null,
         () => epoch === projectEpoch && !exporting && !restoring);
       added++;
-      logMsg("素材プールに取り込みました：" + file.name +
+      logMsg("素材プールに取り込みました：" + safeName(file.name) +
         (last.type === "video" ? "（動画 " + fmt(last.srcDur) + "）" : "（写真）") +
         "。まだタイムラインには入っていません");
     } catch (e) {
       if (e && e.message === "__discarded__") { skipped++; continue; }
       failed++;
-      showError("読み込めませんでした：" + file.name + "（" + (e.message || e) + "）。形式を変えるか、別のファイルでお試しください。");
+      showError("読み込めませんでした：" + safeName(file.name) + "（" + (e.message || e) + "）。形式を変えるか、別のファイルでお試しください。");
     }
   }
   importingMedia = false;
-  if (skipped) logMsg("⚠ " + skipped + "件は取り込めませんでした（素材は200個まで、1ファイル500MBまで、合計1GBまで）");
+  if (skipped) logMsg("⚠ " + skipped + "件は取り込めませんでした（素材は" + LIMITS.assets + "個まで、1ファイル500MBまで、合計1GBまで）");
   if (added) {
     selectedAssetId = last.id;
     renderAssetPool(); updateInfo(); drawFrame(currentT);
@@ -2713,7 +2927,13 @@ $("clearClips").addEventListener("click", () => {
 });
 $("secPer").addEventListener("input", (ev) => {
   if (ev.target.value === "") return;
-  secPerVal = clamp(num(ev.target.value, secPerVal), 0.5, 30);
+  let want = clamp(num(ev.target.value, secPerVal), 0.5, 30);
+  const photoCount = clips.filter(c => c.type === "photo").length;
+  if (photoCount > 0 && want > secPerVal) {
+    const roomPer = (LIMITS.totalDurSec - totalSec()) / photoCount;
+    if (want > secPerVal + Math.max(0, roomPer)) { want = Math.max(secPerVal, secPerVal + Math.max(0, roomPer)); warnTotalDur(); }
+  }
+  secPerVal = want;
   clips.forEach(c => { if (c.type === "photo") c.dur = secPerVal; });
   renderClipList(); updateInfo();
 });
@@ -2802,15 +3022,24 @@ $("textPos").addEventListener("input", () => {
 $("transSeg").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button");
   if (!btn || playing || exporting) return;
-  document.querySelectorAll("#transSeg button").forEach(b => b.classList.toggle("on", b === btn));
+  const prevTrans = transType;
   transType = btn.dataset.trans;
+  if (totalSec() > LIMITS.totalDurSec + 0.001) { transType = prevTrans; warnTotalDur(); return; }
+  document.querySelectorAll("#transSeg button").forEach(b => b.classList.toggle("on", b === btn));
   $("bulkTransType").value = transType;
   renderClipList(); updateInfo(); drawFrame(currentT);
   logMsg("切り替え効果（一括の基準）：" + btn.textContent + "（" + fmt(transSec()) + "、個別設定の境目はそのまま）");
 });
 $("transSec").addEventListener("input", (ev) => {
   if (ev.target.value === "") return;
-  bulkTransSecVal = clamp(num(ev.target.value, bulkTransSecVal), 0.1, 3);
+  let wantTrans = clamp(num(ev.target.value, bulkTransSecVal), 0.1, 3);
+  if (wantTrans < bulkTransSecVal && clips.length > 1) {
+    const roomPer = (LIMITS.totalDurSec - totalSec()) / (clips.length - 1);
+    if (bulkTransSecVal - wantTrans > Math.max(0, roomPer)) {
+      wantTrans = bulkTransSecVal - Math.max(0, roomPer); warnTotalDur();
+    }
+  }
+  bulkTransSecVal = wantTrans;
   $("bulkTransSecInput").value = bulkTransSecVal;
   updateInfo(); drawFrame(currentT);
 });
@@ -2858,6 +3087,7 @@ $("titleFont").addEventListener("input", () => {
 $("titleSeg").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button");
   if (!btn || playing || exporting) return;
+  if (btn.dataset.on === "1" && !titleOn && !canGrowTotal(titleSecVal)) { warnTotalDur(); return; }
   document.querySelectorAll("#titleSeg button").forEach(b => b.classList.toggle("on", b === btn));
   titleOn = btn.dataset.on === "1";
   updateInfo(); drawFrame(currentT);
@@ -2867,7 +3097,12 @@ $("titleSeg").addEventListener("click", (ev) => {
   $(id).addEventListener("input", (ev) => {
     if (id === "titleSec") {
       if (ev.target.value === "") return;
-      titleSecVal = clamp(num(ev.target.value, titleSecVal), 0.5, 15);
+      let want = clamp(num(ev.target.value, titleSecVal), 0.5, 15);
+      if (titleOn && want > titleSecVal && !canGrowTotal(want - titleSecVal)) {
+        want = titleSecVal + Math.max(0, LIMITS.totalDurSec - totalSec());
+        warnTotalDur();
+      }
+      titleSecVal = want;
     }
     updateInfo(); if (!playing) drawFrame(currentT);
   }));
@@ -2934,7 +3169,7 @@ function renderEffectList() {
 $("addEffect").addEventListener("click", () => {
   if (playing || exporting) return;
   if (guardLocked("effect")) return;
-  if (effectItems.length >= 50) { showError("画面効果は50個までです。不要な効果を削除してください。"); return; }
+  if (effectItems.length >= LIMITS.effects) { showError("画面効果は" + LIMITS.effects + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要な効果を削除してください。"); return; }
   const scope = $("effectScope").value;
   const item = { id: nextEffectId++, type: pendingEffectType, scope,
     clipId: null, start: clamp(num($("effectStart").value, 0), 0, 600),
@@ -3035,6 +3270,18 @@ $("bulkTransType").addEventListener("change", updateControlStates);
 $("applyBulkTrans").addEventListener("click", () => {
   if (playing || exporting) return;
   if (guardLocked("clip")) return;
+  { // 合計上限シミュレーション（個別上書きまで含めて実測）
+    const savedType = transType, savedSec = bulkTransSecVal;
+    const savedIn = clips.map(c => [c.transInType, c.transInSec]);
+    transType = $("bulkTransType").value;
+    if ($("bulkTransSecInput").value !== "")
+      bulkTransSecVal = clamp(num($("bulkTransSecInput").value, bulkTransSecVal), 0.1, 3);
+    clips.forEach(c => { c.transInType = null; c.transInSec = null; });
+    const over = totalSec() > LIMITS.totalDurSec + 0.001;
+    transType = savedType; bulkTransSecVal = savedSec;
+    clips.forEach((c, i) => { c.transInType = savedIn[i][0]; c.transInSec = savedIn[i][1]; });
+    if (over) { warnTotalDur(); return; }
+  }
   transType = $("bulkTransType").value;
   if ($("bulkTransSecInput").value !== "")
     bulkTransSecVal = clamp(num($("bulkTransSecInput").value, bulkTransSecVal), 0.1, 3);
@@ -3098,21 +3345,25 @@ $("sfxInput").addEventListener("change", async (ev) => {
   showError("");
   const epoch = projectEpoch;
   for (const file of files) {
-    if (sfxList.length >= LIMITS.sfx) { showError("効果音は50個までです。不要な効果音を削除してください。"); break; }
-    if (file.size > LIMITS.audioFileBytes) { showError("効果音ファイルが大きすぎます（100MBまで）：" + file.name); continue; }
+    if (sfxList.length >= LIMITS.sfx) { showError("効果音は" + LIMITS.sfx + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要な効果音を削除してください。"); break; }
+    if (file.size > LIMITS.audioFileBytes) { showError("効果音ファイルが大きすぎます（100MBまで）：" + safeName(file.name)); continue; }
+    const preErr = await audioPrecheckError(file, LIMITS.sfxDurSec, "効果音");
+    if (preErr) { showError(preErr); break; }
     try {
       ensureAudio();
       const buf = await file.arrayBuffer();
       const buffer = await audioCtx.decodeAudioData(buf);
-      if (buffer.duration > LIMITS.sfxDurSec) { showError("効果音が長すぎます（10分まで）：" + file.name); continue; }
+      if (buffer.duration > LIMITS.sfxDurSec) { showError("効果音が長すぎます（10分まで）：" + safeName(file.name)); continue; }
+      const budgetErr = audioBudgetError(buffer);
+      if (budgetErr) { showError(budgetErr); break; }
       if (epoch !== projectEpoch || exporting || restoring || isTrackLocked("sfx") || sfxList.length >= LIMITS.sfx) {
-        logMsg("読み込み中に状態が変わったため、効果音追加を取り消しました：" + file.name);
+        logMsg("読み込み中に状態が変わったため、効果音追加を取り消しました：" + safeName(file.name));
         continue;
       }
-      sfxList.push({ id: nextSfxId++, name: file.name, file, buffer, start: clamp(currentT, 0, 600), volume: 1, fadeIn: 0, fadeOut: 0 });
-      logMsg("効果音を追加しました：" + file.name + "（" + fmt(buffer.duration) + "）");
+      sfxList.push({ id: nextSfxId++, name: safeName(file.name) || "効果音", file, buffer, start: clamp(currentT, 0, 600), volume: 1, fadeIn: 0, fadeOut: 0 });
+      logMsg("効果音を追加しました：" + safeName(file.name) + "（" + fmt(buffer.duration) + "）");
     } catch (e) {
-      showError("効果音を読み込めませんでした：" + file.name + "。MP4/MOVは音声コーデックによって取り込めないことがあります。MP3やM4Aに変換するか、別のファイルでお試しください。");
+      showError("効果音を読み込めませんでした：" + safeName(file.name) + "。MP4/MOVは音声コーデックによって取り込めないことがあります。MP3やM4Aに変換するか、別のファイルでお試しください。");
     }
   }
   renderSfxList(); updateInfo();
@@ -3244,7 +3495,7 @@ function renderStampList() {
       if (playing || exporting) return;
       if (guardLocked("stamp")) return;
       if (!clips.length && !titleOn) { showError("先にクリップを追加してください。スタンプはその位置に入ります。"); openPanel("clips"); return; }
-      if (stampItems.length >= 100) { showError("スタンプは100個までです。不要なスタンプを削除してください。"); return; }
+      if (stampItems.length >= LIMITS.stamps) { showError("スタンプは" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なスタンプを削除してください。"); return; }
       const st = { id: nextStampId++, emoji, start: clamp(currentT, 0, 600), dur: 3,
         x: 0.5, y: 0.42, size: 16, angle: 0 };
       stampItems.push(st);
@@ -3271,6 +3522,14 @@ const TEMPLATES = [
       if (playing || exporting) return;
       if (guardLockedAny(["clip", "effect", "text", "title"])) return;
       if (effectItems.length && !confirm("テンプレートを適用すると、今の画面効果は置き換わります。続けますか？（もとに戻すで取り消せます）")) return;
+      { const savedType = transType, savedSec = bulkTransSecVal;
+        const savedIn = clips.map(c => [c.transInType, c.transInSec]);
+        transType = tpl.trans; bulkTransSecVal = tpl.transSec;
+        clips.forEach(c => { c.transInType = null; c.transInSec = null; });
+        const over = totalSec() > LIMITS.totalDurSec + 0.001;
+        transType = savedType; bulkTransSecVal = savedSec;
+        clips.forEach((c, i) => { c.transInType = savedIn[i][0]; c.transInSec = savedIn[i][1]; });
+        if (over) { warnTotalDur(); return; } }
       transType = tpl.trans; bulkTransSecVal = tpl.transSec;
       bulkFilterVal = tpl.filter; bulkMotionVal = tpl.motion;
       $("bulkFilter").value = tpl.filter; $("bulkMotion").value = tpl.motion;
@@ -3454,8 +3713,11 @@ function bufferToWavFile(buffer, name) {
 const freeBufferCache = new Map();
 function freeBuffer(kind, item) {
   const key = kind + ":" + item.id;
-  if (!freeBufferCache.has(key))
-    freeBufferCache.set(key, kind === "bgm" ? renderFreeBgm(item) : renderFreeSfx(item));
+  if (!freeBufferCache.has(key)) {
+    const pr = kind === "bgm" ? renderFreeBgm(item) : renderFreeSfx(item);
+    pr.then(buf => { pr._resolvedBuffer = buf; }, () => {});
+    freeBufferCache.set(key, pr);
+  }
   return freeBufferCache.get(key);
 }
 let previewSrc = null;
@@ -3506,20 +3768,24 @@ function updateCreditInfo() {
     try {
       const buf = await freeBuffer("bgm", item);
       if (seq !== bgmSeq || epoch !== projectEpoch || exporting || restoring || isTrackLocked("bgm")) return;
+      const budgetErr = audioBudgetError(buf);
+      if (budgetErr) { showError(budgetErr); return; }
       bgmBuffer = buf;
       bgmFile = bufferToWavFile(buf, "フリーBGM_" + item.name + ".wav");
-      $("bgmInfo").textContent = "🎵 " + bgmFile.name + "（" + fmt(buf.duration) + "・ループ）";
+      $("bgmInfo").textContent = "🎵 " + safeName(bgmFile.name) + "（" + fmt(buf.duration) + "・ループ）";
       logMsg("フリーBGMを設定しました：" + item.name + "（" + FREE_LICENSE + "）");
       updateInfo();
     } catch (e) { showError("フリーBGMを生成できませんでした。別のブラウザでお試しください。"); }
   })));
   FREE_SFX.forEach(item => sfxHost.appendChild(mkRow("sfx", item, async (it) => {
     if (exporting || restoring || guardLocked("sfx")) return;
-    if (sfxList.length >= LIMITS.sfx) { showError("効果音は50個までです。不要な効果音を削除してください。"); return; }
+    if (sfxList.length >= LIMITS.sfx) { showError("効果音は" + LIMITS.sfx + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要な効果音を削除してください。"); return; }
     const epoch = projectEpoch;
     try {
       const buf = await freeBuffer("sfx", it);
       if (epoch !== projectEpoch || exporting || restoring || isTrackLocked("sfx") || sfxList.length >= LIMITS.sfx) return;
+      const budgetErr = audioBudgetError(buf);
+      if (budgetErr) { showError(budgetErr); return; }
       sfxList.push({ id: nextSfxId++, name: "フリー効果音_" + it.name + ".wav",
         file: bufferToWavFile(buf, "フリー効果音_" + it.name + ".wav"),
         buffer: buf, start: clamp(currentT, 0, 600), volume: 1, fadeIn: 0, fadeOut: 0 });
@@ -3536,20 +3802,24 @@ $("bgmInput").addEventListener("change", async (ev) => {
   if (!file || exporting || restoring || guardLocked("bgm")) return;
   if (file.size > LIMITS.audioFileBytes) { showError("BGMファイルが大きすぎます（100MBまで）。短いファイルでお試しください。"); return; }
   showError("");
+  const preErr = await audioPrecheckError(file, LIMITS.bgmDurSec, "BGM");
+  if (preErr) { showError(preErr + "（今のBGMはそのままです）"); return; }
   const seq = ++bgmSeq, epoch = projectEpoch;
   try {
     ensureAudio();
     const buf = await file.arrayBuffer();
     const decoded = await audioCtx.decodeAudioData(buf);
     if (decoded.duration > LIMITS.bgmDurSec) { showError("BGMが長すぎます（60分まで）。短いファイルでお試しください。"); return; }
+    const budgetErr = audioBudgetError(decoded);
+    if (budgetErr) { showError(budgetErr + "（今のBGMはそのままです）"); return; }
     if (seq !== bgmSeq || epoch !== projectEpoch || exporting || restoring || isTrackLocked("bgm")) {
-      logMsg("読み込み中に状態が変わったため、BGM設定を取り消しました：" + file.name);
+      logMsg("読み込み中に状態が変わったため、BGM設定を取り消しました：" + safeName(file.name));
       return;
     }
     bgmBuffer = decoded;
     bgmFile = file;
-    $("bgmInfo").textContent = "🎵 " + file.name + "（" + fmt(bgmBuffer.duration) + "）";
-    logMsg("BGMを読み込みました：" + file.name + "（" + fmt(bgmBuffer.duration) + "）");
+    $("bgmInfo").textContent = "🎵 " + safeName(file.name) + "（" + fmt(bgmBuffer.duration) + "）";
+    logMsg("BGMを読み込みました：" + safeName(file.name) + "（" + fmt(bgmBuffer.duration) + "）");
     updateInfo();
   } catch (e) {
     // 失敗時は今のBGMを保持する
@@ -3638,6 +3908,8 @@ function updateSizeInfo() {
   let msg = "出力サイズ：" + outW + "×" + outH + "（" + label + "）";
   if (outW * outH >= 2500000)
     msg += " ⚠ 実解像度は画素数が多く（約" + mp + "Mピクセル）、書き出しが重くなったり端末によって失敗したりすることがあります。うまくいかない場合は「iPhone比率・軽量版」をお試しください。";
+  if (outW * outH > DEVICE.exportPixels)
+    msg += " ⚠ この端末のスペック判定（" + DEVICE.label + "）では、この大きさの書き出しは重く失敗しやすいため、書き出し時に確認が出ます。720×1280等の軽いサイズがおすすめです。";
   $("sizeInfo").textContent = msg;
   const ai = $("aspectInfo");
   if (ai) ai.textContent = outW + "×" + outH;
@@ -3897,6 +4169,12 @@ $("exportBtn").addEventListener("click", async () => {
     return;
   }
   showError("");
+  if (outW * outH > DEVICE.exportPixels &&
+      !confirm("この端末のスペック判定（" + DEVICE.label + "）では、" + outW + "×" + outH +
+        " の書き出しは重く、失敗したりタブが落ちたりすることがあります。720×1280等の軽いサイズへの変更がおすすめです。このまま続けますか？")) {
+    openPanel("size");
+    return;
+  }
   const estMB = exportBitrate() * totalSec() / 8 / 1048576;
   if ((totalSec() > 600 || estMB > 500) && !confirm("動画が約" + fmt(totalSec()) + "、推定約" + estMB.toFixed(0) + "MBあります。書き出しにも同じくらい時間がかかります。続けますか？")) return;
   if (!canvas.captureStream || !window.MediaRecorder) {
@@ -4575,6 +4853,7 @@ function attachSegDrag(seg, clip) {
       : ev.target.classList.contains("right") ? "right" : "move";
     const startX = ev.clientX;
     const orig = { dur: clip.dur, trimStart: clip.trimStart };
+    const roomDur = Math.max(0.1, LIMITS.totalDurSec - (totalSec() - clip.dur)); // 合計上限までの余り
     const secPerPx = 1 / tlPxPerSec();
     let moved = false;
     // 本体ドラッグ用：開始時点の配置を固定して挿入先を決める。
@@ -4598,18 +4877,24 @@ function attachSegDrag(seg, clip) {
       if (!moved) return;
       seg.classList.add("dragging");
       if (mode === "right") {
-        const maxDur = clip.type === "video" ? Math.max(0.1, (clip.srcDur - clip.trimStart) / (clip.speed || 1)) : 30;
-        clip.dur = clamp(orig.dur + dx * secPerPx, clip.type === "video" ? 0.1 : 0.5, maxDur);
+        const maxDur = Math.min(roomDur, clip.type === "video"
+          ? Math.min(LIMITS.clipDurSec, Math.max(0.1, (clip.srcDur - clip.trimStart) / (clip.speed || 1))) : 30);
+        const wantDur = orig.dur + dx * secPerPx;
+        if (wantDur > roomDur + 0.001) warnTotalDur();
+        clip.dur = clamp(wantDur, clip.type === "video" ? 0.1 : 0.5, Math.max(0.1, maxDur));
         seg.style.width = Math.max(0.5, clip.dur / Math.max(0.1, totalSec()) * 100) + "%";
         seg.querySelector(".segName").textContent =
           (clips.indexOf(clip) + 1) + " " + fmt(clip.dur);
       } else if (mode === "left") {
         if (clip.type === "video") {
-          const d = clamp(dx * secPerPx, -orig.trimStart / (clip.speed || 1), orig.dur - 0.1);
+          const loD = Math.max(-orig.trimStart / (clip.speed || 1), orig.dur - Math.min(roomDur, LIMITS.clipDurSec));
+          if (dx * secPerPx < loD - 0.001 && loD > -orig.trimStart / (clip.speed || 1)) warnTotalDur();
+          const d = clamp(dx * secPerPx, loD, orig.dur - 0.1);
           clip.trimStart = orig.trimStart + d * (clip.speed || 1);
           clip.dur = orig.dur - d;
         } else {
-          clip.dur = clamp(orig.dur - dx * secPerPx, 0.5, 30);
+          if (orig.dur - dx * secPerPx > roomDur + 0.001) warnTotalDur();
+          clip.dur = clamp(orig.dur - dx * secPerPx, 0.5, Math.max(0.5, Math.min(30, roomDur)));
         }
         seg.style.width = Math.max(0.5, clip.dur / Math.max(0.1, totalSec()) * 100) + "%";
         seg.querySelector(".segName").textContent =
@@ -5022,7 +5307,7 @@ function renderBandsImpl() {
   const bgmTrack = mkRow("BGM", true, "bgm");
   if (bgmBuffer) {
     const seg = el("div", "miniSeg bgm absSeg",
-      "🎵 " + (bgmFile ? bgmFile.name : "BGM"));
+      "🎵 " + (bgmFile ? safeName(bgmFile.name) : "BGM"));
     const item = { start: bgmStart,
                    dur: bgmDur != null ? bgmDur : Math.max(0.1, total - bgmStart) };
     seg.style.left = pct(item.start) + "%";
@@ -5363,7 +5648,7 @@ async function applySnapshot(snap) {
     // BGM・効果音
     bgmFile = snap.bgmFile; bgmBuffer = snap.bgmBuffer;
     $("bgmInfo").textContent = bgmBuffer && bgmFile
-      ? "🎵 " + bgmFile.name + "（" + fmt(bgmBuffer.duration) + "）" : "BGMなし";
+      ? "🎵 " + safeName(bgmFile.name) + "（" + fmt(bgmBuffer.duration) + "）" : "BGMなし";
     sfxList = snap.sfx.map(x => Object.assign({}, x));
     nextSfxId = Math.max(nextSfxId, sfxList.reduce((m, x) => Math.max(m, x.id), 0) + 1);
     // 設定（DOM＋グローバル）
@@ -5429,27 +5714,31 @@ function lockedDiffTrack(snap) {
   const cur = historyCurrent;
   const sigOf = (x) => JSON.stringify(x);
   const clipPart = (list, fields) => list.map(c => fields.map(f => c[f]));
+  const fileSig = (f, buf) => f ? [f.name, f.size, f.lastModified || 0, f.type || "",
+    buf ? Math.round(buf.duration * 1000) : null, buf ? buf.numberOfChannels : null] : null;
+  const part = (pick) => sigOf(pick(cur)) !== sigOf(pick(snap));
   const checks = {
-    title: () => sigOf([cur.globals.titleOn, cur.dom.titleText, cur.dom.titleSec, cur.dom.titleTextColor,
-        cur.dom.titleBg, cur.dom.titleSize, cur.dom.titleAnim, cur.globals.titleFont,
-        cur.globals.titleTextX, cur.globals.titleTextY, cur.globals.titleTextAngle]) !==
-      sigOf([snap.globals.titleOn, snap.dom.titleText, snap.dom.titleSec, snap.dom.titleTextColor,
-        snap.dom.titleBg, snap.dom.titleSize, snap.dom.titleAnim, snap.globals.titleFont,
-        snap.globals.titleTextX, snap.globals.titleTextY, snap.globals.titleTextAngle]),
-    clip: () => sigOf(clipPart(cur.clips, ["id","assetId","type","dur","trimStart","volume","muted","filter","motion","bgMode","bgColor","fadeIn","fadeOut","transInType","transInSec","speed","cropZoom","cropX","cropY"])) !==
-      sigOf(clipPart(snap.clips, ["id","assetId","type","dur","trimStart","volume","muted","filter","motion","bgMode","bgColor","fadeIn","fadeOut","transInType","transInSec","speed","cropZoom","cropX","cropY"])) ||
-      cur.globals.transType !== snap.globals.transType || cur.globals.clipVolMaster !== snap.globals.clipVolMaster,
-    text: () => sigOf(clipPart(cur.clips, ["id","text","textColor","textSize","textPos","textX","textY","textAnim","textFont","textAngle","textStart","textDur"])) !==
-      sigOf(clipPart(snap.clips, ["id","text","textColor","textSize","textPos","textX","textY","textAnim","textFont","textAngle","textStart","textDur"])) ||
-      cur.globals.commonText !== snap.globals.commonText,
-    effect: () => sigOf(cur.globals.effectItems) !== sigOf(snap.globals.effectItems),
-    stamp: () => sigOf(cur.globals.stampItems) !== sigOf(snap.globals.stampItems),
-    sfx: () => sigOf(cur.sfx.map(x => [x.id, x.name, x.start, x.volume, x.dur, x.fadeIn, x.fadeOut])) !==
-      sigOf(snap.sfx.map(x => [x.id, x.name, x.start, x.volume, x.dur, x.fadeIn, x.fadeOut])) ||
-      cur.globals.sfxVolMaster !== snap.globals.sfxVolMaster,
-    bgm: () => (cur.bgmFile ? cur.bgmFile.name : null) !== (snap.bgmFile ? snap.bgmFile.name : null) ||
-      cur.dom.bgmVol !== snap.dom.bgmVol || cur.globals.bgmStart !== snap.globals.bgmStart ||
-      cur.globals.bgmDur !== snap.globals.bgmDur
+    title: () => part(x => [x.globals.titleOn, x.dom.titleText, x.dom.titleSec, x.dom.titleTextColor,
+        x.dom.titleBg, x.dom.titleSize, x.dom.titleAnim, x.globals.titleFont, x.globals.titleSecVal,
+        x.globals.titleTextX, x.globals.titleTextY, x.globals.titleTextAngle]),
+    clip: () => part(x => clipPart(x.clips, ["id","assetId","type","name","srcDur","dur","trimStart","volume","muted","filter","motion","bgMode","bgColor","fadeIn","fadeOut","transInType","transInSec","speed","cropZoom","cropX","cropY"])) ||
+      part(x => [x.globals.transType, x.globals.bulkTransSecVal, x.globals.bulkFilterVal,
+        x.globals.bulkMotionVal, x.globals.bulkBgMode, x.globals.bulkBgColor, x.globals.secPerVal,
+        x.globals.clipVolMaster, x.dom.secPer, x.dom.transSec, x.dom.bulkFilter, x.dom.bulkMotion,
+        x.dom.bulkTransType, x.dom.bulkTransSecInput, x.dom.bulkBgMode, x.dom.bulkBgColor,
+        x.assets.map(a => [a.id, a.type, a.name, a.file ? a.file.size : null])]),
+    text: () => part(x => clipPart(x.clips, ["id","text","textColor","textSize","textPos","textX","textY","textAnim","textFont","textAngle","textStart","textDur"])) ||
+      part(x => [x.globals.commonText, x.globals.commonTextColor, x.globals.commonTextSize,
+        x.globals.commonTextPos, x.globals.commonTextAnim, x.globals.commonTextFont,
+        x.globals.commonTextAngle, x.globals.commonTextStart, x.globals.commonTextDur,
+        x.globals.commonTextX, x.globals.commonTextY, x.globals.textTargetMode]),
+    effect: () => part(x => x.globals.effectItems),
+    stamp: () => part(x => x.globals.stampItems),
+    sfx: () => part(x => x.sfx.map(y => [y.id, y.name, y.start, y.volume, y.dur, y.fadeIn, y.fadeOut,
+        fileSig(y.file, y.buffer)])) ||
+      part(x => [x.globals.sfxVolMaster]),
+    bgm: () => part(x => [fileSig(x.bgmFile, x.bgmBuffer), x.dom.bgmVol,
+        x.globals.bgmStart, x.globals.bgmDur, x.globals.bgmFadeIn, x.globals.bgmFadeOut])
   };
   for (const k of Object.keys(checks)) if (isTrackLocked(k) && checks[k]()) return k;
   return null;
@@ -5502,7 +5791,7 @@ async function splitSelectedClip() {
   if (guardLocked("clip")) return;
   const idx = selectedClipIdx;
   if (idx < 0 || idx >= clips.length) { showError("分割するクリップを選んでください。"); return; }
-  if (clips.length >= LIMITS.clips) { showError("クリップは200個までです。"); return; }
+  if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。"); return; }
   const c = clips[idx], starts = clipStarts();
   const offset = currentT - titleDur() - starts[idx];
   if (offset < 0.1 || offset > c.dur - 0.1) {
@@ -5552,10 +5841,11 @@ $("tlSplit").addEventListener("click", splitSelectedClip);
 $("dupClipBtn").addEventListener("click", async () => {
   if (playing || exporting || restoring || addingClip) return;
   if (guardLocked("clip")) return;
-  if (clips.length >= LIMITS.clips) { showError("クリップは200個までです。不要なクリップを削除してください。"); return; }
+  if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
   const idx = selectedClipIdx;
   if (idx < 0 || idx >= clips.length) { showError("複製するクリップを帯で選んでください。"); return; }
   const c = clips[idx];
+  if (!canGrowTotal(c.dur)) { warnTotalDur(); return; }
   if (c.text && c.text.trim() && guardLocked("text")) return;
   const rec = clipRecord(c);
   delete rec.id;
@@ -5600,51 +5890,60 @@ function deleteSelectedBand() {
     (selectedClipIdx >= 0 && clips[selectedClipIdx]
       ? { kind: "clip", clipId: clips[selectedClipIdx].id } : null);
   if (!sel) return false;
-  if (guardLocked(trackKeyForBandKind(sel.kind))) return true; // ロック中は削除しない（選択は保持）
+  if (guardLocked(trackKeyForBandKind(sel.kind))) return true; // ロック中は削除しない（成功表示もしない）
   if (sel.kind === "clip") {
     const idx = clips.findIndex(c => c.id === sel.clipId);
-    if (idx < 0) return false;
+    if (idx < 0) { selectedBand = null; return false; }
+    if (!removeClip(idx)) return true; // ロック/ガードで止めた場合は成功表示しない
     selectedBand = null;
-    removeClip(idx);
+    selectedClipIdx = -1;
     showToast("クリップを削除しました（もとに戻すで復元できます）", true);
     return true;
   }
-  selectedBand = null;
+  if (deleteGuardHit()) return true;
+  let deleted = false, label = "";
   if (sel.kind === "text") {
     const c = clips.find(x => x.id === sel.clipId);
-    if (!c) return false;
-    c.text = "";
-    renderClipList(); updateInfo(); drawFrame(currentT);
-    logMsg("クリップの文字を削除しました（もとに戻すで復元できます）");
+    if (c && c.text) { c.text = ""; deleted = true; label = "クリップの文字"; }
+    if (deleted) { renderClipList(); updateInfo(); drawFrame(currentT); }
   } else if (sel.kind === "common") {
-    commonText = ""; syncTextMenu();
-    updateInfo(); drawFrame(currentT);
-    logMsg("共通文字を削除しました（もとに戻すで復元できます）");
+    if (commonText) { commonText = ""; deleted = true; label = "共通文字"; syncTextMenu(); updateInfo(); drawFrame(currentT); }
   } else if (sel.kind === "title") {
-    titleOn = false;
-    document.querySelectorAll("#titleSeg button").forEach(b =>
-      b.classList.toggle("on", b.dataset.on === "0"));
-    updateInfo(); drawFrame(currentT);
-    logMsg("タイトル画面を削除しました（もとに戻すで復元できます）");
+    if (titleOn) {
+      titleOn = false; deleted = true; label = "タイトル画面";
+      document.querySelectorAll("#titleSeg button").forEach(b =>
+        b.classList.toggle("on", b.dataset.on === "0"));
+      updateInfo(); drawFrame(currentT);
+    }
   } else if (sel.kind === "effect") {
+    const before = effectItems.length;
     effectItems = effectItems.filter(x => x.id !== sel.effectId);
-    renderEffectList(); updateInfo(); drawFrame(currentT);
-    logMsg("画面効果を削除しました（もとに戻すで復元できます）");
+    deleted = effectItems.length < before; label = "画面効果";
+    if (deleted) { renderEffectList(); updateInfo(); drawFrame(currentT); }
   } else if (sel.kind === "sfx") {
+    const before = sfxList.length;
     sfxList = sfxList.filter(x => x.id !== sel.sfxId);
-    renderSfxList(); updateInfo();
-    logMsg("効果音を削除しました（もとに戻すで復元できます）");
+    deleted = sfxList.length < before; label = "効果音";
+    if (deleted) { renderSfxList(); updateInfo(); }
   } else if (sel.kind === "stamp") {
+    const before = stampItems.length;
     stampItems = stampItems.filter(x => x.id !== sel.stampId);
-    renderStampList(); updateInfo(); drawFrame(currentT);
-    logMsg("スタンプを削除しました（もとに戻すで復元できます）");
+    deleted = stampItems.length < before; label = "スタンプ";
+    if (deleted) { renderStampList(); updateInfo(); drawFrame(currentT); }
   } else if (sel.kind === "bgm") {
-    bgmFile = null; bgmBuffer = null;
-    $("bgmInfo").textContent = "BGMなし";
-    updateInfo();
-    logMsg("BGMを削除しました（もとに戻すで復元できます）");
+    if (bgmFile || bgmBuffer) {
+      bgmFile = null; bgmBuffer = null; deleted = true; label = "BGM";
+      $("bgmInfo").textContent = "BGMなし";
+      updateInfo();
+    }
   }
+  selectedBand = null;
+  if (!deleted) return false; // 消すものが無かった場合は成功表示しない
+  lastDeleteAt = Date.now();
+  selectedClipIdx = -1; // 次のDeleteでクリップが消える連鎖を防ぐ
+  updateInfo();
   scheduleSave();
+  logMsg(label + "を削除しました（もとに戻すで復元できます）");
   showToast("削除しました（もとに戻すで復元できます）", true);
   return true;
 }
@@ -5759,7 +6058,7 @@ function sanitizeState(st) {
     throw new Error("動画編集Web版のプロジェクトファイルではありません");
   const isObj = v => v && typeof v === "object" && !Array.isArray(v);
   const str = (v, max, def) => typeof v === "string"
-    ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").slice(0, max) : (def || "");
+    ? v.replace(/[\u0000-\u001f\u007f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, "").slice(0, max) : (def || "");
   const numC = (v, def, lo, hi) => {
     const n = typeof v === "number" ? v : parseFloat(v);
     return isFinite(n) ? clamp(n, lo, hi) : def;
@@ -5805,7 +6104,7 @@ function sanitizeState(st) {
     return out;
   };
   // 素材（上限200件、IDは振り直して重複・不正を排除）
-  const rawAssets = Array.isArray(st.assets) ? st.assets.slice(0, 200) : [];
+  const rawAssets = Array.isArray(st.assets) ? st.assets.slice(0, LIMITS.assets) : [];
   const assetIdMap = new Map();
   const assetTypeMap = new Map();
   const assets = [];
@@ -5824,7 +6123,9 @@ function sanitizeState(st) {
   const rawClips = Array.isArray(st.clips) ? st.clips.slice(0, LIMITS.clips) : [];
   const clipIdMap = new Map();
   const clips = [];
-  let totalDur = 0;
+  const titleBudget = (st.settings && st.settings.titleOn)
+    ? clamp(parseFloat(st.settings.titleSec) || 2.5, 0.5, 15) : 0;
+  let totalDur = titleBudget;
   rawClips.forEach(c => {
     if (!isObj(c)) return;
     if (typeof c.id === "number" && clipIdMap.has(c.id)) return;
@@ -5868,7 +6169,7 @@ function sanitizeState(st) {
     catch (e) { bgm = null; }
   }
   const sfx = [];
-  (Array.isArray(st.sfx) ? st.sfx.slice(0, 50) : []).forEach(x => {
+  (Array.isArray(st.sfx) ? st.sfx.slice(0, LIMITS.sfx) : []).forEach(x => {
     if (!isObj(x)) return;
     try {
       sfx.push(Object.assign({
@@ -5881,7 +6182,7 @@ function sanitizeState(st) {
   });
   const set = st.settings;
   const effectItems = [];
-  (Array.isArray(set.effectItems) ? set.effectItems.slice(0, 50) : []).forEach(x => {
+  (Array.isArray(set.effectItems) ? set.effectItems.slice(0, LIMITS.effects) : []).forEach(x => {
     if (!isObj(x)) return;
     const scope = enumOf(["all", "clip", "range", "title", "black"], x.scope, "all");
     const clipId = scope === "clip" && clipIdMap.has(x.clipId) ? clipIdMap.get(x.clipId) : null;
@@ -5903,7 +6204,7 @@ function sanitizeState(st) {
     textTargetMode: enumOf(["common", "clip"], set.textTargetMode, "common"),
     textFont: enumOf(FONTS.map(f => f[0]), set.textFont, "gothic"),
     titleFont: enumOf(FONTS.map(f => f[0]), set.titleFont, "gothic"),
-    stampItems: (Array.isArray(set.stampItems) ? set.stampItems.slice(0, 100) : [])
+    stampItems: (Array.isArray(set.stampItems) ? set.stampItems.slice(0, LIMITS.stamps) : [])
       .filter(x => isObj(x)).map((x, i) => ({
         id: i + 1, emoji: str(x.emoji, 8, "⭐"),
         start: numC(x.start, 0, 0, 600), dur: numC(x.dur, 3, 0.1, 600),
@@ -5962,16 +6263,17 @@ function sanitizeState(st) {
 let saveChain = Promise.resolve();
 function scheduleSave() {
   scheduleHistory();
-  if (restoring || restoreIncomplete) return;
+  if (restoring || restoreIncomplete || autosaveOff) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProject, 600);
 }
 function saveProject() {
   // 保存を直列化し、実行時点で最新の状態を書く（古い保存が新しい保存を追い越さない）
   saveChain = saveChain.then(async () => {
-    if (restoring || restoreIncomplete) return;
+    if (restoring || restoreIncomplete || autosaveOff) return;
     try {
       await idbSet(collectState());
+      try { await idbSet(null, DB_BACKUP_KEY); } catch (e) {} // 新しい保存が退避分を置き換える
     const now = new Date();
     const ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
       .map(n => String(n).padStart(2, "0")).join(":");
@@ -6117,19 +6419,30 @@ async function restoreProject() {
     }
     if (st.bgm && st.bgm.file) {
       try {
+        const preErr = await audioPrecheckError(st.bgm.file, LIMITS.bgmDurSec, "BGM");
+        if (preErr) throw new Error(preErr);
         ensureAudio();
-        bgmBuffer = await audioCtx.decodeAudioData(await st.bgm.file.arrayBuffer());
+        const decodedBgm = await audioCtx.decodeAudioData(await st.bgm.file.arrayBuffer());
+        if (decodedBgm.duration > LIMITS.bgmDurSec) throw new Error("BGMが長すぎます");
+        const budgetErr = audioBudgetError(decodedBgm);
+        if (budgetErr) throw new Error(budgetErr);
+        bgmBuffer = decodedBgm;
         bgmFile = st.bgm.file;
-        $("bgmInfo").textContent = "🎵 " + bgmFile.name + "（" + fmt(bgmBuffer.duration) + "）";
-      } catch (e) { failures++; logMsg("⚠ BGMを復元できませんでした"); }
+        $("bgmInfo").textContent = "🎵 " + safeName(bgmFile.name) + "（" + fmt(bgmBuffer.duration) + "）";
+      } catch (e) { failures++; logMsg("⚠ BGMを復元できませんでした：" + (e && e.message ? e.message : e)); }
     }
     for (const x of (st.sfx || [])) {
       try {
+        const preErr = await audioPrecheckError(x.file, LIMITS.sfxDurSec, "効果音");
+        if (preErr) throw new Error(preErr);
         ensureAudio();
         const buffer = await audioCtx.decodeAudioData(await x.file.arrayBuffer());
+        if (buffer.duration > LIMITS.sfxDurSec) throw new Error("効果音が長すぎます");
+        const budgetErr = audioBudgetError(buffer);
+        if (budgetErr) throw new Error(budgetErr);
         sfxList.push({ id: x.id, name: x.name, file: x.file, buffer, start: x.start || 0, volume: x.volume != null ? x.volume : 1, dur: x.dur != null ? x.dur : null, fadeIn: x.fadeIn || 0, fadeOut: x.fadeOut || 0 });
         if (x.id >= nextSfxId) nextSfxId = x.id + 1;
-      } catch (e) { failures++; logMsg("⚠ 効果音を復元できませんでした：" + x.name); }
+      } catch (e) { failures++; logMsg("⚠ 効果音を復元できませんでした：" + safeName(x.name) + "（" + (e && e.message ? e.message : e) + "）"); }
     }
     renderSfxList();
     if (failures > 0) {
@@ -6138,7 +6451,8 @@ async function restoreProject() {
       showRestoreWarn("⚠ 自動保存の一部（" + failures + "件）を復元できませんでした。元の保存データは退避して保持し、自動保存を止めています。このまま編集を続けると自動保存が再開され、元の保存は上書きされます。");
       logMsg("⚠ 一部復元失敗（" + failures + "件）。元の自動保存を保持し、自動保存を止めました");
     } else {
-      setSaveInfo("💾 自動保存から復元しました（この端末内のみ・ネット送信なし）");
+      try { await idbSet(null, DB_BACKUP_KEY); } catch (e) {} // 復元成功：退避分に古い内容を残さない
+      setSaveInfo("💾 自動保存から復元しました（この端末内のみ・ネット送信なし。共有端末では消去ボタンを使ってください）");
     }
     logMsg("自動保存から復元しました（素材プール" + assets.length + "個、タイムライン" + clips.length + "クリップ）");
     return true;
@@ -6179,6 +6493,24 @@ async function dataUrlToFile(dataUrl, name, type) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new File([bytes], name || "file", { type: m[1] }); // 型はdataUrl側だけを信じる
 }
+$("clearAutosaveBtn").addEventListener("click", async () => {
+  if (exporting || restoring) return;
+  if (!confirm("自動保存（退避分も含む）を消去しますか？\n" +
+      "今の編集は画面に残りますが、再読み込みするまで自動保存はしません。" +
+      "残したい場合は先に「プロジェクト保存」か動画の書き出しをしてください。")) return;
+  autosaveOff = true;
+  clearTimeout(saveTimer);
+  try { await saveChain; } catch (e) {}
+  try {
+    await idbClear();
+    await idbSet(null, DB_BACKUP_KEY);
+    setSaveInfo("🧹 自動保存を消去しました（再読み込みするまで自動保存しません）");
+    logMsg("自動保存を消去しました（退避分も含む）。再読み込みするまで自動保存しません");
+    showToast("自動保存を消去しました", true);
+  } catch (e) {
+    showError("自動保存を消去できませんでした。ブラウザのサイトデータ削除もお試しください。");
+  }
+});
 $("newProjectBtn").addEventListener("click", async () => {
   if (exporting || restoring) return;
   const lockNote = anyLocked(Object.keys(TRACK_LABELS)) ? "ロック中のトラックも含めて" : "";
@@ -6196,19 +6528,94 @@ $("saveProjectBtn").addEventListener("click", async () => {
   savingProjectFile = true;
   try { await saveProjectFile(); } finally { savingProjectFile = false; }
 });
+// 静止画のメタデータ（EXIF位置情報・XMP・コメント等）を再エンコードなしで除去する。
+// JPEG: APP1(EXIF/XMP)/APP13/COM セグメントを落とす。PNG: eXIf/tEXt/iTXt/zTXt チャンクを落とす。
+// WebP: EXIF/XMP チャンクを落としてRIFFサイズを直す。動画・音声は対象外（警告で伝える）。
+async function stripImageMetadata(file) {
+  try {
+    const type = (file.type || "").toLowerCase();
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let out = null;
+    if (type === "image/jpeg" || (buf[0] === 0xff && buf[1] === 0xd8)) {
+      const parts = [buf.slice(0, 2)];
+      let i = 2, changed = false;
+      while (i + 4 <= buf.length) {
+        if (buf[i] !== 0xff) break;
+        const marker = buf[i + 1];
+        if (marker === 0xda) { parts.push(buf.slice(i)); i = buf.length; break; } // SOS以降は画像データ
+        const len = (buf[i + 2] << 8) | buf[i + 3];
+        if (len < 2 || i + 2 + len > buf.length) break;
+        if (marker === 0xe1 || marker === 0xed || marker === 0xfe) changed = true; // APP1/APP13/COM
+        else parts.push(buf.slice(i, i + 2 + len));
+        i += 2 + len;
+      }
+      if (i < buf.length && parts.length > 1) parts.push(buf.slice(i));
+      if (changed) out = parts;
+    } else if (type === "image/png" || (buf[0] === 0x89 && buf[1] === 0x50)) {
+      const parts = [buf.slice(0, 8)];
+      let i = 8, changed = false, sawIend = false;
+      while (i + 12 <= buf.length) {
+        const len = (buf[i] << 24 | buf[i + 1] << 16 | buf[i + 2] << 8 | buf[i + 3]) >>> 0;
+        const name = String.fromCharCode(buf[i + 4], buf[i + 5], buf[i + 6], buf[i + 7]);
+        if (i + 12 + len > buf.length) break;
+        if (["eXIf", "tEXt", "iTXt", "zTXt"].indexOf(name) >= 0) changed = true;
+        else parts.push(buf.slice(i, i + 12 + len));
+        i += 12 + len;
+        if (name === "IEND") { sawIend = true; break; }
+      }
+      if (changed && sawIend) out = parts; // 途中で壊れていたら原本のまま（切り捨て防止）
+    } else if (type === "image/webp" ||
+        (buf.length > 12 && String.fromCharCode(...buf.slice(0, 4)) === "RIFF" &&
+         String.fromCharCode(...buf.slice(8, 12)) === "WEBP")) {
+      const parts = [];
+      let i = 12, changed = false;
+      while (i + 8 <= buf.length) {
+        const name = String.fromCharCode(buf[i], buf[i + 1], buf[i + 2], buf[i + 3]);
+        const len = (buf[i + 4] | buf[i + 5] << 8 | buf[i + 6] << 16 | buf[i + 7] << 24) >>> 0;
+        const total = 8 + len + (len % 2);
+        if (i + total > buf.length) break;
+        if (name === "EXIF" || name === "XMP ") changed = true;
+        else parts.push(buf.slice(i, i + total));
+        i += total;
+      }
+      if (changed && i >= buf.length - 1) {
+        const bodyLen = parts.reduce((n, x) => n + x.length, 0);
+        const head = new Uint8Array(12);
+        head.set(buf.slice(0, 12));
+        const riffSize = 4 + bodyLen;
+        head[4] = riffSize & 255; head[5] = (riffSize >> 8) & 255;
+        head[6] = (riffSize >> 16) & 255; head[7] = (riffSize >> 24) & 255;
+        out = [head, ...parts];
+      }
+    }
+    if (!out) return { file, stripped: false };
+    return { file: new File(out, safeName(file.name) || "image", { type: file.type }), stripped: true };
+  } catch (e) {
+    return { file, stripped: false };
+  }
+}
 async function saveProjectFile() {
   try {
     const st = collectState();
     const totalBytes = [...st.assets, st.bgm, ...st.sfx]
       .reduce((n, e) => n + (e && e.file ? e.file.size || 0 : 0), 0);
-    if (totalBytes > 50 * 1024 * 1024 &&
-        !confirm("素材が合計約" + Math.round(totalBytes / 1048576) + "MBあります。保存ファイルも大きくなりますが続けますか？")) return;
-    const conv = async (entry) => {
+    if (!confirm("⚠ プロジェクトファイルには、素材の元ファイルがそのまま入ります。\n" +
+        "静止画（JPEG/PNG/WebP）の位置情報等のメタデータは保存時に除去を試みますが、" +
+        "動画・音声・その他の形式には撮影場所や日時などの情報が残る場合があります。\n" +
+        "このファイルを他人に渡すと、素材原本も一緒に渡ります。共有には書き出した動画が安全です。\n" +
+        "素材合計約" + Math.max(1, Math.round(totalBytes / 1048576)) + "MB。保存を続けますか？")) return;
+    let strippedCount = 0;
+    const conv = async (entry, isAsset) => {
       if (!entry || !entry.file) return entry;
-      return { ...entry, file: undefined, fileName: entry.file.name, fileType: entry.file.type,
-               dataUrl: await fileToDataUrl(entry.file) };
+      let f = entry.file;
+      if (isAsset && entry.type === "photo") {
+        const r = await stripImageMetadata(f);
+        if (r.stripped) { f = r.file; strippedCount++; }
+      }
+      return { ...entry, file: undefined, fileName: safeName(f.name), fileType: f.type,
+               dataUrl: await fileToDataUrl(f) };
     };
-    for (let i = 0; i < st.assets.length; i++) st.assets[i] = await conv(st.assets[i]);
+    for (let i = 0; i < st.assets.length; i++) st.assets[i] = await conv(st.assets[i], true);
     st.bgm = await conv(st.bgm);
     for (let i = 0; i < st.sfx.length; i++) st.sfx[i] = await conv(st.sfx[i]);
     const clean = sanitizeState(st);
@@ -6230,7 +6637,9 @@ async function saveProjectFile() {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     logMsg("プロジェクトを保存しました：" + name + "（素材含む、約" +
-      Math.max(1, Math.round(blob.size / 1024)) + "KB）");
+      Math.max(1, Math.round(blob.size / 1024)) + "KB" +
+      (strippedCount ? "、静止画" + strippedCount + "件のメタデータを除去" : "") +
+      "。動画・音声等の原本情報は残る場合があります）");
     showError("");
   } catch (e) {
     showError("プロジェクトを保存できませんでした：" + (e && e.message ? e.message : e) + "。素材を減らして再度お試しください。");
@@ -6249,7 +6658,7 @@ $("projectInput").addEventListener("change", async (ev) => {
     const dropped = st.dropped ? st.dropped.total : 0;
     const totalDur = st.clips.reduce((n, c) => n + (c.dur || 0), 0);
     const lockNote = anyLocked(Object.keys(TRACK_LABELS)) ? "ロック中のトラックも含めて" : "";
-    if (!confirm("プロジェクト「" + file.name + "」を読み込みますか？" + lockNote +
+    if (!confirm("プロジェクト「" + safeName(file.name) + "」を読み込みますか？" + lockNote +
       "現在の編集内容は置き換わります。（素材" + st.assets.length + "個、クリップ" +
       st.clips.length + "個、合計約" + fmt(totalDur) + "）" +
       (dropped > 0 ? "（不正・外部URL・上限超過等の" + dropped + "件は除外されます）" : ""))) return;
@@ -6296,12 +6705,50 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && exporting)
     logMsg("⚠ 書き出し中にタブを離れると、映像と音がずれることがあります。書き出し中はこの画面を開いたままにしてください。");
 });
+let frameShieldUntil = 0;
 if (window.top !== window.self) {
   $("frameWarn").style.display = "block";
   logMsg("⚠ iframe内に埋め込まれて表示されています");
+  const btn = $("frameWarnContinue");
+  let remain = 3;
+  const tick = () => {
+    if (remain > 0) {
+      btn.disabled = true;
+      btn.textContent = "理解してこのまま使う（あと" + remain + "秒）";
+      remain--;
+      setTimeout(tick, 1000);
+    } else {
+      btn.disabled = false;
+      btn.textContent = "理解してこのまま使う";
+    }
+  };
+  tick();
 }
-$("frameWarnContinue").addEventListener("click", () => { $("frameWarn").style.display = "none"; });
+$("frameWarnContinue").addEventListener("click", () => {
+  $("frameWarn").style.display = "none";
+  if (window.top === window.self) return;
+  // 解除直後の2段クリック（同じ場所をもう一度押させる手口）を無効化する
+  const shield = $("frameShield");
+  frameShieldUntil = Date.now() + 3000;
+  shield.style.display = "flex";
+  logMsg("埋め込み表示：誤操作防止のため3秒間操作を受け付けません");
+  setTimeout(() => { shield.style.display = "none"; frameShieldUntil = 0; }, 3000);
+});
+document.addEventListener("keydown", (ev) => {
+  if (frameShieldUntil && Date.now() < frameShieldUntil) { ev.preventDefault(); ev.stopPropagation(); }
+}, true);
 setCanvasResolution();
+(function showDeviceInfo() {
+  const msg = "🖥 端末スペック判定：" + DEVICE.label + "（" + DEVICE.reasonText + "）／" +
+    "上限：素材" + LIMITS.assets + "件・クリップ" + LIMITS.clips + "件・効果音" + LIMITS.sfx +
+    "件・画面効果" + LIMITS.effects + "件・スタンプ" + LIMITS.stamps + "件・合計" + totalDurLimitText() +
+    "・音声読み込み約" + audioBudgetMB() + "MB" +
+    (DEVICE.tier === "low" ? "／低スペックのため制限を強めています（大きな書き出しサイズでは確認が出ます）" : "") +
+    "。端末情報は外部へ送信されません。";
+  const di = $("deviceInfo");
+  if (di) di.textContent = msg;
+  logMsg(msg);
+})();
 openPanel("clips");
 updateTlZoomInfo();
 applyTlHeight();
