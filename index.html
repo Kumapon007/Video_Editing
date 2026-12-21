@@ -776,13 +776,20 @@
 </div></div>
 <div class="card" data-cat="trans">
   <div class="panelHead"><h2>8. 切り替え効果</h2><span class="summary" id="sum-trans"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="row seg" id="transSeg"></div>
+  <div class="row" style="margin-bottom:6px"><span>適用先</span></div>
+  <div class="row seg" id="transTargetSeg">
+    <button type="button" data-trans-target="bulk" class="on">一括適用</button>
+    <button type="button" data-trans-target="selected">選択クリップの後</button>
+  </div>
+  <div class="info" id="transTargetInfo" style="margin-top:6px"></div>
+  <div class="row seg" id="transSeg" style="margin-top:8px"></div>
   <div class="row" style="margin-top:8px">
     <span>切り替え時間</span>
     <input type="number" id="transSec" value="0.8" min="0.1" max="3" step="0.1">
     <span>秒</span>
+    <button type="button" id="transClearIndividual" class="small" style="display:none">この境目を一括に戻す</button>
   </div>
-  <div class="info">ここは切り替えの基準（一括）設定です。クリップ設定で個別に変えた境目は、個別設定が優先されます。個別も含めて全部そろえたいときは、クリップ設定の「切り替え一括」で適用してください。</div>
+  <div class="info">初期値は「一括適用」です。一括は全ての境目（タイトル→最初のクリップ、クリップ→黒画面、黒画面→クリップ等）の基準になり、個別設定した境目は個別が優先されます。「選択クリップの後」を選ぶと、タイムラインやクリップ一覧で選択したタイトル・黒画面・クリップの直後の境目だけを個別に設定できます。個別も含めて全部そろえたいときは、クリップ設定の「切り替え一括」で適用してください。</div>
 </div></div>
 <div class="card" data-cat="size">
   <div class="panelHead"><h2>11. サイズ・書き出し</h2><span class="summary" id="sum-size"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
@@ -834,15 +841,14 @@
 </div></div>
 <div class="card" data-cat="stamp">
   <div class="panelHead"><h2>5. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ・飾り枠」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。<br>スタンプ素材はMicrosoft Fluent Emoji（MITライセンス）とOpenclipart（CC0）を使用しています。商用利用でき、動画へのクレジット表記は不要です。飾り枠は下のメニュー「飾り枠」から追加できます。端末の絵文字ではないため、どの端末でも同じ見た目になります。</div>
+  <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ・飾り枠」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。<br>スタンプ素材はMicrosoft Fluent Emoji（MITライセンス）とOpenclipart（CC0、ハンコ・消印風の一部）を使用しています。商用利用でき、動画へのクレジット表記は不要です。飾り枠（フィルム）は下のメニュー「飾り枠」から追加できます。端末の絵文字ではないため、どの端末でも同じ見た目になります。</div>
   <div class="row" style="margin-top:8px"><label>ジャンル <select id="stampGenre" aria-label="スタンプのジャンル"></select></label></div>
   <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp"></div>
   <div id="stampList" data-lock-track="stamp"></div>
 </div></div>
 <div class="card" data-cat="frame">
   <div class="panelHead"><h2>6. 飾り枠</h2><span class="summary" id="sum-frame"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="info">ジャンルを選んで枠を押すと、再生位置から動画の終わりまで飾り枠を追加します。枠は設定した出力サイズに合わせて調整され、動画は額縁にはめた写真のように枠の内側に収まります（枠の外にははみ出しません）。タイムラインの「スタンプ・飾り枠」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。<br>飾り枠素材はOpenclipart（CC0）を使用しています。商用利用でき、動画へのクレジット表記は不要です。</div>
-  <div class="row" style="margin-top:8px"><label>ジャンル <select id="frameGenre" aria-label="飾り枠のジャンル"></select></label></div>
+  <div class="info">下のフィルム枠を押すと、再生位置から動画の終わりまで飾り枠を追加します。枠は選択できる出力サイズごとに用意したフィルム柄で、穴の数・配置・縁の厚さがそのサイズ用になっています（サイズを変えると、そのサイズ用の枠に自動で切り替わります）。動画は額縁にはめた写真のように枠の内側に収まり、枠の外やフィルムの穴からは見えません（穴は暗色です）。タイムラインの「スタンプ・飾り枠」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。<br>飾り枠はこのページのコードで描画するため、外部素材の読み込みや動画へのクレジット表記は不要です。</div>
   <div class="row" id="framePalette" style="margin-top:8px" data-lock-track="stamp"></div>
   <div id="frameList" data-lock-track="stamp"></div>
 </div></div>
@@ -855,10 +861,10 @@
   <div class="panelHead"><h2>❓ 使い方ヘルプ・ログ</h2><span class="summary" id="sum-help"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="info" style="line-height:1.9">
   1. 「クリップ」で素材を取り込み、素材プールで選んで「＋ 追加」<br>
-  2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです<br>
+  2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したタイトル・黒画面・クリップの直後の境目だけ個別に設定できます<br>
   3. 文字はプレビューでドラッグ移動、ピンチで大きさ、丸ハンドルで回転。改行できます<br>
   4. BGM・効果音はフリー素材（商用OK・クレジット不要）も使えます。フェード設定あり<br>
-  5. 飾り枠は下部メニュー「飾り枠」から追加できます（設定した出力サイズに合わせて調整され、動画は枠の内側に収まります）。帯を選択してDeleteキーで削除。「もとに戻す」（Ctrl+Z）で復元できます<br>
+  5. 飾り枠（フィルム）は下部メニュー「飾り枠」から追加できます（選択できる出力サイズごとに用意した枠で、動画は枠の内側に収まり、穴からは見えません）。帯を選択してDeleteキーで削除。「もとに戻す」（Ctrl+Z）で復元できます<br>
   6. 右上の「書き出し」を押すと案内が出ます。OKを押したら終わるまでそのままの画面で待ち（別アプリ・別タブへの切り替えや画面消灯で映像が欠けます）、終わったら「ダウンロード」または「共有／保存」で保存してください。保存前に閉じると完成ファイルは消えます。書き出しは動画と同じ時間がかかります<br>
   用語：素材プール＝取り込んだ写真・動画の置き場（まだ動画に入っていません）。帯＝タイムライン上の横長のブロック（位置＝開始、長さ＝表示時間）。境目＝クリップとクリップの間。<br>
   クリップの分割：分割したいクリップを選んで「複製」し、前半は長さを短く、後半は開始位置（トリム）を後ろにずらすと分割と同じ結果になります。<br>
@@ -891,6 +897,7 @@ let nextClipId = 1;
 let bgmFile = null, bgmBuffer = null;
 let outW = 720, outH = 1280;
 let transType = "none";
+let transTargetMode = "bulk"; // 切り替えの適用先（初期値は一括。保存はせず、開くたび一括に戻る）
 let titleOn = false;
 let pendingEffectType = "sparkle";
 let effectItems = []; // {id,type,scope:'all'|'clip'|'range',clipId,start,dur}
@@ -1226,7 +1233,7 @@ function logMsg(msg) {
   line.textContent = ts + " " + msg;
   el.appendChild(line);
   while (el.children.length > 100) el.removeChild(el.firstChild);
-  el.scrollTop = el.scrollHeight;
+  if (el.offsetParent !== null) el.scrollTop = el.scrollHeight; // 非表示時はレイアウトを強制しない（追加・削除の繰り返し対策）
 }
 let errorTimer = null;
 function showToast(msg, ok) {
@@ -1291,17 +1298,75 @@ function setCanvasResolution() {
 }
 function secPer() { return secPerVal; }
 function titleDur() { return titleOn ? titleSecVal : 0; }
+function transBoundaryCount() {
+  // 境目の数：クリップ同士＋タイトル→最初のクリップ
+  return Math.max(0, clips.length - 1) + (titleOn && clips.length ? 1 : 0);
+}
 function transSec() { // 一括（基準）の切り替え秒数
-  if (transType === "none" || clips.length < 2) return 0;
+  if (transType === "none" || !transBoundaryCount()) return 0;
   return bulkTransSecVal;
 }
-// 境目（クリップiの直前）の切り替え。個別設定があれば優先
+// 境目（クリップiの直前）の切り替え。個別設定があれば優先。
+// i=0 はタイトル→最初のクリップの境目（タイトルなしのときは境目自体がない）。
 function transForClip(i) {
   const c = clips[i];
-  if (!c || i < 1) return { type: "none", sec: 0 };
+  if (!c || i < 0 || (i === 0 && !titleOn)) return { type: "none", sec: 0 };
   if (c.transInType != null)
     return { type: c.transInType, sec: c.transInType === "none" ? 0 : clamp(num(c.transInSec, bulkTransSecVal), 0.1, 3) };
   return { type: transType, sec: transType === "none" ? 0 : bulkTransSecVal };
+}
+function clipTransLabel(i) {
+  const c = clips[i];
+  if (!c) return "";
+  return (i + 1) + "番目" + (c.type === "black" ? "（黒画面）" : c.type === "video" ? "（動画）" : "（写真）");
+}
+// 「選択クリップの後」の対象境目。タイトル・黒画面もクリップとして選択できる。
+// 戻り値：{nextIdx, fromLabel, toLabel}／最後を選択中は {nextIdx:-1, fromLabel}／未選択は null
+function selectedTransBoundary() {
+  if (selectedBand && selectedBand.kind === "title" && titleOn) {
+    if (!clips.length) return { nextIdx: -1, fromLabel: "タイトル" };
+    return { nextIdx: 0, fromLabel: "タイトル", toLabel: clipTransLabel(0) };
+  }
+  let idx = (selectedClipIdx >= 0 && selectedClipIdx < clips.length) ? selectedClipIdx : -1;
+  if (idx < 0 && selectedBand && selectedBand.kind === "clip")
+    idx = clips.findIndex(c => c.id === selectedBand.clipId);
+  if (idx < 0) return null;
+  if (idx >= clips.length - 1) return { nextIdx: -1, fromLabel: clipTransLabel(idx) };
+  return { nextIdx: idx + 1, fromLabel: clipTransLabel(idx), toLabel: clipTransLabel(idx + 1) };
+}
+function updateTransTargetUI() {
+  const info = $("transTargetInfo");
+  if (!info) return;
+  document.querySelectorAll("#transTargetSeg button").forEach(b =>
+    b.classList.toggle("on", b.dataset.transTarget === transTargetMode));
+  const clearBtn = $("transClearIndividual");
+  if (transTargetMode === "bulk") {
+    info.textContent = "適用先：一括適用（全ての境目の基準。個別設定した境目は個別が優先されます）";
+    document.querySelectorAll("#transSeg button").forEach(b =>
+      b.classList.toggle("on", b.dataset.trans === transType));
+    const secIn = $("transSec");
+    if (secIn && document.activeElement !== secIn) secIn.value = bulkTransSecVal;
+    if (clearBtn) clearBtn.style.display = "none";
+    return;
+  }
+  const bd = selectedTransBoundary();
+  if (!bd) {
+    info.textContent = "適用先：選択クリップの後（タイムラインやクリップ一覧で、タイトル・黒画面・クリップを選んでください）";
+  } else if (bd.nextIdx < 0) {
+    info.textContent = "適用先：選択中の" + bd.fromLabel + "の後（最後のため、後の境目がありません。タイトルや途中のクリップを選んでください）";
+  } else {
+    const c = clips[bd.nextIdx];
+    info.textContent = "適用先：選択中の" + bd.fromLabel + "の後（" + bd.fromLabel + " → " + bd.toLabel + "の境目だけ" +
+      (c.transInType != null ? "、個別設定中" : "。現在は一括に従っています。効果を選ぶとこの境目だけ個別になります") + "）";
+  }
+  const eff = bd && bd.nextIdx >= 0 ? transForClip(bd.nextIdx) : null;
+  document.querySelectorAll("#transSeg button").forEach(b =>
+    b.classList.toggle("on", !!eff && b.dataset.trans === eff.type));
+  const secIn = $("transSec");
+  if (secIn && document.activeElement !== secIn)
+    secIn.value = eff && eff.sec > 0 ? eff.sec : bulkTransSecVal;
+  if (clearBtn)
+    clearBtn.style.display = (bd && bd.nextIdx >= 0 && clips[bd.nextIdx].transInType != null) ? "" : "none";
 }
 // 各クリップの開始時刻（切り替え時間ぶん重なる）
 function clipStarts() {
@@ -1520,6 +1585,7 @@ function updateInfo() {
   renderBands();
   updateSeekUI(currentT);
   updateSummaries();
+  updateTransTargetUI();
   if (typeof updateCreditInfo === "function") updateCreditInfo();
   scheduleSave();
 }
@@ -1547,8 +1613,13 @@ function updateControlStates() {
       esi.style.display = "none";
     }
   }
-  dis("transSec", transType === "none" || isTrackLocked("clip"));
-  document.querySelectorAll("#transSeg button").forEach(b => { b.disabled = isTrackLocked("clip"); });
+  const transBd = transTargetMode === "selected" ? selectedTransBoundary() : null;
+  const transEffType = transTargetMode === "bulk" ? transType
+    : (transBd && transBd.nextIdx >= 0 ? transForClip(transBd.nextIdx).type : "none");
+  const transNoTarget = transTargetMode === "selected" && (!transBd || transBd.nextIdx < 0);
+  dis("transSec", transEffType === "none" || transNoTarget || isTrackLocked("clip"));
+  document.querySelectorAll("#transSeg button").forEach(b => { b.disabled = transNoTarget || isTrackLocked("clip"); });
+  dis("transClearIndividual", transNoTarget || isTrackLocked("clip"));
   document.querySelectorAll("#titleSeg button").forEach(b => { b.disabled = isTrackLocked("title"); });
   const bt = $("bulkTransType");
   dis("bulkTransSecInput", (bt && bt.value === "none") || isTrackLocked("clip"));
@@ -1566,7 +1637,7 @@ function updateControlStates() {
   dis("bgmInput", isTrackLocked("bgm")); dis("sfxInput", isTrackLocked("sfx"));
   dis("applyBulkFilter", !clips.length || isTrackLocked("clip"));
   dis("applyBulkMotion", !clips.some(c => c.type === "photo") || isTrackLocked("clip"));
-  dis("applyBulkTrans", clips.length < 2 || isTrackLocked("clip"));
+  dis("applyBulkTrans", !transBoundaryCount() || isTrackLocked("clip"));
   dis("applyBulkBg", !clips.some(c => c.type !== "black") || isTrackLocked("clip"));
   dis("clearClips", !clips.length || isTrackLocked("clip"));
   dis("clearBgm", !bgmBuffer || isTrackLocked("bgm"));
@@ -2023,68 +2094,57 @@ function drawEffects(tAbs, clipId, clipType, isTitle) {
   }
 }
 function isFrameKind(kind) { return typeof kind === "string" && kind.indexOf("frame-") === 0; }
+// フィルム枠を、選択中サイズ用に用意した定義（filmFrameDef）どおりに描く。
+// 開口部の外はすべて不透明（上下のフィルム帯＋左右の縁）で、穴は暗色に塗るため、
+// 動画・効果・タイトル背景が枠の外や穴から見えることはない。
+// 定型素材を9分割で伸ばす方式は使わない。プレビュー（縮小）と書き出し（実解像度）は
+// 同じ定義を同じ座標系で描くため、見た目がそろう。
+function drawFilmFrameArt(g, W, H, d) {
+  g.save();
+  g.globalAlpha = 1;
+  g.fillStyle = "#c34e23"; // 従来フィルム素材の色調
+  g.fillRect(0, 0, W, d.band);
+  g.fillRect(0, H - d.band, W, d.band);
+  g.fillRect(0, d.band, d.side, Math.max(0, H - d.band * 2));
+  g.fillRect(W - d.side, d.band, d.side, Math.max(0, H - d.band * 2));
+  // フィルムの穴（上下の帯に、そのサイズ用の個数だけ暗色で並べる）
+  g.fillStyle = "#160c06";
+  const pitch = W / d.holeCount;
+  const topY = (d.band - d.holeH) / 2;
+  const botY = H - d.band + topY;
+  for (let i = 0; i < d.holeCount; i++) {
+    const x = (i + 0.5) * pitch - d.holeW / 2;
+    for (const y of [topY, botY]) {
+      const r = Math.min(d.holeR, d.holeW / 2, d.holeH / 2);
+      g.beginPath();
+      g.moveTo(x + r, y);
+      g.lineTo(x + d.holeW - r, y); g.arcTo(x + d.holeW, y, x + d.holeW, y + r, r);
+      g.lineTo(x + d.holeW, y + d.holeH - r); g.arcTo(x + d.holeW, y + d.holeH, x + d.holeW - r, y + d.holeH, r);
+      g.lineTo(x + r, y + d.holeH); g.arcTo(x, y + d.holeH, x, y + d.holeH - r, r);
+      g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
+      g.closePath(); g.fill();
+    }
+  }
+  // 開口部と外周の縁取り（額縁らしく締める）
+  g.strokeStyle = "rgba(22,12,6,0.9)";
+  g.lineWidth = d.line;
+  g.strokeRect(d.side + d.line / 2, d.band + d.line / 2,
+    Math.max(0, W - d.side * 2 - d.line), Math.max(0, H - d.band * 2 - d.line));
+  g.strokeRect(d.line / 2, d.line / 2, Math.max(0, W - d.line), Math.max(0, H - d.line));
+  g.restore();
+}
 function drawFrameArt(def, fade) {
-  const img = STAMP_IMAGES[def.id];
-  if (!img || !img.complete || !img.naturalWidth) return;
-  // 額縁方式：開口部（内側の長方形）の外側を不透明マットで覆ってから枠素材を描く。
-  // 動画・効果・タイトル背景が枠の外や素材の透明部分（レースの穴・フィルムの穴など）から見えない。
-  // 開口部の縁厚・角サイズは短辺に対する割合なので、縦・横・正方形・実解像度など
-  // 設定した出力サイズが変われば枠も開口部も自動でぴったり合う。
-  const f = def.fit || { matte: "#f6f0e2", ix: 0.06, iy: 0.06, fx: 0.24, fy: 0.24, cx: 0.18, cy: 0.18 };
-  const m = Math.min(outW, outH);
-  const ix = f.ix * m, iy = f.iy * m;
-  ctx.save(); ctx.globalAlpha = clamp(fade, 0, 1);
-  ctx.fillStyle = f.matte;
-  ctx.fillRect(0, 0, outW, iy);
-  ctx.fillRect(0, outH - iy, outW, iy);
-  ctx.fillRect(0, iy, ix, Math.max(0, outH - iy * 2));
-  ctx.fillRect(outW - ix, iy, ix, Math.max(0, outH - iy * 2));
-  // 9分割描画（中央は描かない）：素材側スライス割合 fx/fy は素材ごとの実際の縁厚・
-  // 角飾りの広がりに合わせ、描画側の角サイズ cx/cy で角飾りを潰さずに置く。
-  // 模様のある辺（レース・フィルム・切手）は tile で伸ばさず繰り返し、模様の形を保つ。
-  const sw = img.naturalWidth, sh = img.naturalHeight;
-  const sx = [0, f.fx * sw, sw - f.fx * sw], swd = [f.fx * sw, sw - f.fx * sw * 2, f.fx * sw];
-  const sy = [0, f.fy * sh, sh - f.fy * sh], shd = [f.fy * sh, sh - f.fy * sh * 2, f.fy * sh];
-  const dx = [0, f.cx * m, outW - f.cx * m], dwd = [f.cx * m, outW - f.cx * m * 2, f.cx * m];
-  const dy = [0, f.cy * m, outH - f.cy * m], dhd = [f.cy * m, outH - f.cy * m * 2, f.cy * m];
-  const cell = (r, c) => {
-    if (swd[c] <= 0 || shd[r] <= 0 || dwd[c] <= 0 || dhd[r] <= 0) return;
-    if ((f.tile === "h" || f.tile === "both") && r !== 1 && c === 1) {
-      // 上下の辺：模様の縦横比を保って繰り返す（回数は整数に丸めて両端をそろえる）
-      const nat = swd[c] * (dhd[r] / shd[r]);
-      const n = Math.max(1, Math.round(dwd[c] / nat)), tw = dwd[c] / n;
-      ctx.save(); ctx.beginPath(); ctx.rect(dx[c] - 1.5, dy[r], dwd[c] + 3, dhd[r]); ctx.clip();
-      for (let i = 0; i < n; i++)
-        ctx.drawImage(img, sx[c], sy[r], swd[c], shd[r], dx[c] + i * tw - 0.75, dy[r], tw + 1.5, dhd[r]);
-      ctx.restore(); return;
-    }
-    if ((f.tile === "v" || f.tile === "both") && c !== 1 && r === 1) {
-      // 左右の辺：同上
-      const nat = shd[r] * (dwd[c] / swd[c]);
-      const n = Math.max(1, Math.round(dhd[r] / nat)), th = dhd[r] / n;
-      ctx.save(); ctx.beginPath(); ctx.rect(dx[c], dy[r] - 1.5, dwd[c], dhd[r] + 3); ctx.clip();
-      for (let i = 0; i < n; i++)
-        ctx.drawImage(img, sx[c], sy[r], swd[c], shd[r], dx[c], dy[r] + i * th - 0.75, dwd[c], th + 1.5);
-      ctx.restore(); return;
-    }
-    // 継ぎ目の薄線を避けるため内側の辺を1.5px重ねる
-    const ox = c > 0 ? 1.5 : 0, oy = r > 0 ? 1.5 : 0;
-    ctx.drawImage(img, sx[c], sy[r], swd[c], shd[r], dx[c] - ox, dy[r] - oy, dwd[c] + ox * 2, dhd[r] + oy * 2);
-  };
-  // 辺を先に描き、角を上に重ねて継ぎ目を隠す（中央セルは開口部なので描かない）
-  cell(0, 1); cell(2, 1); cell(1, 0); cell(1, 2);
-  cell(0, 0); cell(0, 2); cell(2, 0); cell(2, 2);
-  ctx.restore();
+  // フェードで半透明にすると枠外へ動画が透けるため、飾り枠は常時不透明で描く
+  drawFilmFrameArt(ctx, outW, outH, filmFrameDef(outW, outH));
 }
 function drawStamps(tAbs) {
   lastStampBoxes = [];
   const active = stampItems.filter(st => tAbs >= st.start && tAbs < st.start + st.dur);
-  // 飾り枠を先に（下に）描き、スタンプを上に描く
-  active.filter(st => isFrameKind(st.kind)).forEach(st => {
-    const local = tAbs - st.start;
-    const fade = Math.min(1, local / 0.25, Math.max(0, (st.dur - local) / 0.25));
-    drawFrameArt(stampDef(st.kind), fade);
-  });
+  // 飾り枠を先に（下に）描き、スタンプを上に描く。
+  // 枠はフィルム1種のみで重ねても見た目は同じため、複数あっても1回だけ描く
+  // （重ね描きによる描画負荷の増加を防ぐ）。
+  const activeFrame = active.find(st => isFrameKind(st.kind));
+  if (activeFrame) drawFrameArt(stampDef(activeFrame.kind), 1);
   active.filter(st => !isFrameKind(st.kind)).forEach(st => {
     const local = tAbs - st.start;
     const fade = Math.min(1, local / 0.25, Math.max(0, (st.dur - local) / 0.25));
@@ -2119,15 +2179,29 @@ function drawStamps(tAbs) {
     }
   });
 }
-function drawTitle(t) {
+function drawTitle(t, baseOnly) {
   ctx.fillStyle = $("titleBg").value;
   ctx.fillRect(0, 0, outW, outH);
-  drawEffects(t, null, null, true);
-  drawStamps(t);
+  if (!baseOnly) { drawEffects(t, null, null, true); drawStamps(t); }
   const text = $("titleText").value;
   if (text.trim()) drawText(text, $("titleTextColor").value,
     num($("titleSize").value, 10), "center", $("titleAnim").value, t,
     titleTextX, titleTextY, { kind: "title" }, titleTextAngle, titleFont);
+}
+// タイトル画面を切り替えの「前のクリップ」として描く（効果・スタンプは本編側で描くため含めない）
+function drawTitleAsClip(alpha, dx, opts, t) {
+  const savedBox = lastTextBox;
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  if (opts && (opts.dy || opts.scale || opts.rotate)) {
+    ctx.translate(outW / 2 + dx, outH / 2 + (opts.dy || 0));
+    if (opts.rotate) ctx.rotate(opts.rotate);
+    if (opts.scale) ctx.scale(opts.scale, opts.scale);
+    ctx.translate(-outW / 2, -outH / 2);
+  } else if (dx) ctx.translate(dx, 0);
+  drawTitle(t, true);
+  ctx.restore();
+  lastTextBox = savedBox;
 }
 // tSec 時点で有効なクリップ（切り替え中は2つ）を返す
 function activeClips(tSec) {
@@ -2154,6 +2228,70 @@ function renderClipCanvas(clip, local) {
   drawClip(clip, 1, 0, local);
   ctx = mainCtx;
   return transCanvas;
+}
+// 切り替え描画（クリップ同士／タイトル→最初のクリップ共通）。
+// drawPrev/drawNext は (alpha, dx, opts) で描く関数、renderNext はぼかし・モザイク用の次画面canvas。
+function drawTransitionPair(type, p, drawPrev, drawNext, renderNext) {
+  if (type === "crossfade") {
+    drawPrev(1, 0); drawNext(p, 0);
+  } else if (type === "slide") {
+    drawPrev(1, -outW * p); drawNext(1, outW * (1 - p));
+  } else if (type === "slideup") {
+    drawPrev(1, 0, { dy: -outH * p }); drawNext(1, 0, { dy: outH * (1 - p) });
+  } else if (type === "slidedown") {
+    drawPrev(1, 0, { dy: outH * p }); drawNext(1, 0, { dy: -outH * (1 - p) });
+  } else if (type === "zoom") {
+    drawPrev(1 - p * 0.6, 0, { scale: 1 + 0.25 * p });
+    drawNext(p, 0, { scale: 0.6 + 0.4 * p });
+  } else if (type === "rotate") {
+    drawPrev(1 - p, 0, { rotate: p * 0.5, scale: 1 - 0.25 * p });
+    drawNext(p, 0, { rotate: -(1 - p) * 0.5, scale: 0.75 + 0.25 * p });
+  } else if (type.indexOf("wipe") === 0 || type === "circle") {
+    drawPrev(1, 0);
+    ctx.save();
+    ctx.beginPath();
+    if (type === "circle")
+      ctx.arc(outW / 2, outH / 2, p * Math.hypot(outW, outH) / 2, 0, Math.PI * 2);
+    else if (type === "wiperight") ctx.rect(0, 0, outW * p, outH);
+    else if (type === "wipeleft") ctx.rect(outW * (1 - p), 0, outW * p, outH);
+    else if (type === "wipedown") ctx.rect(0, 0, outW, outH * p);
+    else ctx.rect(0, outH * (1 - p), outW, outH * p); // wipeup
+    ctx.clip();
+    drawNext(1, 0);
+    ctx.restore();
+  } else if (type === "blur") {
+    drawPrev(1, 0);
+    const tmp = renderNext();
+    ctx.save();
+    ctx.globalAlpha = p;
+    if (ctxFilterSupported) {
+      try { ctx.filter = "blur(" + Math.max(0, (1 - p) * 22 * renderScale) + "px)"; } catch (e) {}
+    }
+    ctx.drawImage(tmp, 0, 0, outW, outH);
+    ctx.restore();
+  } else if (type === "pixel") {
+    drawPrev(1, 0);
+    const tmp = renderNext();
+    const block = Math.max(2, Math.round(56 - 52 * p));
+    const sw = Math.max(2, Math.round(outW / block)), sh = Math.max(2, Math.round(outH / block));
+    pixelCanvas.width = sw; pixelCanvas.height = sh;
+    const pg = pixelCanvas.getContext("2d");
+    pg.imageSmoothingEnabled = true;
+    pg.drawImage(tmp, 0, 0, sw, sh);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, p * 1.6);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pixelCanvas, 0, 0, outW, outH);
+    ctx.restore();
+  } else if (type === "black" || type === "white") {
+    if (p < 0.5) drawPrev(1, 0); else drawNext(1, 0);
+    ctx.fillStyle = type === "black" ? "#000" : "#fff";
+    ctx.globalAlpha = p < 0.5 ? p * 2 : (1 - p) * 2;
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.globalAlpha = 1;
+  } else {
+    drawNext(1, 0);
+  }
 }
 function drawFrame(tSec) {
   lastDrawT = tSec;
@@ -2194,70 +2332,20 @@ function drawFrame(tSec) {
     const bt = transForClip(next.idx);
     const tr = Math.min(bt.sec, prev.clip.dur * 0.9, next.clip.dur * 0.9) || overlap;
     const p = clamp(1 - overlap / tr, 0, 1); // 切り替え進行 0→1
-    if (bt.type === "crossfade") {
-      drawClip(prev.clip, 1, 0, prev.local);
-      drawClip(next.clip, p, 0, next.local);
-    } else if (bt.type === "slide") {
-      drawClip(prev.clip, 1, -outW * p, prev.local);
-      drawClip(next.clip, 1, outW * (1 - p), next.local);
-    } else if (bt.type === "slideup") {
-      drawClip(prev.clip, 1, 0, prev.local, { dy: -outH * p });
-      drawClip(next.clip, 1, 0, next.local, { dy: outH * (1 - p) });
-    } else if (bt.type === "slidedown") {
-      drawClip(prev.clip, 1, 0, prev.local, { dy: outH * p });
-      drawClip(next.clip, 1, 0, next.local, { dy: -outH * (1 - p) });
-    } else if (bt.type === "zoom") {
-      drawClip(prev.clip, 1 - p * 0.6, 0, prev.local, { scale: 1 + 0.25 * p });
-      drawClip(next.clip, p, 0, next.local, { scale: 0.6 + 0.4 * p });
-    } else if (bt.type === "rotate") {
-      drawClip(prev.clip, 1 - p, 0, prev.local, { rotate: p * 0.5, scale: 1 - 0.25 * p });
-      drawClip(next.clip, p, 0, next.local, { rotate: -(1 - p) * 0.5, scale: 0.75 + 0.25 * p });
-    } else if (bt.type.indexOf("wipe") === 0 || bt.type === "circle") {
-      drawClip(prev.clip, 1, 0, prev.local);
-      ctx.save();
-      ctx.beginPath();
-      if (bt.type === "circle")
-        ctx.arc(outW / 2, outH / 2, p * Math.hypot(outW, outH) / 2, 0, Math.PI * 2);
-      else if (bt.type === "wiperight") ctx.rect(0, 0, outW * p, outH);
-      else if (bt.type === "wipeleft") ctx.rect(outW * (1 - p), 0, outW * p, outH);
-      else if (bt.type === "wipedown") ctx.rect(0, 0, outW, outH * p);
-      else ctx.rect(0, outH * (1 - p), outW, outH * p); // wipeup
-      ctx.clip();
-      drawClip(next.clip, 1, 0, next.local);
-      ctx.restore();
-    } else if (bt.type === "blur") {
-      drawClip(prev.clip, 1, 0, prev.local);
-      const tmp = renderClipCanvas(next.clip, next.local);
-      ctx.save();
-      ctx.globalAlpha = p;
-      if (ctxFilterSupported) {
-        try { ctx.filter = "blur(" + Math.max(0, (1 - p) * 22 * renderScale) + "px)"; } catch (e) {}
-      }
-      ctx.drawImage(tmp, 0, 0, outW, outH);
-      ctx.restore();
-    } else if (bt.type === "pixel") {
-      drawClip(prev.clip, 1, 0, prev.local);
-      const tmp = renderClipCanvas(next.clip, next.local);
-      const block = Math.max(2, Math.round(56 - 52 * p));
-      const sw = Math.max(2, Math.round(outW / block)), sh = Math.max(2, Math.round(outH / block));
-      pixelCanvas.width = sw; pixelCanvas.height = sh;
-      const pg = pixelCanvas.getContext("2d");
-      pg.imageSmoothingEnabled = true;
-      pg.drawImage(tmp, 0, 0, sw, sh);
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, p * 1.6);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pixelCanvas, 0, 0, outW, outH);
-      ctx.restore();
-    } else if (bt.type === "black" || bt.type === "white") {
-      if (p < 0.5) drawClip(prev.clip, 1, 0, prev.local); else drawClip(next.clip, 1, 0, next.local);
-      ctx.fillStyle = bt.type === "black" ? "#000" : "#fff";
-      ctx.globalAlpha = p < 0.5 ? p * 2 : (1 - p) * 2;
-      ctx.fillRect(0, 0, outW, outH);
-      ctx.globalAlpha = 1;
-    } else {
-      drawClip(next.clip, 1, 0, next.local);
-    }
+    drawTransitionPair(bt.type, p,
+      (a, dx, o) => drawClip(prev.clip, a, dx, prev.local, o),
+      (a, dx, o) => drawClip(next.clip, a, dx, next.local, o),
+      () => renderClipCanvas(next.clip, next.local));
+  } else if (td > 0 && main.idx === 0 && transForClip(0).type !== "none" &&
+             tSec < Math.min(transForClip(0).sec, td * 0.9, main.clip.dur * 0.9)) {
+    // タイトル→最初のクリップの境目：タイトル表示時間はそのままに、
+    // 最初のクリップの冒頭で切り替えを描く（全体の長さは変わらない）
+    const bt = transForClip(0);
+    const tr = Math.min(bt.sec, td * 0.9, main.clip.dur * 0.9);
+    drawTransitionPair(bt.type, clamp(tSec / tr, 0, 1),
+      (a, dx, o) => drawTitleAsClip(a, dx, o, td),
+      (a, dx, o) => drawClip(main.clip, a, dx, main.local, o),
+      () => renderClipCanvas(main.clip, main.local));
   } else {
     drawClip(main.clip, 1, 0, main.local);
   }
@@ -2401,6 +2489,7 @@ function renderClipList() {
     head.addEventListener("click", (ev) => {
       if (ev.target.closest("button")) return;
       selectedClipIdx = idx;
+      selectBand({ kind: "clip", clipId: c.id });
       renderClipList(); renderAssetPool(); scrollPoolToSelectedClip();
       seekTo(titleDur() + clipStarts()[idx] + 0.001);
     });
@@ -2609,7 +2698,7 @@ function renderClipList() {
     g4.append(labeled("文字開始（クリップ内秒）", tsIn), labeled("文字長さ（空=全体）", tdIn));
     box.appendChild(g4);
 
-    if (idx > 0) {
+    if (idx > 0 || (idx === 0 && titleOn)) {
       const g5 = el("div", "grid"); g5.dataset.lockTrack = "clip";
       const bulk = transForClip(idx);
       const isCustom = c.transInType != null;
@@ -2634,7 +2723,7 @@ function renderClipList() {
         }
         renderClipList(); updateInfo(); drawFrame(currentT);
         logMsg("切り替えを" + (c.transInType == null ? "一括に戻しました" : "個別に設定しました") +
-          "（" + idx + "→" + (idx + 1) + "番目の境目）");
+          "（" + (idx === 0 ? "タイトル→1番目" : idx + "→" + (idx + 1) + "番目") + "の境目）");
       });
       trSecIn.addEventListener("input", () => {
         if (trSecIn.value === "") return;
@@ -2647,7 +2736,7 @@ function renderClipList() {
         updateInfo(); drawFrame(currentT);
       });
       trSecIn.addEventListener("change", () => { renderClipList(); });
-      g5.append(el("span", null, "前のクリップからの切り替え"), trIn,
+      g5.append(el("span", null, idx === 0 ? "タイトルからの切り替え" : "前のクリップからの切り替え"), trIn,
         labeled("秒数", trSecIn));
       if (isCustom) {
         g5.appendChild(el("span", "badge", "個別"));
@@ -3126,9 +3215,35 @@ $("textPos").addEventListener("input", () => {
   if (!playing) drawFrame(lastDrawT);
   scheduleSave();
 });
+$("transTargetSeg").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("button");
+  if (!btn || playing || exporting) return;
+  transTargetMode = btn.dataset.transTarget === "selected" ? "selected" : "bulk";
+  updateTransTargetUI(); updateControlStates();
+  logMsg("切り替えの適用先：" + (transTargetMode === "bulk" ? "一括適用" : "選択クリップの後"));
+});
 $("transSeg").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button");
   if (!btn || playing || exporting) return;
+  if (guardLocked("clip")) return;
+  if (transTargetMode === "selected") {
+    const bd = selectedTransBoundary();
+    if (!bd || bd.nextIdx < 0) {
+      showError("切り替えを付ける境目がありません。タイムラインやクリップ一覧で、タイトル・黒画面・途中のクリップを選んでください。");
+      return;
+    }
+    const c = clips[bd.nextIdx];
+    const savedT = c.transInType, savedS = c.transInSec;
+    c.transInType = btn.dataset.trans;
+    c.transInSec = clamp(num($("transSec").value, transForClip(bd.nextIdx).sec || bulkTransSecVal), 0.1, 3);
+    if (totalSec() > LIMITS.totalDurSec + 0.001) {
+      c.transInType = savedT; c.transInSec = savedS; warnTotalDur(); return;
+    }
+    renderClipList(); updateInfo(); drawFrame(currentT);
+    logMsg("切り替えを個別に設定しました（" + bd.fromLabel + " → " + bd.toLabel + "：" +
+      btn.textContent + " " + fmt(c.transInSec) + "）");
+    return;
+  }
   const prevTrans = transType;
   transType = btn.dataset.trans;
   if (totalSec() > LIMITS.totalDurSec + 0.001) { transType = prevTrans; warnTotalDur(); return; }
@@ -3137,8 +3252,30 @@ $("transSeg").addEventListener("click", (ev) => {
   renderClipList(); updateInfo(); drawFrame(currentT);
   logMsg("切り替え効果（一括の基準）：" + btn.textContent + "（" + fmt(transSec()) + "、個別設定の境目はそのまま）");
 });
+$("transClearIndividual").addEventListener("click", () => {
+  if (playing || exporting || guardLocked("clip")) return;
+  const bd = selectedTransBoundary();
+  if (!bd || bd.nextIdx < 0) return;
+  clips[bd.nextIdx].transInType = null;
+  clips[bd.nextIdx].transInSec = null;
+  renderClipList(); updateInfo(); drawFrame(currentT);
+  logMsg("切り替えを一括に戻しました（" + bd.fromLabel + " → " + bd.toLabel + "の境目）");
+});
 $("transSec").addEventListener("input", (ev) => {
   if (ev.target.value === "") return;
+  if (transTargetMode === "selected") {
+    const bd = selectedTransBoundary();
+    if (!bd || bd.nextIdx < 0) return;
+    const c = clips[bd.nextIdx];
+    const savedT = c.transInType, savedS = c.transInSec;
+    if (c.transInType == null) c.transInType = transForClip(bd.nextIdx).type;
+    c.transInSec = clamp(num(ev.target.value, bulkTransSecVal), 0.1, 3);
+    if (totalSec() > LIMITS.totalDurSec + 0.001) {
+      c.transInType = savedT; c.transInSec = savedS; warnTotalDur(); return;
+    }
+    updateInfo(); drawFrame(currentT);
+    return;
+  }
   let wantTrans = clamp(num(ev.target.value, bulkTransSecVal), 0.1, 3);
   if (wantTrans < bulkTransSecVal && clips.length > 1) {
     const roomPer = (LIMITS.totalDurSec - totalSec()) / (clips.length - 1);
@@ -3150,7 +3287,14 @@ $("transSec").addEventListener("input", (ev) => {
   $("bulkTransSecInput").value = bulkTransSecVal;
   updateInfo(); drawFrame(currentT);
 });
-$("transSec").addEventListener("change", (ev) => { ev.target.value = bulkTransSecVal; });
+$("transSec").addEventListener("change", (ev) => {
+  if (transTargetMode === "selected") {
+    const bd = selectedTransBoundary();
+    const eff = bd && bd.nextIdx >= 0 ? transForClip(bd.nextIdx) : null;
+    ev.target.value = eff && eff.sec > 0 ? eff.sec : bulkTransSecVal;
+    renderClipList();
+  } else ev.target.value = bulkTransSecVal;
+});
 
 // ---- タイトル・画面効果・一括適用 ----
 fillSelect($("bulkFilter"), FILTERS.map(f => [f[0], f[1]]));
@@ -3173,7 +3317,12 @@ fillSelect($("titleAnim"), TEXT_ANIMS);
   const seg = $("effectSeg");
   Object.keys(EFFECT_LABELS).forEach(k => {
     const b = document.createElement("button");
-    b.type = "button"; b.dataset.effect = k; b.textContent = EFFECT_LABELS[k];
+    b.type = "button"; b.dataset.effect = k;
+    // 素材（絵文字）のみ表示し、名前テキストは出さない（名前はtitle/aria-labelに残す）
+    b.textContent = EFFECT_LABELS[k].split(" ")[0];
+    b.title = EFFECT_LABELS[k];
+    b.setAttribute("aria-label", EFFECT_LABELS[k]);
+    b.style.fontSize = "20px"; b.style.minWidth = "52px"; b.style.minHeight = "48px";
     if (k === pendingEffectType) b.classList.add("on");
     seg.appendChild(b);
   });
@@ -3197,7 +3346,7 @@ $("titleSeg").addEventListener("click", (ev) => {
   if (btn.dataset.on === "1" && !titleOn && !canGrowTotal(titleSecVal)) { warnTotalDur(); return; }
   document.querySelectorAll("#titleSeg button").forEach(b => b.classList.toggle("on", b === btn));
   titleOn = btn.dataset.on === "1";
-  updateInfo(); drawFrame(currentT);
+  renderClipList(); updateInfo(); drawFrame(currentT);
   logMsg("タイトル画面：" + (titleOn ? "あり（" + fmt(titleDur()) + "）" : "なし"));
 });
 ["titleText", "titleTextColor", "titleBg", "titleSec", "titleSize", "titleAnim"].forEach(id =>
@@ -3553,16 +3702,16 @@ function stopSfx() {
 /*
   スタンプ素材の出所とライセンス（確認日：2026-12-21）
   出所：Microsoft Fluent Emoji（Flat／Color） https://github.com/microsoft/fluentui-emoji
-        Openclipart https://openclipart.org （飾り枠・ハンコ風の一部）
-        使用したOpenclipart素材ID：317253, 310423, 280583, 214402, 254289,
-        227321, 251856, 354386, 175429, 175581, 328981, 265155（飾り枠）
-        294372, 167567, 326893, 349290, 28924（ハンコ・消印風）
+        Openclipart https://openclipart.org （ハンコ・消印風の一部）
+        使用したOpenclipart素材ID：294372, 167567, 326893, 349290, 28924（ハンコ・消印風）
+        飾り枠（フィルム）は外部素材を使わず、従来のフィルム柄の色調・穴の形をもとに
+        出力サイズ別の定義からコードで生成描画する（素材IDなし）。
         ライセンス確認（2026-12-21）：https://openclipart.org/share に
         「Every clipart on Openclipart is released under the Creative Commons
         Zero 1.0 Public Domain Dedication ... including commercial products
         ... without asking permission」と明記。CC0のため商用利用可、
         クレジット表記不要、再配布可。一部は色変更・中央塗りの除去・
-        コーナー素材の4隅配置・軽量化のみ行った。
+        軽量化のみ行った。
         取得はIconifyのfluent-emoji-flatデータ経由、公式SVGと照合済み。
         軽量化（数値の丸め等）のみで絵柄は変更なし。行事・宗教系素材は含めていない。
   ライセンス：MIT License（商用利用可、動画へのクレジット表記不要。
@@ -3671,59 +3820,40 @@ const STAMP_CATALOG = [
 ];
 const STAMP_BY_ID = {};
 STAMP_CATALOG.forEach(a => { STAMP_BY_ID[a[0]] = { id: a[0], name: a[1], genre: STAMP_GENRES[a[2]][0], svg: a[3], vb: a[4] || "0 0 32 32", ratio: a[5] || 1 }; });
-// ---- 飾り枠（フリー素材：Openclipart CC0） ----
-// [id, 名前, ジャンル番号, viewBox, SVGの中身, 描画方式 slice/slice18/stretch/cornerTL/cornerTR]
-const FRAME_GENRES = [["antique","アンティーク"], ["retro","レトロ"], ["cute-simple","可愛い・シンプル"]];
-const FRAME_CATALOG = [
-["frame-elegant","アンティーク曲線",0,"0 0 1646 1646",'<g><path d="M1533,535c23-41,30-83,8-127c-9-18-21-40-37-62 c-29-39-48-76-46-115c1-44,27-77,58-88c38-14,75-4,96,29 c21,33,11,75-16,87c-21,10-35,3-43-9c-4-8-2-17,6-19 c5-0.936,9,2,9,5c-2-2-5-4-9-3c-5,1-7,6-5,11 c3,10,12,13,24,12c17-2,29-14,31-34c3-22-5-43-25-56 c-18-12-38-13-59-5c-25,10-39,33-43,61c-4,29,5,60,25,93 c27,42,54,87,57,132C1566,475,1556,504,1533,535z"/><path d="M535,113c-41-23-83-30-127-8c-18,9-40,21-62,37 c-39,29-76,48-115,46c-44-1-77-27-88-58 c-14-38-4-75,29-96c33-21,75-11,87,16c10,21,3,35-9,43 c-8,4-17,2-19-6c-0.936-5,2-9,5-9c-2,2-4,5-3,9 c1,5,6,7,11,5c10-3,13-12,12-24c-2-17-14-29-34-31 c-22-3-43,5-56,25c-12,18-13,38-5,59c10,25,33,39,61,43 c29,4,60-5,93-25c42-27,87-54,132-57C475,80,504,90,535,113 z"/><path d="M113,1111c-23,41-30,83-8,127c9,18,21,40,37,62 c29,39,48,76,46,115c-1,44-27,77-58,88c-38,14-75,4-96-29 c-21-33-11-75,16-87c21-10,35-3,43,9c4,8,2,17-6,19 c-5,0.936-9-2-9-5c2,2,5,4,9,3c5-1,7-6,5-11 c-3-10-12-13-24-12c-17,2-29,14-31,34c-3,22,5,43,25,56 c18,12,38,13,59,5c25-10,39-33,43-61c4-29-5-60-25-93 c-27-42-54-87-57-132C80,1171,90,1142,113,1111z"/><path d="M1111,1533c41,23,83,30,127,8c18-9,40-21,62-37 c39-29,76-48,115-46c44,1,77,27,88,58c14,38,4,75-29,96 c-33,21-75,11-87-16c-10-21-3-35,9-43c8-4,17-2,19,6 c0.936,5-2,9-5,9c2-2,4-5,3-9c-1-5-6-7-11-5 c-10,3-13,12-12,24c2,17,14,29,34,31c22,3,43-5,56-25 c12-18,13-38,5-59c-10-25-33-39-61-43c-29-4-60,5-93,25 c-42,27-87,54-132,57C1171,1566,1142,1556,1111,1533z"/><path d="M1533,1111c23,41,30,83,8,127c-9,18-21,40-37,62 c-29,39-48,76-46,115c1,44,27,77,58,88c38,14,75,4,96-29 c21-33,11-75-16-87c-21-10-35-3-43,9c-4,8-2,17,6,19 c5,0.936,9-2,9-5c-2,2-5,4-9,3c-5-1-7-6-5-11 c3-10,12-13,24-12c17,2,29,14,31,34c3,22-5,43-25,56 c-18,12-38,13-59,5c-25-10-39-33-43-61c-4-29,5-60,25-93 c27-42,54-87,57-132C1566,1171,1556,1142,1533,1111z"/><path d="M1111,113c41-23,83-30,127-8c18,9,40,21,62,37 c39,29,76,48,115,46c44-1,77-27,88-58c14-38,4-75-29-96 c-33-21-75-11-87,16c-10,21-3,35,9,43c8,4,17,2,19-6 c0.936-5-2-9-5-9c2,2,4,5,3,9c-1,5-6,7-11,5 c-10-3-13-12-12-24c2-17,14-29,34-31c22-3,43,5,56,25 c12,18,13,38,5,59c-10,25-33,39-61,43c-29,4-60-5-93-25 c-42-27-87-54-132-57C1171,80,1142,90,1111,113z"/><path d="M113,535c-23-41-30-83-8-127c9-18,21-40,37-62 c29-39,48-76,46-115c-1-44-27-77-58-88c-38-14-75-4-96,29 c-21,33-11,75,16,87c21,10,35,3,43-9c4-8,2-17-6-19 c-5-0.936-9,2-9,5c2-2,5-4,9-3c5,1,7,6,5,11 c-3,10-12,13-24,12c-17-2-29-14-31-34c-3-22,5-43,25-56 c18-12,38-13,59-5c25,10,39,33,43,61c4,29-5,60-25,93 c-27,42-54,87-57,132C80,475,90,504,113,535z"/><path d="M535,1533c-41,23-83,30-127,8c-18-9-40-21-62-37 c-39-29-76-48-115-46c-44,1-77,27-88,58 c-14,38-4,75,29,96c33,21,75,11,87-16c10-21,3-35-9-43 c-8-4-17-2-19,6c-0.936,5,2,9,5,9c-2-2-4-5-3-9 c1-5,6-7,11-5c10,3,13,12,12,24c-2,17-14,29-34,31 c-22,3-43-5-56-25c-12-18-13-38-5-59c10-25,33-39,61-43 c29-4,60,5,93,25c42,27,87,54,132,57 C475,1566,504,1556,535,1533z"/><path d="M1502,187c9-10,19-17,31-21l0.143,154c33,31,52,70,50,117 c-0.938,25-7,49-18,72c-13,28-26,53-26,75c-0.169,17,4,33,20,41 c8,4,10,9,6,13c-4,4-10,3-16-2c-14-10-18-22-17-38 c2-20,6-40,16-60c17-34,27-67,29-96c2-29-7-60-21-86 c-11-21-30-40-55-58L1502,187z"/><path d="M187,144c-10-9-17-19-21-31l154-0.143c31-33,70-52,117-50 c25,0.938,49,7,72,18c28,13,53,26,75,26c17,0.169,33-4,41-20 c4-8,9-10,13-6c4,4,3,10-2,16c-10,14-22,18-38,17 c-20-2-40-6-60-16c-34-17-67-27-96-29c-29-2-60,7-86,21 c-21,11-40,30-58,55L187,144z"/><path d="M144,1459c-9,10-19,17-31,21l-0.143-154c-33-31-52-70-50-117 c0.938-25,7-49,18-72c13-28,26-53,26-75c0.169-17-4-33-20-41 c-8-4-10-9-6-13c4-4,10-3,16,2c14,10,18,22,17,38 c-2,20-6,40-16,60c-17,34-27,67-29,96c-2,29,7,60,21,86 c11,21,30,40,55,58L144,1459z"/><path d="M1459,1502c10,9,17,19,21,31l-154,0.143c-31,33-70,52-117,50 c-25-0.938-49-7-72-18c-28-13-53-26-75-26c-17-0.169-33,4-41,20 c-4,8-9,10-13,6c-4-4-3-10,2-16c10-14,22-18,38-17 c20,2,40,6,60,16c34,17,67,27,96,29c29,2,60-7,86-21 c21-11,40-30,58-55L1459,1502z"/><path d="M1502,1459c9,10,19,17,31,21l0.143-154c33-31,52-70,50-117 c-0.938-25-7-49-18-72c-13-28-26-53-26-75c-0.169-17,4-33,20-41 c8-4,10-9,6-13c-4-4-10-3-16,2c-14,10-18,22-17,38 c2,20,6,40,16,60c17,34,27,67,29,96c2,29-7,60-21,86 c-11,21-30,40-55,58L1502,1459z"/><path d="M1459,144c10-9,17-19,21-31l-154-0.143c-31-33-70-52-117-50 c-25,0.938-49,7-72,18c-28,13-53,26-75,26c-17,0.169-33-4-41-20 c-4-8-9-10-13-6c-4,4-3,10,2,16c10,14,22,18,38,17 c20-2,40-6,60-16c34-17,67-27,96-29c29-2,60,7,86,21 c21,11,40,30,58,55L1459,144z"/><path d="M144,187c-9-10-19-17-31-21l-0.143,154c-33,31-52,70-50,117 c0.938,25,7,49,18,72c13,28,26,53,26,75c0.169,17-4,33-20,41 c-8,4-10,9-6,13c4,4,10,3,16-2c14-10,18-22,17-38 c-2-20-6-40-16-60c-17-34-27-67-29-96c-2-29,7-60,21-86 c11-21,30-40,55-58L144,187z"/><path d="M187,1502c-10,9-17,19-21,31l154,0.143c31,33,70,52,117,50 c25-0.938,49-7,72-18c28-13,53-26,75-26c17-0.169,33,4,41,20 c4,8,9,10,13,6c4-4,3-10-2-16c-10-14-22-18-38-17 c-20,2-40,6-60,16c-34,17-67,27-96,29c-29,2-60-7-86-21 c-21-11-40-30-58-55L187,1502z"/><polygon points="1502,821 1501,744 1502,357 1533,404 1533,1242 1502,1289 1501,902 1502,825 "/><polygon points="825,1502 902,1501 1289,1502 1242,1533 404,1533 357,1502 744,1501 821,1502 "/><polygon points="144,825 145,902 144,1289 113,1242 113,404 144,357 145,744 144,821 "/><polygon points="821,144 744,145 357,144 404,113 1242,113 1289,144 902,145 825,144 "/></g>',"slice"],
-["frame-floral-corner","花飾りコーナー",0,"0 0 1664 1664",'<path d="M1472,192c-22-21-64-14-70,24c-0.896,0.004-103,0.495-104-0.811 c-6-12-20-18-32-19c4-14-7-26-23-23c-1,1-3,38-82,41 c-3-16-7-19-12-27c29-26,93-49,88-79c-3-13-15-16-21-14 c-29,7-49,63-72,88c-8-5-16-10-25-11c2-75,40-81,41-82 c3-20-15-25-24-22c0.366-21-20-37-27-34c-14,5-23,20-24,35 c-14-5-27,7-23,22c6,2,13,5,17,10c17,17,23,48,24,72 c-9,1-18,5-25,11c-12-11-26-41-47-68c-28-38-60-14-41,14 c14,21,62,41,82,60c-6,7-10,17-12,26c-30-1-76-11-82-41 c-20-3-26,13-23,23c-13,0.523-27,8-33,20c-110,0.03-103,0.045-104-0.316 c-0.973-3-1-6-3-9c-15-39-71-33-79,7c0.071,11-28-25-37-30 c-9,0.686,15-2-301,31c-5,0.644,17,0.243-365,0.382l-0.701,1v11 c425-0.176,247-10,667,35c12-11,23-23,35-34c2,0.114,1,2,2,3 c9,42,71,44,81-0.71c0.012-2-6-2,106-1c8,11,20,19,32,18 c-3,18,7,26,23,24c7-30,52-41,83-41c2,9,5,18,11,25 c-15,16-75,41-86,67c-4,9-3,22,10,26c30,9,58-64,81-87 c7,6,16,10,26,12c-0.332,20-6,48-16,63c-11,18-22,17-25,19 c-3,16,9,27,23,23c0.978,16,11,33,26,35c13-2,25-20,25-35 c7,2,16-0.088,20-6c4-5,4-11,4-17c-9-3-15-4-24-17 c-18-27-16-58-18-66c9-2,18-5,26-12c18,14,47,89,77,88 c18-2,19-17,16-24c-9-28-70-53-87-70c6-7,10-16,11-25 c31,0.13,77,11,82,41c18,3,27-10,23-23c15-0.755,27-9,32-18 c35,0.184,69-0.121,104,0.189c1,9,6,17,11,22c6,6,13,10,22,11 c0.31,35,0.004,69,0.189,104c-9,5-18,18-18,32c-14-4-26,5-23,23 c30,6,41,52,41,82c-9,1-17,6-25,11c-17-17-42-78-70-87 c-7-2-22-1-24,16c-1,30,74,59,88,77c-6,7-10,16-12,26 c-7-1-39-0.277-66-18c-13-9-14-15-17-24c-6-0.271-12-0.349-17,4 c-6,5-8,13-6,20c-15-0.079-33,12-35,25c2,14,19,25,35,26 c-4,14,6,26,23,23c2-3,2-14,19-25c16-10,43-16,63-16 c1,9,6,18,12,26c-24,23-97,51-87,81c4,13,17,14,26,10 c27-11,51-71,67-86c7,6,16,10,25,11c-0.1,31-11,75-41,83 c-2,16,6,25,24,23c-0.828,12,7,24,18,32c0.089,112,0.771,106-1,106 c-45,10-43,73-0.71,81c1,0.5,3,0.13,3,2c-11,12-23,23-34,35 c44,420,35,242,35,667h11l1-0.701c0.139-383-0.263-360,0.382-365 c33-316,31-292,31-301c-5-9-41-37-30-37c39-8,45-64,7-79 c-3-1-6-2-9-3c-0.36-2-0.345,5-0.316-104c12-6,20-20,20-33 c10,3,26-2,23-23c-30-6-40-52-41-82c10-2,19-5,26-12 c19,20,39,67,60,82c28,20,51-13,14-41c-27-21-58-35-68-47 c6-7,10-16,11-25c24,0.794,55,7,72,24c5,5,7,11,10,17 c15,4,27-9,22-23c15-0.768,30-9,35-24c3-7-13-28-34-27 c3-9-2-26-22-24c-0.675,0.895-7,39-82,41c-2-9-6-18-11-25 c25-23,81-43,88-72c2-6-0.821-18-14-21c-30-5-53,59-79,88 c-7-5-11-9-27-12c4-80,40-81,41-82c3-16-9-27-23-23 c-0.935-13-8-26-19-32c-1-0.664-0.815-103-0.811-104 C1486,255,1494,214,1472,192z M1125,244c-12,8-31,5-39-10 c-16-32,29-56,48-27C1141,219,1138,236,1125,244z M1457,531 c29,19,5,63-27,48c-15-8-18-27-10-39 C1428,526,1446,523,1457,531z"/>',"cornerTR"],
-["frame-swirl-corner","唐草コーナー",0,"0 0 1771 1768",'<g><path d="M581,577c45-59,42-56,46-56c124-10,230-82,242-95 c-3,1-5,2-7,3c-130,66-300,63-362-79c-4-9-4-12-8-11 c-19,5-21-4-27,3c-40,46-126,25-138-45 c-12-77,54-141,162-109c4,1,4,1,6-3c40-86,140-123,223-86 c37,17,38,32,47,29c46-17,97-2,114,51c6,19,2,24,7,24 c0.119-0.009,114-0.006,114-0.006c4,0,6,0.783,7-3c18-58-12-112-12-115 c3,2,22,40,24,91c0.908,27-4,27,3,27c0.367,0.011,640,0.017,640,0.017 c4,0,7,0.237,10-4c3-3,9-3,12,0.906c8,9-6,20-12,12 c-3-5,40-3-648-3c-6,0-6-0.251-7,4c-3,24-12,58-36,107 c-89,184-332,285-343,281c-18-7-35-14-53-21 C585,579,583,578,581,577z M632,190c-24,15-39,33-42,65 c-0.976,12,0.277,24,4,36c2,4,2,4,6,3c22-7,46,1,55,22 c9,21-3,28,6,30c26,4,57-3,82-22c5-4,0.383-2-13-19 c-37-48-36-120,4-158c3-3,3-2-5-9c-63-43-159-25-205,61 c-2,4-2,4,2,6c23,15,40,36,51,61c0.584,1,0.679,3,3,4 C583,234,596,205,632,190z M938,320c-32,18-65,35-114,31 c-20-1-39-6-57-16c-2-1-4-1-6,0.465c-25,20-57,29-84,28 c-24-1-25-6-29-1c-0.911,1-2,3-5,3c5-7,6-7,0.711-8 c-22-8-39-22-51-43c-0.684-1-0.939-3-3-3c-3,0.744-0.314,11-4,20 c0.197-5,1-10,0.375-15c-2,0.134-2,1-3,2c-22,35,5,111,122,117 c98,5,178-42,184-50c-2,0.649-4,2-7,3c-85,43-171,52-196,22 c-8-9-12-30,14-39c50-18,126,15,214-34C923,333,931,328,938,320z M843,312c-0.829-5,12-31,41-44c21-9,46-5,76-17 c34-13,45-41,44-43c-1-0.597-119-0.359-118-0.353c-3-0.018-2,2-4,12 c-8,34-41,53-75,42c-2-0.763-3-0.524-4,2c-5,26-11,25-7,30 c30,43,125,36,178-23c2-2,4-5,5-8C942,301,895,314,843,312z M394,313c-10-4-21-20-19-42c0.24-2,0.362-4-2-5 c-35-26,12-100,115-69c1,0.358,3,1,3-0.327c0.886-3-47-16-87-6 c-51,13-74,57-64,105c12,54,77,74,112,41c6-5-6-3-13-23 c-8-22-6-42,8-61c2-3,3-3-1-5c-11-6-23-8-35-5 c-4,0.796-4,0.924-3,5c3,20-15,26-24,24C376,268,375,295,394,313 z M944,351c-0.18-0.172-0.359-0.344-0.539-0.516c-9,8-4,5-24,21 c-57,47-130,73-197,77c-136,6-182-91-146-138 c5-6,9-7,8-11c-13-43-52-26-73-36c-0.909-0.478-2-2-3-0.543 c-4,18,12,11,14,35c2,21-9,23-6,32C574,520,847,470,944,351z M736,235c5,2,13,13,38,17c9,2,8,1,8-7 c0.628-31-10-60-27-82c-1-2-3-2-4-0.43c-38,38-32,108,6,144 c2,2,2,4,7-3c1-2-0.38-2-1-3C742,276,736,244,736,235z M869,201c-7-41-39-68-88-55c-3,0.674-2,2-1,4 c9,13,16,28,20,44c1,5,3,0.433,11-0.924c8-1,15,0.837,17,7 c1,3-0.679,2,36,2C866,202,867,202,869,201z M809,255 c32,15,60-8,61-43c0.181-6,3-4-37-5c-2-0.003-3,0.414-4,2 c-6,9-13,9-19-0.067c-1-2-2-2-4-1c-2,0.916-2,3-1,4 C810,241,803,253,809,255z M376,262c4-1,8-28,45-30 c12-0.684,24,2,34,9c2,1,3,1,5-0.126c15-11,26-7,24-15 c-0.91-4-17,0.867-46,3c-35,3-36-35,25-30c20,1,26,6,27,3 c2-8-116-21-122,40C367,250,370,257,376,262z M605,302 c-4,1-4,2-2,5c11,18,26,30,47,36c4,1,5,0.863,5-3 C656,311,631,294,605,302z M450,290c-0.321-18,6-26,9-31 c1-2-1-5-3-3c-15,17-14,50,4,66c3,2,3,2,5-0.667 c6-12,9-24,8-37c-0.575-5-0.95-5-6-4C460,282,455,285,450,290z M927,315c-2-0.335-4,0.561-5,1c-33,13-71,20-106,13 c-31-6-34-18-38-9c-3,6,66,35,143-1 C923,317,926,316,927,315z M382,264c23,9,29-25,21-21 C393,247,386,255,382,264z M484,301c-3,25-12,29-5,29 c20,1,13,1,7-27C485,302,485,301,484,301z M558,258 c-6-7-20-15-42-17c-4-0.301-6-0.348-6,3c-0.1,4,2,0.561,20,4 C540,249,549,253,558,258z M512,308c4-10,2-22-4-26 C509,291,510,299,512,308z M470,248c9-5,11-6,11-6 c1-0.782,0.932-3-1-3C460,246,465,250,470,248z M480,268 c0.343-0.034,0.685-0.067,1-0.101c-0.193-5,0.229-10-0.315-15C474,259,475,258,480,268z M514,227c2,4-2,0.476,19,7C527,231,521,229,514,227z M513,236 c-0.076,0.468-0.151,0.936-0.227,1c5,0.723,10,1,15,2C523,237,518,236,513,236z M521,209c2,1,3,3,6,3C525,211,524,209,521,209z"/><path d="M84,992c35,17,74,25,113,15c6-1,8-2,8-6 c-0.454-131,2-119-4-120c-61-7-90-59-71-117c1-3,0.88-6-2-8 C53,678,87,537,190,493c6-3-3-7-6-45c-5-57,17-106,73-121 c97-25,147,83,88,136c-2,2-2,3-2,5c4,20-4,23,3,25 c118,45,150,167,114,295c-13,46-26,67-29,74c-0.172,0.428-0.197,0.915-0.424,2 c14-11,87-129,94-241c0.246-4-3-0.63,53-44c0.908-0.699,2-1,3-2 c2,1-0.084-1,24,58c3,8-110,303-353,370c-41,11-40,4-40,13 c-0.002,0.106-0.008,640-0.008,640c0,4-0.259,7,4,10c4,3,3,8-0.561,12 c-9,8-20-6-12-12c5-3,3,40,3-647c0-12-1-2-41-6 c-18-2-36-5-53-12C102,1002,92,998,84,992z M335,583l-0.097-0.071 c-0.711,2-11,3-15,3c-2,0.069-4-0.449-5,2c-0.414,2,2,2,3,3 c21,11,35,28,43,50c0.434,1,0.508,3,2,4c2-0.118,4-3,7-3 c-12,14,0.178,9-2,45c-2,27-11,51-28,72c-2,2-2,4-0.728,7 c27,51,19,113-11,162c-2,3-3,6-5,10c2-1,1-0.32,3-3 c72-90,25-200,53-245c16-27,72-10,45,103 c-12,52-33,87-36,96c15-17,66-113,47-217 c-16-88-80-111-114-90c-0.903,0.575-2,0.989-1,3 C325,583,330,583,335,583z M273,578c-0.732-2-2-2-3-2 c-16-7-31-17-44-30c-20-20-18-28-24-24c-2,1-27,12-49,38 c-48,58-43,128-10,171c6,8,3-3,28-16c49-26,113-14,150,26 c2,2,3,2,5-0.103c17-22,27-52,22-83c-0.421-3-2-3-4-3 c-31,8-58-22-48-57c1-4,1-4-3-6c-35-12-78-2-98,33 c-1,2-1,3-3,2C210,592,238,579,273,578z M267,978 c56-35,83-148,32-184c-4-3-0.93-0.969-33,8c0,4,7,12,2,34 c-6,27-25,42-53,45c-5,0.621-4,2-4,19c-0.001,112-2,104,6,99 c73-38,19-117,90-157c3-1,5-3,9-3C317,892,305,939,267,978z M317,392c-11-12-24-19-41-15c-4,0.867-2,3-2,9 c-1,12-9,20-24,19c-5-0.563-5-0.566-5,4c-2,12-0.398,24,6,35 c2,3,2,3,5,0.73c27-20,64-14,80,6c1,2,3,2,4,0.102 c13-15,19-32,15-53c-14-81-137-85-160,3c-10,39,1,83,4,88 c0.948,2,3,0.645,2-0.962c-0.409-2-10-29-7-61c3-32,18-64,50-67 c22-2,22,13,31,12C298,369,313,382,317,392z M266,505 c-0.436,1-0.003,2,0.393,3c3,6,5,13,5,21c-0.817,25,6,44,30,52 c3,0.897,5,0.507,7-2c30-33,99-21,129,49c36,82,7,210-67,295 c-5,6-11,12-17,19c63-44,111-165,106-255 c-8-146-128-177-135-172c-5,5-33,12-46-7c-0.72-1-2-2-3-2 C272,505,269,505,266,505z M238,732c11,0.254,41,6,63,26 c4,3,4,3,7,0.16c3-2,3-2,0.464-5c-36-39-109-43-144-6 c-2,2-0.741,3,3,6c26,19,57,27,83,25c4-0.251,5-0.7,4-5 c-2-13-6-26-14-37C240,736,239,735,238,732z M202,865 c3,0.567,3,0.359,3-3c0.163-37,0.749-35-2-37c-8-4-8-12-6-21 c0.497-2,3-4,2-6c-1-2-4-2-6-2c-40-13-40-25-43-17 C137,819,157,856,202,865z M211,846c0.003,0,0.006,0,0.009,0c0,19-1,20,3,21 c8,0.057,20-2,31-9c27-16,19-54,9-54c-2,0.001-22,2-39-2 c-2-0.365-3-0.108-4,2c-0.93,3,0.853,3,2,4c9,5,5,15-0.256,18 C210,827,211,828,211,846z M227,481c12-0.3,3-5,15-22 c2-3,2-5,0.383-8c-16-27-8-64,20-76c3-1,3-2,0.754-4 c-26-25-84,21-61,113c0.289,1,0.827,3,2,2c1-0.218,1-0.803-0.012-6 c-17-81,31-86,27-44c-0.89,9-2,18-3,26 C227,469,226,475,227,481z M347,650c0.313-2-5-31-38-51 c-2-1-3-0.988-4,2C294,634,325,658,347,650z M293,447 c-4,5-7,8-10,17c-0.984,3-0.689,4,3,4c6,1,23,1,39-7 c3-2,3-2,0.772-5c-24-28-71-7-67-1c2,3,4,0.627,7-1 C274,449,282,446,293,447z M316,927c8-8,39-78,14-141 c-5-11-5-11-7-11c-3,0.872-5,4-3,7C346,828,333,881,316,927z M265,380c-8,4-14,10-18,19c-1,3-0.722,4,2,4 C271,405,273,376,265,380z M304,481c3,3,5,0.996,26,8 c3,0.986,4-1,3-14C333,469,330,477,304,481z M260,554 c-3-7-11-22-11-44c0.021-1,0.253-3-2-3c-2-0.07-3,0.473-3,3 C244,525,250,545,260,554z M312,509c-9-2-18-4-27-4 C290,512,303,514,312,509z M252,464c-0.661-2-2-3-3-0.827 c-2,3-9,14-5,15c3,0.6,2-4,8-12C252,465,252,465,252,464z M273,477c0.073-0.199,0.146-0.399,0.219-0.599c-9-5-12-7-16,0.599 C262,477,267,477,273,477z M237,528c-5-18-4-17-5-17 C228,512,235,526,237,528z M241,509c-0.488,0.078-0.976,0.156-1,0.234 c0.232,5,0.867,9,3,14C242,519,242,514,241,509z M217,527 c-3-7-3-7-6-9C214,522,215,525,217,527z"/><path d="M645,486c-0.211,29-43,28-43-0.111C603,457,646,458,645,486z"/><path d="M489,599c29,0.387,27,44-0.745,43C460,641,461,599,489,599z"/><path d="M686,491c0.105,23-35,23-35,0.044C651,467,686,468,686,491z"/><path d="M477,665c0.432-24,35-23,35,0.216C512,689,476,688,477,665z"/><path d="M724,488c0.016,19-29,20-29,0.177C694,469,724,468,724,488z"/><path d="M477,706c0.045-20,29-20,29-0.345C506,725,476,725,477,706z"/><path d="M744,489c-13,0.245-14-20-0.405-20C757,469,757,489,744,489z"/><path d="M460,580c-0.195-13,20-13,20-0.231C480,593,460,593,460,580z"/><path d="M492,741c-0.297,13-20,13-19-0.727C473,727,493,728,492,741z"/><path d="M583,476c-13,0.128-13-19-0.442-20C596,456,597,476,583,476z"/><path d="M455,567c-10-0.288-10-16,0.198-16C465,551,465,567,455,567z"/><path d="M476,776c-10,0.142-11-16-0.491-16C487,760,486,776,476,776z"/><path d="M763,473c-0.021-11,15-10,16-0.295C779,483,763,484,763,473z"/><path d="M570,452c-0.243,10-15,10-16-0.12C554,441,570,441,570,452z"/><path d="M432,541c0.035-7,11-6,10,0.371C442,548,432,548,432,541z"/><path d="M545,440c-7-0.13-7-11,0.418-11C552,429,551,440,545,440z"/><path d="M788,463c0.103-7,11-7,10,0.379C798,470,788,470,788,463z"/><path d="M472,790c0.144,7-10,7-10-0.022C462,783,472,783,472,790z"/><path d="M424,526c4,0.215,4,5,0.125,6C420,533,420,526,424,526z"/><path d="M533,424c-4,0.543-5-5-0.81-6C535,417,537,423,533,424z"/><path d="M463,808c-0.363,4-6,4-6-0.328C457,804,463,805,463,808z"/><path d="M811,459c-4,0.046-4-6-0.042-6C815,454,816,459,811,459z"/><path d="M830,449c-0.315,3-4,3-4,0.032C826,447,829,446,830,449z"/><path d="M454,825c-0.678,3-4,3-4-0.172C450,822,453,821,454,825z"/><path d="M408,518c-0.099-3,4-3,4-0.719C412,520,409,521,408,518z"/><path d="M523,407c-0.515,3-4,3-4-0.121C519,404,523,404,523,407z"/><path d="M335,583c1-0.135,2-0.27,3-0.406c-1,0.615-2,0.817-3,0.348 C335,582,335,583,335,583z"/></g>',"cornerTL"],
-["frame-doubleline","レトロ装飾",1,"0 0 468 258",'<defs id="defs611" /><g transform="translate(0,258) scale(0.024,-0.024)" fill="#000000" stroke="none" id="g604" ><path d="M5340 10419 c0 -25 9 -55 21 -75 20 -34 20 -35 2 -67 -10 -18 -37 -41 -63 -54 -43 -21 -50 -22 -140 -12 -120 14 -605 5 -860 -16 -514 -42 -934 -113 -1460 -246 -205 -52 -324 -78 -342 -74 -36 8 -75 40 -93 76 -14 26 -14 32 0 59 8 16 15 47 15 70 l0 40 -54 0 c-95 0 -515 -153 -811 -294 -698 -335 -1172 -776 -1324 -1232 -19 -55 -31 -113 -31 -143 l0 -51 43 0 c23 1 53 7 67 15 35 20 44 19 81 -12 54 -46 61 -77 48 -205 -10 -96 -9 -128 7 -240 17 -126 17 -130 -1 -164 -25 -48 -75 -77 -108 -65 -14 5 -28 15 -32 20 -3 6 -27 11 -52 11 l-46 0 5 -62 c10 -117 120 -341 250 -506 83 -106 262 -282 386 -380 247 -197 439 -306 1111 -632 674 -328 936 -448 1351 -621 234 -97 285 -129 310 -190 17 -39 -3 -85 -54 -124 -20 -15 -161 -80 -313 -145 -491 -208 -843 -371 -1508 -700 -499 -248 -677 -351 -885 -516 -119 -94 -374 -353 -443 -450 -113 -160 -207 -369 -207 -461 l0 -43 43 0 c23 0 51 7 61 15 30 23 62 18 101 -16 47 -41 55 -78 37 -159 -14 -59 -17 -185 -9 -380 2 -52 -26 -101 -72 -125 -24 -12 -31 -12 -56 1 -15 8 -47 14 -71 14 l-44 0 0 -49 c0 -91 80 -288 182 -446 204 -316 605 -643 1086 -884 312 -156 805 -341 909 -341 l43 0 0 43 c-1 23 -7 56 -14 72 -11 25 -11 35 0 56 22 44 71 79 111 79 19 0 128 -25 242 -55 760 -201 1433 -289 2171 -283 383 3 377 3 424 -53 31 -37 32 -49 6 -82 -13 -16 -20 -40 -20 -66 l0 -41 51 0 c71 0 162 25 241 67 82 43 199 162 234 237 29 65 54 159 54 208 0 38 0 38 -39 38 -22 0 -55 -9 -74 -20 -40 -24 -72 -17 -104 24 -42 53 -46 78 -29 178 8 51 22 163 31 248 20 206 32 275 55 320 22 43 74 90 98 90 32 0 80 -38 98 -79 18 -38 22 -41 60 -41 40 0 42 1 80 66 49 83 162 190 249 235 64 34 65 34 65 76 0 38 -3 44 -35 59 -38 17 -75 69 -75 102 0 28 54 89 100 112 147 75 774 131 1795 160 516 15 679 27 955 72 153 24 178 22 227 -27 36 -36 42 -69 18 -101 -8 -10 -15 -38 -15 -61 l0 -43 53 0 c28 0 102 14 162 30 137 37 174 37 305 0 58 -16 129 -30 158 -30 l52 0 0 40 c0 21 -7 55 -16 74 -16 32 -16 36 2 66 10 18 35 42 55 53 41 23 12 25 294 -17 216 -33 244 -34 1130 -66 899 -32 1410 -84 1533 -156 23 -14 54 -43 68 -64 24 -36 25 -43 14 -71 -13 -30 -67 -79 -88 -79 -8 0 -12 -18 -12 -47 l0 -48 73 -40 c88 -49 190 -149 237 -232 34 -61 36 -62 77 -63 39 0 44 3 57 33 15 36 69 87 92 87 31 0 74 -32 98 -73 30 -52 41 -109 61 -307 8 -85 23 -202 32 -260 9 -60 13 -119 9 -135 -4 -16 -25 -46 -46 -68 -41 -40 -64 -43 -101 -11 -8 8 -34 14 -57 14 l-42 0 0 -54 c0 -152 103 -319 258 -417 63 -40 190 -79 258 -79 l54 0 0 43 c0 25 -8 54 -19 71 -18 27 -18 32 -6 57 8 15 29 38 47 51 l33 23 340 -3 c187 -2 417 1 510 8 588 38 1168 135 1736 290 81 22 162 40 180 40 45 0 96 -32 115 -73 15 -31 15 -36 0 -65 -9 -17 -16 -49 -16 -72 l0 -40 48 0 c52 0 320 86 532 172 149 60 435 197 563 269 346 196 654 454 843 704 125 166 244 434 244 548 0 36 -1 37 -40 37 -22 0 -54 -9 -71 -19 -36 -22 -52 -19 -93 18 -45 41 -56 78 -46 152 14 96 12 217 -6 309 -18 99 -13 131 32 176 37 37 69 43 100 19 10 -8 38 -15 62 -15 l42 0 0 49 c0 65 -47 193 -111 307 -151 266 -414 529 -747 748 -175 115 -295 179 -761 408 -656 323 -1035 499 -1429 663 -282 118 -318 139 -351 198 l-26 45 30 44 c38 54 75 74 367 197 442 186 977 435 1561 727 532 266 761 414 1008 651 192 185 286 307 377 488 57 115 82 190 82 252 l0 43 -40 0 c-23 0 -54 -7 -71 -16 -37 -19 -58 -12 -98 28 -40 41 -46 80 -27 173 17 82 20 224 6 315 -10 67 12 125 58 158 35 26 51 27 78 7 10 -8 40 -15 67 -15 l47 0 0 37 c0 20 -12 75 -26 122 -168 555 -801 1081 -1719 1431 -189 72 -406 140 -446 140 l-41 0 5 -47 c2 -27 10 -63 18 -80 12 -29 11 -35 -7 -60 -12 -16 -36 -38 -55 -51 -42 -29 -42 -29 -336 48 -670 178 -1451 281 -2098 279 -99 0 -218 -4 -264 -8 -106 -10 -139 -1 -185 49 -35 39 -36 41 -21 70 8 16 19 32 25 35 5 3 10 26 10 51 l0 44 -42 0 c-63 0 -162 -26 -235 -61 -74 -35 -182 -132 -229 -205 -43 -66 -74 -164 -74 -231 l0 -53 43 0 c23 0 51 7 61 15 29 22 61 18 95 -11 49 -41 57 -85 38 -211 -9 -60 -26 -191 -37 -293 -11 -102 -24 -202 -30 -222 -13 -45 -52 -93 -91 -114 -26 -13 -32 -13 -58 1 -32 16 -64 56 -75 93 -6 18 -15 22 -49 22 -41 0 -43 -1 -72 -58 -41 -80 -162 -199 -252 -248 -73 -39 -73 -39 -73 -81 0 -31 4 -43 14 -43 21 0 74 -48 92 -81 13 -26 13 -32 0 -58 -24 -45 -82 -89 -139 -106 -124 -36 -424 -74 -732 -95 -88 -5 -189 -12 -225 -15 -36 -3 -330 -14 -655 -25 -635 -22 -858 -37 -1085 -76 -165 -28 -190 -24 -240 32 -35 41 -36 49 -10 92 11 18 20 50 20 72 0 39 -1 40 -37 40 -21 1 -105 -16 -186 -37 l-148 -38 -147 38 c-81 20 -164 37 -184 37 -38 0 -38 -1 -38 -40 0 -21 8 -55 17 -75 16 -34 16 -38 -1 -70 -12 -22 -35 -43 -62 -55 l-43 -21 -113 20 c-255 44 -426 58 -993 76 -998 33 -1513 74 -1745 141 -60 18 -124 73 -135 117 -10 36 21 87 68 112 33 18 37 24 37 60 -1 40 -2 41 -86 90 -98 57 -174 133 -231 230 -37 62 -39 65 -78 65 -37 0 -41 -3 -56 -39 -20 -47 -80 -95 -108 -86 -33 10 -71 45 -90 83 -22 43 -34 119 -56 332 -9 85 -23 195 -31 244 -14 82 -14 94 1 133 27 69 87 101 131 68 10 -8 40 -15 67 -15 l47 0 0 36 c0 55 -28 152 -63 219 -41 77 -145 181 -224 223 -68 36 -195 72 -255 72 -38 0 -38 0 -38 -41z m-182 -494 c123 -29 196 -94 226 -198 19 -69 22 -91 46 -307 45 -403 79 -518 215 -726 74 -114 134 -171 285 -274 207 -141 237 -176 201 -234 -49 -78 -113 -90 -531 -101 -1013 -25 -1676 -90 -1995 -196 -256 -84 -414 -189 -486 -321 l-34 -63 0 -150 c0 -145 1 -152 28 -203 67 -128 131 -167 353 -218 377 -86 572 -195 786 -439 75 -86 107 -136 199 -311 107 -202 113 -242 47 -311 -68 -71 -99 -67 -463 54 -470 155 -698 257 -2100 937 -644 313 -961 580 -1151 971 -74 154 -90 264 -54 390 28 99 120 280 189 372 78 103 305 324 406 394 192 134 631 370 840 451 148 58 593 205 700 232 584 146 1110 226 1725 259 30 2 156 4 280 5 170 1 241 -2 288 -13z m10012 -9 c490 -42 741 -79 1180 -177 299 -66 387 -91 697 -197 313 -108 406 -147 623 -260 420 -218 607 -351 804 -567 106 -117 150 -180 211 -300 126 -248 128 -379 10 -608 -137 -266 -312 -449 -630 -662 -167 -111 -306 -184 -891 -467 -990 -478 -1222 -581 -1599 -711 -476 -165 -501 -169 -573 -94 -65 68 -62 112 23 278 99 195 174 308 264 398 206 208 387 304 722 381 95 22 192 49 215 61 56 27 129 107 162 177 25 52 27 68 27 182 0 143 -13 195 -70 273 -101 136 -386 270 -697 326 -438 79 -806 107 -1843 141 -330 10 -374 18 -424 75 -61 70 -40 103 155 236 75 51 160 114 189 141 99 90 224 300 270 453 29 99 37 151 70 438 14 125 35 256 45 291 33 105 100 168 220 203 60 17 582 10 840 -11z m-5805 -1955 c17 -9 39 -33 50 -53 l20 -37 -23 -30 c-14 -20 -22 -44 -22 -71 l0 -40 41 0 c23 0 102 14 176 31 l136 31 121 -28 c66 -15 147 -30 179 -32 l57 -4 0 39 c0 21 -9 56 -20 78 -19 37 -19 40 -3 64 20 32 48 53 87 67 23 8 64 4 190 -17 460 -79 967 -106 2406 -129 1423 -22 2285 -63 2680 -126 154 -24 213 -52 246 -116 19 -37 18 -42 -17 -82 -48 -55 -73 -58 -260 -25 -90 16 -185 29 -211 29 l-48 0 0 -41 c0 -28 8 -51 25 -73 47 -62 31 -93 -117 -224 -303 -267 -468 -491 -604 -822 -70 -172 -94 -248 -94 -302 l0 -48 43 0 c23 0 51 7 61 15 29 22 61 18 95 -10 67 -57 62 -152 -14 -232 -50 -52 -79 -55 -120 -13 -23 24 -37 30 -72 30 l-43 0 1 -152 c0 -84 6 -184 13 -223 9 -56 9 -86 -1 -150 -7 -44 -13 -144 -13 -222 l0 -143 44 0 c27 0 48 6 57 16 7 8 25 22 41 30 25 13 31 13 57 0 44 -23 79 -71 97 -134 17 -56 16 -57 -7 -101 -13 -25 -39 -54 -56 -64 -30 -17 -35 -18 -64 -3 -18 9 -49 16 -71 16 l-38 0 0 -53 c0 -55 26 -138 93 -292 145 -337 318 -571 593 -801 144 -120 165 -158 124 -219 -12 -18 -20 -47 -20 -72 l0 -43 54 0 c29 0 105 9 167 20 193 35 212 36 253 10 20 -12 43 -35 52 -52 30 -58 -21 -122 -124 -152 -156 -45 -670 -89 -1352 -115 -489 -19 -601 -22 -1440 -36 -1518 -27 -1950 -50 -2431 -131 -156 -27 -157 -27 -195 -8 -21 10 -49 34 -61 53 l-23 34 20 34 c11 19 20 52 20 74 l0 39 -54 0 c-30 0 -102 -11 -160 -25 -131 -31 -149 -31 -280 0 -58 14 -131 25 -161 25 l-55 0 0 -40 c0 -26 8 -51 21 -69 14 -19 19 -36 15 -49 -9 -27 -70 -80 -101 -88 -14 -3 -91 6 -172 20 -309 54 -724 88 -1288 105 -364 12 -545 16 -1590 36 -1515 30 -2282 84 -2407 168 -32 22 -78 81 -78 100 0 18 76 86 106 93 18 5 88 -2 189 -19 88 -15 181 -27 208 -27 l47 0 0 40 c0 25 -9 52 -25 76 -14 20 -25 42 -25 48 0 28 46 80 151 173 232 204 371 372 493 596 99 182 196 437 196 518 l0 49 -40 0 c-23 0 -55 -7 -71 -16 -28 -14 -33 -14 -62 3 -40 23 -79 96 -70 132 16 68 90 161 128 161 8 0 32 -16 54 -35 31 -28 46 -35 81 -35 l43 0 -6 163 c-3 89 -11 191 -18 226 -9 50 -9 79 1 135 7 39 15 140 17 224 l6 152 -42 0 c-31 0 -51 -8 -87 -35 -43 -33 -47 -34 -73 -20 -57 29 -110 115 -113 181 -2 44 31 95 75 119 36 19 38 19 68 3 17 -10 49 -18 71 -18 l40 0 -4 58 c-6 74 -60 218 -153 408 -135 277 -268 449 -510 660 -126 110 -175 166 -175 201 0 4 11 25 25 45 17 25 25 51 25 79 l0 42 -77 -6 c-43 -4 -139 -18 -213 -32 l-134 -25 -45 22 c-27 14 -53 37 -64 56 -19 33 -19 33 6 71 45 68 134 97 393 125 485 54 1264 86 2539 106 1433 23 1997 54 2425 134 131 25 146 24 195 -3z m-5185 -2386 c45 -22 78 -53 97 -88 13 -26 12 -32 -6 -71 -27 -54 -26 -95 0 -145 20 -39 20 -41 3 -77 -10 -20 -34 -49 -55 -64 -46 -33 -151 -64 -187 -55 -38 9 -80 42 -98 77 -19 38 -8 71 42 119 28 27 34 40 34 76 0 34 -5 46 -24 59 -36 23 -67 80 -60 108 8 32 64 85 100 95 32 9 99 -6 154 -34z m11347 3 c20 -16 43 -63 43 -88 0 -11 -20 -41 -45 -66 -38 -37 -45 -51 -45 -84 0 -30 6 -43 27 -60 36 -28 63 -70 63 -97 0 -27 -43 -79 -83 -99 -39 -21 -98 -12 -174 26 -88 45 -126 116 -88 166 19 26 19 95 -1 138 -38 79 28 154 169 190 44 12 57 12 86 0 19 -8 41 -20 48 -26z m-11078 -733 c40 -20 79 -70 86 -108 8 -43 -26 -135 -106 -279 -121 -219 -174 -286 -329 -419 -166 -142 -343 -223 -634 -288 -181 -41 -224 -60 -290 -132 -82 -89 -99 -141 -94 -304 4 -153 18 -194 95 -276 84 -90 211 -165 396 -233 286 -106 866 -169 1847 -201 636 -20 646 -21 705 -81 67 -66 45 -100 -149 -228 -79 -52 -171 -120 -204 -150 -72 -67 -145 -171 -205 -291 -79 -160 -99 -244 -137 -590 -25 -223 -41 -308 -69 -363 -31 -60 -95 -109 -176 -135 -64 -20 -89 -22 -305 -21 -559 1 -1145 68 -1715 195 -363 80 -404 93 -945 280 -122 42 -590 277 -740 370 -171 107 -252 171 -386 304 -143 142 -214 235 -283 370 -129 250 -132 367 -17 600 81 164 148 258 271 381 197 198 448 366 810 544 218 107 1036 503 1205 582 299 142 635 278 940 381 331 112 373 121 429 92z m10943 -64 c291 -96 378 -129 693 -264 317 -135 1594 -750 1793 -863 250 -142 410 -262 568 -426 106 -111 165 -192 243 -340 125 -235 124 -360 -1 -613 -73 -147 -124 -213 -292 -380 -192 -192 -337 -291 -716 -488 -212 -111 -320 -156 -608 -256 -321 -110 -410 -136 -742 -210 -570 -128 -1139 -192 -1720 -195 -226 -1 -250 1 -308 21 -111 38 -168 98 -197 208 -8 33 -27 159 -40 280 -49 424 -77 521 -222 743 -69 108 -125 161 -287 272 -156 107 -193 139 -202 175 -15 59 54 120 152 135 32 5 147 11 254 15 1036 31 1389 56 1825 130 228 39 350 76 524 162 91 45 128 70 181 122 77 75 104 122 119 206 36 193 -13 354 -136 446 -61 46 -80 53 -243 89 -167 37 -268 70 -387 125 -125 59 -208 120 -339 250 -92 92 -123 130 -182 230 -39 66 -92 165 -119 220 -72 150 -66 204 32 267 47 30 114 18 357 -61z" id="path605" /><path d="M4440 9259 c-255 -18 -689 -73 -865 -110 -428 -89 -555 -122 -838 -218 -342 -115 -388 -134 -607 -248 -309 -161 -447 -252 -566 -375 -120 -124 -124 -131 -124 -202 0 -51 5 -70 28 -107 42 -65 185 -195 298 -271 225 -151 521 -298 597 -298 l43 0 12 103 c20 165 70 306 159 446 51 79 227 255 313 313 129 86 398 207 580 259 209 61 640 120 1110 154 118 8 225 17 238 20 20 5 22 11 22 63 0 55 -64 454 -75 473 -7 11 -160 10 -325 -2z" id="path606" /><path d="M14733 9258 c-14 -16 -83 -419 -83 -484 0 -35 4 -43 23 -47 12 -3 119 -13 237 -22 375 -27 496 -41 780 -86 311 -50 453 -93 705 -213 161 -77 221 -115 326 -207 198 -175 319 -395 349 -636 18 -141 14 -133 63 -133 30 0 76 16 158 53 303 140 608 348 713 488 44 58 46 64 46 128 0 82 -13 102 -146 233 -132 128 -304 235 -649 405 -402 197 -1078 387 -1650 463 -240 32 -530 59 -702 66 -132 6 -160 5 -170 -8z" id="path607" /><path d="M2215 3207 c-275 -128 -534 -296 -676 -437 -73 -72 -99 -123 -99 -193 0 -66 25 -105 147 -223 127 -124 319 -244 655 -409 248 -122 702 -272 1073 -354 391 -86 620 -121 1020 -156 143 -12 435 -21 435 -12 0 1 16 97 35 212 31 187 44 325 30 325 -37 0 -575 45 -675 56 -154 17 -471 66 -575 88 -101 21 -214 59 -361 119 -275 112 -513 286 -634 462 -92 134 -160 323 -175 488 l-7 77 -51 0 c-40 0 -73 -10 -142 -43z" id="path608" /><path d="M17088 3244 c-3 -5 -9 -43 -12 -84 -16 -169 -91 -367 -189 -495 -60 -80 -217 -231 -290 -279 -142 -93 -453 -225 -640 -270 -118 -29 -431 -79 -627 -101 -98 -10 -642 -55 -677 -55 -14 0 50 -465 72 -522 6 -16 22 -18 134 -18 331 0 849 67 1317 171 378 83 812 227 1074 355 408 199 607 334 752 507 47 57 48 60 48 126 0 85 -24 125 -137 232 -179 167 -632 427 -764 437 -31 2 -59 0 -61 -4z" id="path609" /></g >',"slice"],
-["frame-film","フィルム",1,"-190 -175 380 350",'<g id="FilmFrame"><g id="Film" fill="#C34E23" opacity="0.92"><path fill-rule="evenodd" d="m-190-175h380v350h-380zM-178-132h356v264h-356zM-190-175m351.4 13.5a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm332.5 295a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1zm-47.5 0a5.1 5.1 0 0 0 -5.1 5.1v17.7a5.1 5.1 0 0 0 5.1 5.1h9.6a5.1 5.1 0 0 0 5.1 -5.1v-17.7a5.1 5.1 0 0 0 -5.1 -5.1z"/></g><g id="Image" opacity="0.125"><rect x="-180" y="-120" width="360" height="240"/></g></g>',"slice18"],
-["frame-postage","切手ミシン目",1,"0 0 1878 1409",'<defs id="defs3340" /><path style="fill:#7a5c33" d="m 34,1408 c -0.229,-0.4 -0.951,-3 -2,-6 -2,-7 -4,-12 -9,-17 -5,-5 -9,-7 -17,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 2,-8 -1,-19 -8,-27 -5,-5 -9,-7 -18,-10 l -6,-2 0,-14 0,-14 6,-2 c 8,-2 13,-5 17,-10 5,-5 7,-10 9,-17 C 35,92 31,81 24,74 20,68 16,66 7,64 l -6,-2 0,-14 0,-14 6,-2 C 21,29 29,21 33,7 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 C 396,30 404,21 408,7 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 8,7 18,11 27,9 14,-3 22,-12 26,-26 l 2,-6 14,0 14,0 2,6 c 2,8 5,13 10,17 5,5 9,7 17,9 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -8,2 -13,5 -17,10 -5,5 -7,10 -9,17 -2,8 1,19 8,27 5,5 9,7 18,10 l 6,2 0,14 0,14 -6,2 c -15,4 -22,11 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0 -14,0 -2,-6 c -2,-8 -5,-13 -10,-17 -8,-7 -18,-11 -27,-9 -14,3 -22,12 -26,26 l -2,6 -14,0.259 c -8,0.142 -14,-0.068 -14,-0.469 z m 26,-8 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-14 12,-23 26,-27 13,-3 26,0.285 35,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 c 3,-15 13,-24 27,-27 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -16,-4 -27,-16 -29,-33 -0.911,-11 3,-21 11,-29 5,-5 10,-8 17,-9 l 5,-1 0,-10 0,-10 -5,-1 c -7,-2 -12,-4 -17,-9 -5,-5 -8,-11 -10,-18 L 1840,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1746,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1653,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1559,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1465,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1371,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1278,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1184,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 1090,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 996,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 903,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 809,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 715,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 621,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 528,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 434,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 340,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 246,4 l -10,0 -10,0 -1,5 c -3,14 -12,23 -26,27 -13,3 -26,-0.285 -35,-10 -5,-5 -8,-10 -9,-17 L 153,4 l -10,0 -10,0 -1,5 C 127,23 118,33 105,36 92,40 78,36 69,27 64,21 62,17 60,9 L 59,4 l -10,0 -10,0 -1,5 C 33,24 24,33 9,37 L 4,38 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,132 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,225 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,319 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,413 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,507 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,600 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,694 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,788 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.911,11 -3,21 -11,29 -5,5 -10,8 -17,9 L 4,882 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.888,11 -3,20 -10,28 -5,5 -11,8 -18,10 L 4,975 l 0,10 0,10 5,1 c 16,4 27,16 29,33 0.888,11 -3,20 -10,28 -5,5 -11,8 -18,10 l -5,1 0,10 0,10 5,1 c 16,4 27,16 29,33 0.888,11 -3,20 -10,28 -5,5 -11,8 -18,10 l -5,1 0,10 0,10 5,1 c 16,4 27,16 29,33 0.888,11 -3,20 -10,28 -5,5 -11,8 -18,10 l -5,1 0,10 0,10 5,1 c 16,4 27,16 29,33 0.888,11 -3,20 -10,28 -5,5 -11,8 -18,10 l -5,1 0,10 0,10 5,1 c 8,2 13,5 18,10 5,5 8,10 9,17 l 1,5 10,0 10,0 1,-5 z" id="path3346" />',"slice"],
-["frame-lace","レース（ピンク）",2,"0 0 765 990",'<defs id="defs4845" /><g id="layer1" transform="translate(-116.7,-618.6)"><path style="fill:#c94f7c;fill-opacity:1;stroke:none" d="m 122.9,638.2 0,677 0,276.1 175.9,0 576.8,0 0,-276.1 -0.031,0 0,-677 -576.8,0 -0.031,0 -175.8,0 z m 158.7,37.2 c 0,0 -2.4,15.4 -6,19 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.8,-0.912 -6.6,-2.7 -3.6,-3.6 -3.6,-9.4 0,-13.1 3.6,-3.6 19.1,-6 19.1,-6 z m 34.3,0 c 0,0 15.4,2.4 19,6 3.6,3.6 3.6,9.4 0,13.1 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.8,-0.912 -6.6,-2.7 -3.6,-3.6 -5.9,-19 -5.9,-19 z m 65.8,0 c 0,0 -2.4,15.4 -6,19 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -3.6,-3.6 -3.6,-9.4 0,-13.1 3.6,-3.6 19,-6 19,-6 z m 34.4,0 c 0,0 15.4,2.4 19.1,6 3.6,3.6 3.6,9.4 0,13.1 -1.8,1.8 -4.2,2.7 -6.6,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -3.6,-3.6 -6,-19 -6,-19 z m 65.9,0 c 0,0 -2.4,15.4 -6,19 -1.8,1.8 -4.2,2.7 -6.6,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -3.6,-3.6 -3.6,-9.4 0,-13.1 3.6,-3.6 19.1,-6 19.1,-6 z m 34.4,0 c 0,0 15.4,2.4 19,6 3.6,3.6 3.6,9.4 0,13.1 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.8,-0.912 -6.6,-2.7 -3.6,-3.6 -5.9,-19 -5.9,-19 z m 65.8,0 c 0,0 -2.4,15.4 -6,19 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.8,-0.912 -6.6,-2.7 -3.6,-3.6 -3.6,-9.4 0,-13.1 3.6,-3.6 19.1,-6 19.1,-6 z m 34.4,0 c 0,0 15.4,2.4 19,6 3.6,3.6 3.6,9.4 0,13.1 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -3.6,-3.6 -6,-19 -6,-19 z m 65.8,0 c 0,0 -2.3,15.4 -5.9,19 -1.8,1.8 -4.2,2.7 -6.6,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -3.6,-3.6 -3.6,-9.4 0,-13.1 3.6,-3.6 19,-6 19,-6 z m 34.4,0 c 0,0 15.4,2.4 19.1,6 3.6,3.6 3.6,9.4 0,13.1 -1.8,1.8 -4.2,2.7 -6.6,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -3.6,-3.6 -6,-19 -6,-19 z m -317.9,7.1 c 0,0 9.2,12.6 9.2,17.7 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 9.2,-17.7 9.2,-17.7 z m 100.2,0 c 0,0 9.2,12.6 9.2,17.7 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -9.3,-4.1 -9.3,-9.2 0,-5.1 9.3,-17.7 9.3,-17.7 z m 100.2,0 c 0,0 9.2,12.6 9.2,17.7 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 9.2,-17.7 9.2,-17.7 z m 100.2,0 c 0,0 9.3,12.6 9.3,17.7 0,5.1 -4.2,9.2 -9.3,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 9.2,-17.7 9.2,-17.7 z m -400.9,0.031 c 0.047,0.064 9.2,12.6 9.2,17.7 0,5.1 -4.1,9.2 -9.2,9.2 -0.01,0 -0.021,4e-5 -0.031,0 -5.1,-0.017 -9.2,-4.1 -9.2,-9.2 0,-5.1 9.2,-17.5 9.2,-17.7 z m -73.2,6.7 c 5.1,0 9.3,4.2 9.3,9.3 0,2.6 -1,4.9 -2.7,6.6 -1.7,1.7 -4,2.7 -6.6,2.7 -5.1,0 -17.8,-9.3 -17.8,-9.3 0,0 12.6,-9.3 17.8,-9.3 z m 547.4,0 c 5.1,0 17.8,9.3 17.8,9.3 0,0 -12.6,9.3 -17.8,9.3 -2.6,-10e-5 -4.9,-1 -6.6,-2.7 -1.7,-1.7 -2.7,-4 -2.7,-6.6 -10e-5,-5.1 4.1,-9.3 9.3,-9.3 z m -524.3,9.3 c 1.1,2 2.4,3.9 4.1,5.6 6.7,6.7 16.6,8.4 24.8,5.1 3.5,8.2 11.7,13.9 21.1,13.9 0.011,0 0.021,2e-5 0.031,0 9.5,-0.013 17.6,-5.8 21.1,-13.9 8.3,3.3 18.1,1.6 24.8,-5.1 1.7,-1.7 3.1,-3.6 4.1,-5.6 1.1,2 2.5,3.9 4.2,5.6 6.7,6.7 16.5,8.4 24.8,5.1 3.5,8.2 11.7,13.9 21.2,13.9 9.5,0 17.6,-5.7 21.2,-13.9 8.3,3.3 18.1,1.6 24.8,-5.1 1.7,-1.7 3.1,-3.6 4.2,-5.6 1.1,2 2.4,3.9 4.1,5.6 6.7,6.7 16.5,8.4 24.8,5.1 3.5,8.2 11.7,13.9 21.2,13.9 9.5,0 17.6,-5.7 21.2,-13.9 8.3,3.3 18.1,1.6 24.8,-5.1 1.7,-1.7 3.1,-3.6 4.1,-5.6 1.1,2 2.5,3.9 4.2,5.6 6.7,6.7 16.5,8.4 24.8,5.1 3.5,8.2 11.7,13.9 21.2,13.9 9.5,0 17.6,-5.7 21.2,-13.9 8.3,3.3 18.1,1.6 24.8,-5.1 1.7,-1.7 3.1,-3.6 4.2,-5.6 1.1,2 2.4,3.9 4.1,5.6 6.7,6.7 16.5,8.4 24.8,5.1 3.5,8.2 11.7,13.9 21.2,13.9 9.5,0 17.6,-5.7 21.2,-13.9 8.3,3.3 18.1,1.6 24.8,-5.1 1.7,-1.7 3.1,-3.6 4.1,-5.6 0,9.5 5.8,17.7 14,21.3 -3.3,8.3 -1.6,18.2 5.1,24.9 6.7,6.7 16.6,8.5 25,5.2 3.5,8.2 11.7,14 21.3,14 -2,1.1 -3.9,2.4 -5.6,4.1 -6.7,6.7 -8.4,16.6 -5.1,24.8 -8.2,3.5 -13.9,11.7 -13.9,21.2 0,9.5 5.7,17.6 13.9,21.2 -3.3,8.3 -1.6,18.1 5.1,24.8 1.7,1.7 3.6,3.1 5.6,4.1 -2,1.1 -3.9,2.5 -5.6,4.2 -6.7,6.7 -8.4,16.5 -5.1,24.8 -8.2,3.5 -13.9,11.7 -13.9,21.2 0,9.5 5.7,17.6 13.9,21.2 -3.3,8.3 -1.6,18.1 5.1,24.8 1.7,1.7 3.6,3.1 5.6,4.2 -2,1.1 -3.9,2.4 -5.6,4.1 -6.7,6.7 -8.4,16.5 -5.1,24.8 -8.2,3.5 -13.9,11.7 -13.9,21.2 0,9.5 5.7,17.6 13.9,21.2 -3.3,8.3 -1.6,18.1 5.1,24.8 1.7,1.7 3.6,3.1 5.6,4.1 -2,1.1 -3.9,2.5 -5.6,4.2 -6.7,6.7 -8.4,16.5 -5.1,24.8 -8.2,3.5 -13.9,11.7 -13.9,21.2 0,9.5 5.7,17.6 13.9,21.2 -3.3,8.3 -1.6,18.1 5.1,24.8 1.7,1.7 3.6,3.1 5.6,4.2 -2,1.1 -3.9,2.4 -5.6,4.1 -6.7,6.7 -8.4,16.5 -5.1,24.8 -8.2,3.5 -13.9,11.7 -13.9,21.2 0,9.5 5.7,17.6 13.9,21.2 -3.3,8.3 -1.6,18.1 5.1,24.8 1.7,1.7 3.6,3.1 5.6,4.1 -2,1.1 -3.9,2.5 -5.6,4.2 -6.7,6.7 -8.4,16.5 -5.1,24.8 -8.2,3.5 -13.9,11.7 -13.9,21.2 l 0.031,0 c 0,9.5 5.7,17.6 13.9,21.2 -3.3,8.3 -1.6,18.1 5.1,24.8 1.7,1.7 3.6,3.1 5.6,4.2 -2,1.1 -3.9,2.4 -5.6,4.1 -6.7,6.7 -8.4,16.5 -5.1,24.8 -8.2,3.5 -13.9,11.7 -13.9,21.2 0,9.5 5.7,17.6 13.9,21.2 -3.3,8.3 -1.6,18.1 5.1,24.8 1.7,1.7 3.6,3.1 5.6,4.1 -9.5,0 -17.7,5.8 -21.3,14 -8.3,-3.3 -18.2,-1.6 -25,5.2 -6.7,6.7 -8.4,16.6 -5.1,24.9 -8.2,3.5 -14,11.7 -14,21.3 -1.1,-2 -2.4,-3.9 -4.1,-5.6 -6.7,-6.7 -16.6,-8.4 -24.8,-5.1 -3.5,-8.2 -11.7,-13.9 -21.2,-13.9 -9.5,0 -17.6,5.7 -21.2,13.9 -8.3,-3.3 -18.1,-1.6 -24.8,5.1 -1.7,1.7 -3.1,3.6 -4.1,5.6 -1.1,-2 -2.5,-3.9 -4.2,-5.6 -6.7,-6.7 -16.5,-8.4 -24.8,-5.1 -3.5,-8.2 -11.7,-13.9 -21.2,-13.9 -9.5,0 -17.6,5.7 -21.2,13.9 -8.3,-3.3 -18.1,-1.6 -24.8,5.1 -1.7,1.7 -3.1,3.6 -4.2,5.6 -1.1,-2 -2.4,-3.9 -4.1,-5.6 -6.7,-6.7 -16.5,-8.4 -24.8,-5.1 -3.5,-8.2 -11.7,-13.9 -21.2,-13.9 -9.5,0 -17.7,5.7 -21.2,13.9 -8.3,-3.3 -18.1,-1.6 -24.8,5.1 -1.7,1.7 -3.1,3.6 -4.1,5.6 -1.1,-2 -2.5,-3.9 -4.2,-5.6 -6.7,-6.7 -16.5,-8.4 -24.8,-5.1 -3.5,-8.2 -11.7,-13.9 -21.2,-13.9 -9.5,0 -17.6,5.7 -21.2,13.9 -8.3,-3.3 -18.1,-1.6 -24.8,5.1 -1.7,1.7 -3.1,3.6 -4.2,5.6 -1.1,-2 -2.4,-3.9 -4.1,-5.6 -6.7,-6.7 -16.5,-8.4 -24.8,-5.1 -3.5,-8.2 -11.7,-13.9 -21.2,-13.9 -9.5,0 -17.6,5.7 -21.2,13.9 -8.3,-3.3 -18.1,-1.6 -24.8,5.1 -1.7,1.7 -3.1,3.6 -4.1,5.6 0,-9.5 -5.8,-17.7 -14,-21.3 3.3,-8.3 1.6,-18.2 -5.1,-24.9 -6.7,-6.7 -16.6,-8.5 -25,-5.2 -3.5,-8.2 -11.7,-14 -21.3,-14 2,-1.1 3.9,-2.4 5.6,-4.1 6.7,-6.7 8.4,-16.6 5.1,-24.8 8.2,-3.5 13.9,-11.7 13.9,-21.2 0,-9.5 -5.7,-17.6 -13.9,-21.2 3.3,-8.3 1.6,-18.1 -5.1,-24.8 -1.7,-1.7 -3.6,-3.1 -5.6,-4.1 2,-1.1 3.9,-2.5 5.6,-4.2 6.7,-6.7 8.4,-16.5 5.1,-24.8 8.2,-3.5 13.9,-11.7 13.9,-21.2 0,-9.5 -5.7,-17.6 -13.9,-21.2 3.3,-8.3 1.6,-18.1 -5.1,-24.8 -1.7,-1.7 -3.6,-3.1 -5.6,-4.2 2,-1.1 3.9,-2.4 5.6,-4.1 6.7,-6.7 8.4,-16.6 5.1,-24.8 8.2,-3.5 13.9,-11.7 13.9,-21.2 0,-9.5 -5.7,-17.6 -13.9,-21.2 3.3,-8.3 1.6,-18.1 -5.1,-24.8 -1.7,-1.7 -3.6,-3.1 -5.6,-4.1 2,-1.1 3.9,-2.5 5.6,-4.2 6.7,-6.7 8.4,-16.5 5.1,-24.8 8.2,-3.5 13.9,-11.7 13.9,-21.2 0,-9.5 -5.7,-17.6 -13.9,-21.2 3.3,-8.3 1.6,-18.1 -5.1,-24.8 -1.7,-1.7 -3.6,-3.1 -5.6,-4.2 2,-1.1 3.9,-2.4 5.6,-4.1 6.7,-6.7 8.4,-16.5 5.1,-24.8 8.2,-3.5 13.9,-11.7 13.9,-21.2 0,-9.5 -5.7,-17.7 -13.9,-21.2 3.3,-8.3 1.6,-18.1 -5.1,-24.8 -1.7,-1.7 -3.6,-3.1 -5.6,-4.1 2,-1.1 3.9,-2.5 5.6,-4.2 6.7,-6.7 8.4,-16.5 5.1,-24.8 8.2,-3.5 13.9,-11.7 13.9,-21.2 0,-9.5 -5.7,-17.6 -13.9,-21.2 3.3,-8.3 1.6,-18.1 -5.1,-24.8 -1.7,-1.7 -3.6,-3.1 -5.6,-4.2 2,-1.1 3.9,-2.4 5.6,-4.1 6.7,-6.7 8.4,-16.5 5.1,-24.8 8.2,-3.5 13.9,-11.7 13.9,-21.2 0,-9.5 -5.7,-17.6 -13.9,-21.2 3.3,-8.3 1.6,-18.1 -5.1,-24.8 -1.7,-1.7 -3.6,-3.1 -5.6,-4.1 9.5,0 17.7,-5.8 21.3,-14 8.3,3.3 18.2,1.6 25,-5.2 6.7,-6.7 8.4,-16.6 5.1,-24.9 8.2,-3.5 14,-11.7 14,-21.3 z m -48.1,17.3 c 0,0 15.5,2.3 19.1,6 3.6,3.6 3.6,9.6 0,13.2 -3.6,3.6 -9.5,3.6 -13.2,0 -3.6,-3.6 -6,-19.2 -6,-19.2 z m 597.3,0 c 0,0 -2.3,15.5 -6,19.2 -3.6,3.6 -9.5,3.6 -13.2,0 -3.6,-3.6 -3.6,-9.6 0,-13.2 3.6,-3.6 19.1,-6 19.1,-6 z m -614.6,7.2 c 0,0 9.3,12.6 9.3,17.8 -1e-4,2.6 -1,4.9 -2.7,6.6 -1.7,1.7 -4,2.8 -6.6,2.8 -5.1,0 -9.3,-4.2 -9.3,-9.3 0,-5.1 9.3,-17.8 9.3,-17.8 z m 631.9,0 c 0,0 9.3,12.6 9.3,17.8 0,5.1 -4.1,9.3 -9.3,9.3 -2.6,0 -4.9,-1.1 -6.6,-2.8 -1.7,-1.7 -2.7,-4 -2.7,-6.6 0,-5.1 9.3,-17.8 9.3,-17.8 z M 172.6,775.1 c 2.4,0 4.7,0.911 6.5,2.7 1.8,1.8 2.7,4.2 2.7,6.6 0,2.4 -0.912,4.7 -2.7,6.5 -3.6,3.6 -19,6 -19,6 0,0 2.4,-15.4 6,-19.1 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 653.2,0 c 2.4,0 4.7,0.911 6.5,2.7 3.6,3.6 6,19.1 6,19.1 0,0 -15.4,-2.4 -19,-6 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.8 2.7,-6.6 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m -640.9,29.7 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -17.7,-9.2 -17.7,-9.2 0,0 12.6,-9.2 17.7,-9.2 z m 628.6,0 c 5.1,0 17.7,9.2 17.7,9.2 0,0 -12.6,9.2 -17.7,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 4.1,-9.2 9.2,-9.2 z m -653.4,26.4 c 0,0 15.4,2.3 19,5.9 1.8,1.8 2.7,4.2 2.7,6.6 0,2.4 -0.912,4.7 -2.7,6.5 -3.6,3.6 -9.4,3.6 -13.1,0 -3.6,-3.6 -6,-19 -6,-19 z m 678.2,0 c 0,0 -2.4,15.4 -6,19 -3.6,3.6 -9.4,3.6 -13.1,0 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.8 2.7,-6.6 3.6,-3.6 19,-5.9 19,-5.9 z m -665.8,44.1 c 2.4,0 4.7,0.912 6.5,2.7 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.7 -2.7,6.5 -3.6,3.6 -19,6 -19,6 0,0 2.4,-15.4 6,-19 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 653.2,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 6,19 6,19 0,0 -15.4,-2.4 -19,-6 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.7 2.7,-6.5 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m -640.9,29.7 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -17.7,-9.2 -17.7,-9.2 0,0 12.6,-9.2 17.7,-9.2 z m 628.6,0 c 5.1,0 17.7,9.2 17.7,9.2 0,0 -12.6,9.2 -17.7,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 4.1,-9.2 9.2,-9.2 z m -653.4,26.4 c 0,0 15.4,2.4 19,6 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.8 -2.7,6.6 -3.6,3.6 -9.4,3.6 -13.1,0 -3.6,-3.6 -6,-19.1 -6,-19.1 z m 678.2,0 c 0,0 -2.4,15.4 -6,19.1 -3.6,3.6 -9.4,3.6 -13.1,0 -1.8,-1.8 -2.7,-4.2 -2.7,-6.6 0,-2.4 0.912,-4.7 2.7,-6.5 3.6,-3.6 19,-6 19,-6 z m -665.8,44.1 c 2.4,0 4.7,0.911 6.5,2.7 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.8 -2.7,6.6 -3.6,3.6 -19,6 -19,6 0,0 2.4,-15.4 6,-19.1 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 653.2,0 c 2.4,0 4.7,0.911 6.5,2.7 3.6,3.6 6,19.1 6,19.1 0,0 -15.4,-2.4 -19,-6 -1.8,-1.8 -2.7,-4.2 -2.7,-6.6 0,-2.4 0.912,-4.7 2.7,-6.5 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m -640.9,29.7 c 5.1,0 9.2,4.2 9.2,9.3 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -17.7,-9.2 -17.7,-9.2 0,0 12.6,-9.3 17.7,-9.3 z m 628.6,0 c 5.1,0 17.7,9.3 17.7,9.3 0,0 -12.6,9.2 -17.7,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 4.1,-9.3 9.2,-9.3 z m -653.4,26.5 c 0,0 15.4,2.3 19,5.9 1.8,1.8 2.7,4.2 2.7,6.6 0,2.4 -0.912,4.7 -2.7,6.5 -3.6,3.6 -9.4,3.6 -13.1,0 -3.6,-3.6 -6,-19 -6,-19 z m 678.2,0 c 0,0 -2.4,15.4 -6,19 -3.6,3.6 -9.4,3.6 -13.1,0 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.8 2.7,-6.6 3.6,-3.6 19,-5.9 19,-5.9 z m -665.8,44.1 c 2.4,0 4.7,0.912 6.5,2.7 1.8,1.8 2.7,4.2 2.7,6.6 0,2.4 -0.912,4.7 -2.7,6.5 -3.6,3.6 -19,6 -19,6 0,0 2.4,-15.4 6,-19.1 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 653.2,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 6,19.1 6,19.1 0,0 -15.4,-2.4 -19,-6 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.8 2.7,-6.6 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m -640.9,29.7 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -17.7,-9.2 -17.7,-9.2 0,0 12.6,-9.2 17.7,-9.2 z m 628.6,0 c 5.1,0 17.7,9.2 17.7,9.2 0,0 -12.6,9.2 -17.7,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 4.1,-9.2 9.2,-9.2 z m -653.4,26.4 c 0,0 15.4,2.4 19,6 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.7 -2.7,6.5 -3.6,3.6 -9.4,3.6 -13.1,0 -3.6,-3.6 -6,-19 -6,-19 z m 678.2,0 c 0,0 -2.4,15.4 -6,19 -3.6,3.6 -9.4,3.6 -13.1,0 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.7 2.7,-6.5 3.6,-3.6 19,-6 19,-6 z M 172.6,1176 c 2.4,0 4.7,0.912 6.5,2.7 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.8 -2.7,6.6 -3.6,3.6 -19,5.9 -19,5.9 0,0 2.4,-15.4 6,-19 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 653.2,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 6,19 6,19 0,0 -15.4,-2.3 -19,-5.9 -1.8,-1.8 -2.7,-4.2 -2.7,-6.6 0,-2.4 0.912,-4.7 2.7,-6.5 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m -640.9,29.7 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -4.1,9.3 -9.2,9.3 -5.1,0 -17.7,-9.3 -17.7,-9.3 0,0 12.6,-9.2 17.7,-9.2 z m 628.6,0 c 5.1,0 17.7,9.2 17.7,9.2 0,0 -12.6,9.3 -17.7,9.3 -5.1,0 -9.2,-4.2 -9.2,-9.3 0,-5.1 4.1,-9.2 9.2,-9.2 z m -653.4,26.4 c 0,0 15.4,2.4 19,6 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.8 -2.7,6.6 -3.6,3.6 -9.4,3.6 -13.1,0 -3.6,-3.6 -6,-19.1 -6,-19.1 z m 678.2,0 c 0,0 -2.4,15.4 -6,19.1 -3.6,3.6 -9.4,3.6 -13.1,0 -1.8,-1.8 -2.7,-4.2 -2.7,-6.6 0,-2.4 0.912,-4.7 2.7,-6.5 3.6,-3.6 19,-6 19,-6 z m -665.8,44.1 c 2.4,0 4.7,0.911 6.5,2.7 1.8,1.8 2.7,4.2 2.7,6.6 0,2.4 -0.912,4.7 -2.7,6.5 -3.6,3.6 -19,6 -19,6 0,0 2.4,-15.4 6,-19.1 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 653.2,0 c 2.4,0 4.7,0.911 6.5,2.7 3.6,3.6 6,19.1 6,19.1 0,0 -15.4,-2.4 -19,-6 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.8 2.7,-6.6 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m -640.9,29.7 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -17.7,-9.2 -17.7,-9.2 0,0 12.6,-9.2 17.7,-9.2 z m 628.6,0 c 5.1,0 17.7,9.2 17.7,9.2 -0.064,0.047 -12.6,9.2 -17.7,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 l -0.031,0 c 0,-5.1 4.1,-9.2 9.2,-9.2 z m -653.4,26.4 c 0,0 15.4,2.4 19,6 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.7 -2.7,6.5 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -3.6,-3.6 -6,-19 -6,-19 z m 678.3,0 c 0,0 -2.4,15.4 -6,19 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.7,-0.912 -6.5,-2.7 -1.8,-1.8 -2.7,-4.2 -2.7,-6.5 0,-2.4 0.912,-4.7 2.7,-6.5 3.6,-3.6 19,-6 19,-6 z m -665.8,44.1 c 2.4,0 4.7,0.912 6.5,2.7 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.8 -2.7,6.6 -3.6,3.6 -19,5.9 -19,5.9 0,0 2.4,-15.4 6,-19 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 653.3,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 6,19 6,19 0,0 -15.4,-2.3 -19,-5.9 -1.8,-1.8 -2.7,-4.2 -2.7,-6.6 0,-2.4 0.912,-4.7 2.7,-6.5 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m -641,29.7 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -4.1,9.2 -9.2,9.2 -5.1,0 -17.7,-9.2 -17.7,-9.2 0,0 12.6,-9.2 17.7,-9.2 z m 628.7,0 c 5.1,0 17.7,9.2 17.7,9.2 0,0 -12.6,9.2 -17.7,9.2 -5.1,0 -9.2,-4.1 -9.2,-9.2 0,-5.1 4.1,-9.2 9.2,-9.2 z m -653.5,26.4 c 0,0 15.4,2.4 19,6 1.8,1.8 2.7,4.2 2.7,6.5 0,2.4 -0.912,4.8 -2.7,6.6 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.7,-0.911 -6.5,-2.7 -3.6,-3.6 -6,-19.1 -6,-19.1 z m 678.3,0 c 0,0 -2.4,15.4 -6,19.1 -1.8,1.8 -4.2,2.7 -6.5,2.7 -2.4,0 -4.7,-0.911 -6.5,-2.7 -1.8,-1.8 -2.7,-4.2 -2.7,-6.6 0,-2.4 0.912,-4.7 2.7,-6.5 3.6,-3.6 19,-6 19,-6 z m -655.1,46.8 c 2.6,0 4.9,1.1 6.6,2.8 1.7,1.7 2.7,4 2.7,6.6 0,5.1 -9.3,17.8 -9.3,17.8 0,0 -9.3,-12.6 -9.3,-17.8 0,-5.1 4.1,-9.3 9.3,-9.3 z m 632,0 c 5.1,0 9.3,4.2 9.3,9.3 0,5.1 -9.3,17.8 -9.3,17.8 0,0 -9.3,-12.6 -9.3,-17.8 10e-5,-2.6 1,-4.9 2.7,-6.6 1.7,-1.7 4,-2.8 6.6,-2.8 z m -602.1,12.4 c 2.4,0 4.8,0.902 6.6,2.7 3.6,3.6 3.6,9.6 0,13.2 -3.6,3.6 -19.1,6 -19.1,6 0,0 2.3,-15.5 6,-19.2 1.8,-1.8 4.2,-2.7 6.6,-2.7 z m 572.2,0 c 2.4,0 4.8,0.901 6.6,2.7 3.6,3.6 6,19.2 6,19.2 0,0 -15.5,-2.3 -19.1,-6 -3.6,-3.6 -3.6,-9.6 0,-13.2 1.8,-1.8 4.2,-2.7 6.6,-2.7 z M 298.8,1520 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -9.2,17.7 -9.2,17.7 0,0 -9.3,-12.6 -9.3,-17.7 0,-5.1 4.2,-9.2 9.3,-9.2 z m 100.2,0 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -9.2,17.7 -9.2,17.7 0,0 -9.2,-12.6 -9.2,-17.7 0,-5.1 4.1,-9.2 9.2,-9.2 z m 100.2,0 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -9.2,17.7 -9.2,17.7 0,0 -9.3,-12.6 -9.3,-17.7 0,-5.1 4.2,-9.2 9.3,-9.2 z m 100.2,0 c 5.1,0 9.2,4.1 9.2,9.2 0,5.1 -9.2,17.7 -9.2,17.7 0,0 -9.2,-12.6 -9.2,-17.7 0,-5.1 4.1,-9.2 9.2,-9.2 z m 100.2,0 c 5.1,0 9.3,4.1 9.3,9.2 0,5.1 -9.3,17.7 -9.3,17.7 0,0 -9.2,-12.6 -9.2,-17.7 0,-5.1 4.1,-9.2 9.2,-9.2 z m -474.2,1.6 c 2.6,10e-5 4.9,1 6.6,2.7 1.7,1.7 2.7,4 2.7,6.6 1e-4,5.1 -4.1,9.3 -9.3,9.3 -5.1,0 -17.8,-9.3 -17.8,-9.3 0,0 12.6,-9.3 17.8,-9.3 z m 547.5,0 c 5.1,0 17.8,9.3 17.8,9.3 0,0 -12.6,9.3 -17.8,9.3 -5.1,0 -9.3,-4.2 -9.3,-9.3 0,-2.6 1,-4.9 2.7,-6.6 1.7,-1.7 4,-2.7 6.6,-2.7 z m -503.9,10.7 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 6,19 6,19 0,0 -15.4,-2.4 -19.1,-6 -3.6,-3.6 -3.6,-9.4 0,-13.1 1.8,-1.8 4.2,-2.7 6.6,-2.7 z m 59.4,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 3.6,9.4 0,13.1 -3.6,3.6 -19,6 -19,6 0,0 2.3,-15.4 5.9,-19 1.8,-1.8 4.2,-2.7 6.6,-2.7 z m 40.8,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 6,19 6,19 0,0 -15.4,-2.4 -19,-6 -3.6,-3.6 -3.6,-9.4 0,-13.1 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 59.4,0 c 2.4,0 4.8,0.912 6.6,2.7 3.6,3.6 3.6,9.4 0,13.1 -3.6,3.6 -19.1,6 -19.1,6 0,0 2.4,-15.4 6,-19 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 40.8,0 c 2.4,0 4.8,0.912 6.6,2.7 3.6,3.6 6,19 6,19 0,0 -15.4,-2.4 -19.1,-6 -3.6,-3.6 -3.6,-9.4 0,-13.1 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 59.4,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 3.6,9.4 0,13.1 -3.6,3.6 -19,6 -19,6 0,0 2.3,-15.4 5.9,-19 1.8,-1.8 4.2,-2.7 6.6,-2.7 z m 40.8,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 6,19 6,19 0,0 -15.4,-2.4 -19.1,-6 -3.6,-3.6 -3.6,-9.4 0,-13.1 1.8,-1.8 4.2,-2.7 6.6,-2.7 z m 59.4,0 c 2.4,0 4.7,0.912 6.5,2.7 3.6,3.6 3.6,9.4 0,13.1 -3.6,3.6 -19,6 -19,6 0,0 2.4,-15.4 6,-19 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 40.8,0 c 2.4,0 4.8,0.912 6.6,2.7 3.6,3.6 5.9,19 5.9,19 0,0 -15.4,-2.4 -19,-6 -3.6,-3.6 -3.6,-9.4 0,-13.1 1.8,-1.8 4.2,-2.7 6.5,-2.7 z m 59.4,0 c 2.4,0 4.8,0.912 6.6,2.7 3.6,3.6 3.6,9.4 0,13.1 -3.6,3.6 -19.1,6 -19.1,6 0,0 2.4,-15.4 6,-19 1.8,-1.8 4.2,-2.7 6.5,-2.7 z" id="path4818" /></g>',"slice"],
-["frame-gold","金縁",2,"0 0 588 392.2",'<g ><linearGradient id="SVGID_1_" y2="362.63" gradientUnits="userSpaceOnUse" x2="394.44" gradientTransform="matrix(-4.3622e-8 -1 1 -4.3622e-8 -68.648 794.82)" y1="362.63" x1="474.37" ><stop style="stop-color:#C3922E" offset=".3" /><stop style="stop-color:#FBC926" offset=".5" /><stop style="stop-color:#C3922E" offset=".7" /><stop style="stop-color:#FBC926" offset=".8374" /></linearGradient ><polygon points="0 392.2 588 392.2 547.2 351.4 40.8 351.4" fill="url(#SVGID_1_)" /><linearGradient id="SVGID_2_" y2="338" gradientUnits="userSpaceOnUse" x2="425.73" gradientTransform="matrix(4.3622e-8 1 -1 4.3622e-8 631.98 -433.89)" y1="338" x1="505.66" ><stop style="stop-color:#C3922E" offset=".3" /><stop style="stop-color:#FBC926" offset=".5" /><stop style="stop-color:#C3922E" offset=".7" /><stop style="stop-color:#FBC926" offset=".8374" /></linearGradient ><polygon points="588 0 0 0 40.8 40.8 547.2 40.8" fill="url(#SVGID_2_)" /><linearGradient id="SVGID_3_" y2="415.92" gradientUnits="userSpaceOnUse" x2="218.65" gradientTransform="matrix(-1 0 0 -1 814.77 612.03)" y1="415.92" x1="298.58" ><stop style="stop-color:#C3922E" offset=".3" /><stop style="stop-color:#FBC926" offset=".5" /><stop style="stop-color:#C3922E" offset=".7" /><stop style="stop-color:#FBC926" offset=".8374" /></linearGradient ><polygon points="588 392.2 588 0 547.2 40.8 547.2 351.4" fill="url(#SVGID_3_)" /><linearGradient id="SVGID_4_" y2="284.71" gradientUnits="userSpaceOnUse" x2="405.78" gradientTransform="translate(-413.94 -88.602)" y1="284.71" x1="485.71" ><stop style="stop-color:#C3922E" offset=".3" /><stop style="stop-color:#FBC926" offset=".5" /><stop style="stop-color:#C3922E" offset=".7" /><stop style="stop-color:#FBC926" offset=".8374" /></linearGradient ><polygon points="0 0 0 392.2 40.8 351.4 40.8 40.8" fill="url(#SVGID_4_)" /></g >',"slice"],
-["frame-goldcorner","金コーナー",2,"0 0 1000 1400",'<defs><filter id="InnerFrame" color-interpolation-filters="sRGB" height="5" width="5" y="-2" x="-2"><feGaussianBlur stdDeviation="1" result="Q1"/><feGaussianBlur stdDeviation="8" result="Q6" in="Q1"/><feComposite operator="atop" result="Q8" in2="Q1" in="Q6"/><feComposite operator="xor" result="fbSourceGraphic" in2="Q8" in="Q6"/><feColorMatrix values="0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 2 0 " result="fbSourceGraphicAlpha" in="fbSourceGraphic"/><feGaussianBlur stdDeviation="2.5" result="Q0" in="fbSourceGraphicAlpha"/><feSpecularLighting lighting-color="rgb(255,255,255)" specularConstant="1" result="Q1" specularExponent="35" in="Q0" surfaceScale="4"><fePointLight y="-10000" x="-5000" z="20000"/></feSpecularLighting><feComposite operator="in" result="Q2" in2="fbSourceGraphicAlpha" in="Q1"/><feComposite in2="Q2" k3="1" k2="1" result="Q4" in="fbSourceGraphic" operator="arithmetic"/><feComposite operator="atop" result="QA" in2="Q4" in="Q9"/><feBlend result="fbSourceGraphic" mode="multiply" in2="QA"/><feColorMatrix values="0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 1 0" result="fbSourceGraphicAlpha" in="fbSourceGraphic"/><feGaussianBlur in="fbSourceGraphic" stdDeviation="1" result="Q6"/><feComposite operator="in" result="Q7" in2="Q6" in="Q6"/><feGaussianBlur in="Q7" stdDeviation="8" result="Q3"/><feComposite operator="over" in2="Q7" result="QA"/><feComposite operator="in" result="Q5" in2="QA" in="Q3"/><feColorMatrix values="0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 1 0 " result="Q4"/><feSpecularLighting specularConstant="2" surfaceScale="3" result="IQ" specularExponent="45" in="Q4"><fePointLight y="-10000" x="-5000" z="20000"/></feSpecularLighting><feComposite operator="arithmetic" k1="1" in2="Q4" result="QR"/><feComposite in2="QR" k3="1" k2="0.5" result="Q8" in="Q5" operator="arithmetic"/><feComposite in2="Q8" result="Q9"/><feBlend in2="Q9" mode="normal"/></filter><filter id="Adorn" style="color-interpolation-filters:sRGB" height="2" width="2" y="-.25" x="-.25"><feGaussianBlur stdDeviation="1" result="Q6"/><feComposite operator="in" result="Q7" in2="Q6" in="Q6"/><feGaussianBlur stdDeviation="8" result="Q3" in="Q7"/><feComposite operator="over" result="QA" in2="Q7"/><feComposite operator="in" result="Q5" in2="QA" in="Q3"/><feColorMatrix values="0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 1 0 " result="Q4"/><feSpecularLighting specularConstant="2" surfaceScale="3" result="IQ" specularExponent="45" in="Q4"><fePointLight y="-10000" x="-5000" z="20000"/></feSpecularLighting><feComposite operator="arithmetic" k1="1" result="QR" in2="Q4"/><feComposite in2="QR" k3="1" k2="0.5" result="Q8" in="Q5" operator="arithmetic"/><feComposite result="Q9" in2="Q8"/><feBlend mode="normal" in2="Q9"/></filter></defs><g id="GoldFrame"><rect id="Placeholder" x="145" y="188" width="709" height="1025" fill="none"/><path filter="url(#InnerFrame)" fill="#ffd42a" d="M896 128h-791v1143h791zm-41 59h-709v1025h709z"/><g filter="url(#Adorn)"><g id="Hviezdica"><path d="M125 88c0-11 5-20 10-20 6 0 10 9 10 20 3-10 9-18 15-17 5 1 8 11 5 21 5-10 13-15 18-13 5 3 5 12-0.092 22 7-8 16-12 21-8 4 4 2 13-5 21 9-6 19-7 22-3 3 5-1 13-10 19 10-4 20-3 22 3 2 5-5 13-15 16 11-1 20 2 21 8 0.674 6-7 11-18 12 11 1 19 7 18 12-0.674 6-10 9-21 8 10 4 17 11 15 16-2 5-12 6-22 3 9 6 13 15 10 19-3 5-13 3-22-3 7 8 10 18 5 21-4 4-13 0.177-21-8 5 10 5 19 0.092 22-5 3-13-3-18-13 3 10 0.259 20-5 21-5 1-12-6-15-17 0 11-5 20-10 20-6-0-10-9-10-20-3 10-9 18-15 17-5-1-8-11-5-21-5 10-13 15-18 13-5-3-5-12 0.092-22-7 8-16 12-21 8-4-4-2-13 5-21-9 6-19 7-22 3-3-5 1-13 10-19-10 4-20 3-22-3-2-5 5-13 15-16-11 1-20-2-21-8-0.674-6 7-11 18-12-11-1-19-7-18-12 0.674-6 10-9 21-8-10-4-17-11-15-16 2-5 12-6 22-3-9-6-13-15-10-19 3-5 13-3 22 3-7-8-10-18-5-21 4-4 13-0.177 21 8-5-10-5-19-0.092-22 5-3 13 3 18 13-3-10-0.259-20 5-21 5-1 12 6 15 17z" fill="#ca0"/><circle cx="135" cy="171" r="25" fill="#ffd42a"/></g><use href="#Hviezdica" transform="translate(0,1058)"/><use href="#Hviezdica" transform="translate(730)"/><use href="#Hviezdica" transform="translate(730,1058)"/></g></g>',"slice"],
+// ---- 飾り枠（フィルムのみ・出力サイズ別定義） ----
+// 選択できる出力サイズ（サイズ選択肢の全15種）ごとに、同じフィルム柄で
+// そのサイズに合った枠定義をあらかじめ用意する。穴の数・配置・縁の厚さは
+// サイズごとに決まり、描画時は選択中サイズ用の定義をそのまま使う
+// （定型SVGを9分割で伸ばす方式は使わない。外部素材・画像キャッシュなし）。
+const FILM_FRAME_SIZES = [
+  [720, 1280], [1280, 720], [1080, 1080], [720, 720],
+  [1320, 2868], [1206, 2622], [1260, 2736], [1290, 2796],
+  [1179, 2556], [1284, 2778], [1170, 2532], [750, 1334],
+  [720, 1564], [720, 1566], [720, 1560]
 ];
-// 額縁フィット設定（素材の実際の縁厚に合わせて調整済み）
-// matte=開口部の外を覆う不透明マットの色（枠の色調に合わせる）
-// ix/iy=開口部の縁厚（出力の短辺に対する割合。フィルムは上下の穴の列ぶん厚め）
-// fx/fy=素材側のスライス割合（素材の縁・角飾りがちょうど収まる位置）
-// cx/cy=描画側の角サイズ（短辺に対する割合。角飾りを潰さず、辺の線が開口部の縁に来る大きさ）
-// tile="h"/"both"=模様のある辺を伸ばさず繰り返す（レースの穴・フィルムの穴・切手のミシン目）
-const FRAME_FIT = {
-  "frame-elegant":      { matte: "#f6f0e2", ix: 0.052, iy: 0.052, fx: 0.24,  fy: 0.24,  cx: 0.18,  cy: 0.18 },
-  "frame-floral-corner":{ matte: "#f6f0e2", ix: 0.06,  iy: 0.06,  fx: 0.24,  fy: 0.24,  cx: 0.18,  cy: 0.18 },
-  "frame-swirl-corner": { matte: "#f3ead8", ix: 0.055, iy: 0.055, fx: 0.30,  fy: 0.30,  cx: 0.22,  cy: 0.22 },
-  "frame-doubleline":   { matte: "#efe6d0", ix: 0.075, iy: 0.075, fx: 0.27,  fy: 0.28,  cx: 0.075, cy: 0.075 },
-  "frame-film":         { matte: "#f3e2c7", ix: 0.045, iy: 0.085, fx: 0.032, fy: 0.124, cx: 0.045, cy: 0.085, tile: "h" },
-  "frame-postage":      { matte: "#f8f3e6", ix: 0.06,  iy: 0.06,  fx: 0.035, fy: 0.045, cx: 0.035, cy: 0.035, tile: "both" },
-  "frame-lace":         { matte: "#fdeef3", ix: 0.075, iy: 0.075, fx: 0.125, fy: 0.115, cx: 0.075, cy: 0.075, tile: "both" },
-  "frame-gold":         { matte: "#8a6414", ix: 0.07,  iy: 0.07,  fx: 0.07,  fy: 0.105, cx: 0.07,  cy: 0.07 },
-  "frame-goldcorner":   { matte: "#f6efdd", ix: 0.06,  iy: 0.065, fx: 0.27,  fy: 0.22,  cx: 0.185, cy: 0.185 }
-};
-const FRAME_BY_ID = {};
-FRAME_CATALOG.forEach(a => {
-  const parts = a[3].split(" ").map(Number);
-  FRAME_BY_ID[a[0]] = { id: a[0], name: a[1], genre: FRAME_GENRES[a[2]][0], vb: a[3], svg: a[4],
-    mode: (a[5] === "cornerTL" || a[5] === "cornerTR") ? "slice" : a[5], corner: a[5],
-    ratio: parts[3] / parts[2], isFrame: true, fit: FRAME_FIT[a[0]] };
-});
-// コーナー素材は4隅へ反転配置して全画面枠に組み立てる（辺は細線でつなぐ）
-function frameSvgString(def) {
-  if (def.corner !== "cornerTL" && def.corner !== "cornerTR")
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="' + Math.round(1000 * def.ratio) +
-      '" viewBox="' + def.vb + '">' + def.svg + "</svg>";
-  const x0 = def.corner === "cornerTR" ? 36 : 0;
-  const nest = (tr) => '<svg x="' + x0 + '" y="0" width="64" height="64" viewBox="' + def.vb + '"' +
-    (tr ? ' transform="' + tr + '"' : "") + ">" + def.svg + "</svg>";
-  const flips = def.corner === "cornerTR"
-    ? ["", "translate(100 0) scale(-1 1)", "translate(0 100) scale(1 -1)", "translate(100 100) scale(-1 -1)"]
-    : ["", "translate(100 0) scale(-1 1)", "translate(0 100) scale(1 -1)", "translate(100 100) scale(-1 -1)"];
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 100 100">' +
-    '<rect x="1.2" y="1.2" width="97.6" height="97.6" fill="none" stroke="#333" stroke-width="0.7"/>' +
-    flips.map(nest).join("") + "</svg>";
+function makeFilmFrameDef(w, h) {
+  const m = Math.min(w, h);
+  const side = Math.round(m * 0.045); // 左右の縁の厚さ
+  const band = Math.round(m * 0.085); // 上下フィルム帯の厚さ（穴の列ぶん）
+  return {
+    w, h, side, band,
+    openX: side, openY: band, openW: w - side * 2, openH: h - band * 2,
+    // 穴は短辺基準の間隔で、そのサイズの横幅に合う個数だけ並べる
+    holeCount: Math.max(4, Math.round(w / (m * 0.125))),
+    holeW: Math.max(4, m * 0.025),
+    holeH: Math.max(6, band * 0.52),
+    holeR: Math.max(2, m * 0.008),
+    line: Math.max(1.5, m * 0.0035)
+  };
 }
+const FILM_FRAME_DEFS = {};
+FILM_FRAME_SIZES.forEach(([w, h]) => { FILM_FRAME_DEFS[w + "x" + h] = makeFilmFrameDef(w, h); });
+function filmFrameDef(w, h) {
+  // 選択肢外のサイズ（旧保存データ等）は定義をその場で作るだけで保持しない
+  // （キャッシュが無制限に増えないようにする）
+  return FILM_FRAME_DEFS[w + "x" + h] || makeFilmFrameDef(w, h);
+}
+const FRAME_BY_ID = { "frame-film": { id: "frame-film", name: "フィルム", isFrame: true } };
 // 旧保存データ（絵文字／旧kind）は近い新スタンプへ置き換える
 const LEGACY_STAMP_MAP = {
   "😀":"face-with-tears-of-joy","😂":"face-with-tears-of-joy","🥰":"smiling-face-with-heart-eyes","😎":"star-struck","🤔":"thinking-face","👍":"thumbs-up","👏":"thumbs-up","🙏":"pink-heart",
@@ -3738,12 +3868,14 @@ const LEGACY_KIND_MAP = {
   "sakura":"cherry-blossom","sunflower":"sun","maple":"maple-leaf","snowman":"snowflake","pumpkin":"watermelon","tree":"cherry-blossom",
   "love":"smiling-face-with-heart-eyes","wink":"winking-face","sleepy":"sleepy-face","angry":"angry-face","tear":"loudly-crying-face","thanks":"pink-heart",
   "check":"check-mark-button","exclaim":"red-exclamation-mark","question":"red-question-mark","arrow":"right-arrow","pin":"speech-balloon","play":"right-arrow",
-  "frame-heart":"frame-lace","frame-scallop":"frame-lace","frame-starburst":"frame-gold"
+  "frame-heart":"frame-film","frame-scallop":"frame-film","frame-starburst":"frame-film"
 };
 function stampDef(kind) { return STAMP_BY_ID[kind] || FRAME_BY_ID[kind] || STAMP_BY_ID["pink-heart"]; }
 function stampName(st) { return stampDef(st && st.kind).name; }
 function stampKindOf(x) {
   if (x && (STAMP_BY_ID[x.kind] || FRAME_BY_ID[x.kind])) return x.kind;
+  // 削除した飾り枠（旧frame-*）を使っていた旧保存データはフィルムに置き換える
+  if (x && isFrameKind(x.kind)) return "frame-film";
   if (x && LEGACY_KIND_MAP[x.kind]) return LEGACY_KIND_MAP[x.kind];
   if (x && LEGACY_STAMP_MAP[x.emoji]) return LEGACY_STAMP_MAP[x.emoji];
   return "pink-heart";
@@ -3752,13 +3884,13 @@ function stampKindOf(x) {
 // 全件を事前に読み込み、書き出し前に完了を待つ（stampImagesReady）。
 const STAMP_IMAGES = {};
 const stampImagesReady = Promise.all(
-  Object.values(STAMP_BY_ID).concat(Object.values(FRAME_BY_ID)).map(def => {
+  Object.values(STAMP_BY_ID).map(def => {
   const img = new Image();
   STAMP_IMAGES[def.id] = img;
   return new Promise(res => {
     img.onload = () => res();
     img.onerror = () => res();
-    img.src = "data:image/svg+xml;utf8," + encodeURIComponent(def.isFrame ? frameSvgString(def) :
+    img.src = "data:image/svg+xml;utf8," + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="' + Math.round(512 * def.ratio) +
       '" viewBox="' + def.vb + '">' + def.svg + "</svg>");
   });
@@ -3832,7 +3964,7 @@ function renderFrameList() {
     del.addEventListener("click", () => {
       if (guardLocked("stamp")) return;
       stampItems = stampItems.filter(x => x.id !== st.id);
-      renderStampList(); updateInfo(); drawFrame(currentT);
+      renderFrameList(); updateInfo(); drawFrame(currentT); // スタンプ一覧まで作り直さない
       logMsg("飾り枠を削除しました：" + stampName(st));
     });
     g.append(labeled("開始（秒）", startIn), labeled("長さ（秒）", durIn), del);
@@ -3856,14 +3988,13 @@ function renderFrameList() {
     STAMP_CATALOG.filter(a => STAMP_BY_ID[a[0]].genre === genreSel.value).forEach(a => {
       const def = STAMP_BY_ID[a[0]];
       const b = el("button", "small"); b.type = "button";
-      b.style.minWidth = "0"; b.style.minHeight = "64px"; b.style.padding = "4px 2px";
+      b.style.minWidth = "0"; b.style.minHeight = "60px"; b.style.padding = "4px 2px";
       b.title = "スタンプを追加：" + def.name;
       b.setAttribute("aria-label", "スタンプを追加：" + def.name);
       const im = document.createElement("img");
       im.src = STAMP_IMAGES[def.id].src; im.alt = ""; im.draggable = false;
-      im.style.width = "44px"; im.style.height = "44px"; im.style.objectFit = "contain"; im.style.display = "block"; im.style.margin = "0 auto";
-      b.appendChild(im);
-      b.appendChild(el("div", null, def.name)).style.fontSize = "10px";
+      im.style.width = "52px"; im.style.height = "52px"; im.style.objectFit = "contain"; im.style.display = "block"; im.style.margin = "0 auto";
+      b.appendChild(im); // 素材のみ表示（名前テキストは出さない。名前はtitle/aria-label）
       b.addEventListener("click", () => {
         if (playing || exporting) return;
         if (guardLocked("stamp")) return;
@@ -3882,52 +4013,58 @@ function renderFrameList() {
   genreSel.addEventListener("change", renderPalette);
   renderPalette();
 })();
+function updateFramePaletteThumb() {
+  const cv = $("frameThumb");
+  if (!cv) return;
+  // 現在の出力サイズの縦横比で、そのサイズ用の枠定義をそのまま縮小描画する
+  const scale = Math.min(240 / outW, 180 / outH);
+  cv.width = Math.max(2, Math.round(outW * scale));
+  cv.height = Math.max(2, Math.round(outH * scale));
+  cv.style.width = Math.round(cv.width / 2) + "px";
+  cv.style.height = Math.round(cv.height / 2) + "px";
+  const g = cv.getContext("2d");
+  g.fillStyle = "#bcd8ff"; // 開口部（動画が入る部分）の見本色
+  g.fillRect(0, 0, cv.width, cv.height);
+  const d = filmFrameDef(outW, outH);
+  const k = cv.width / outW;
+  drawFilmFrameArt(g, cv.width, cv.height, {
+    side: d.side * k, band: d.band * k, holeCount: d.holeCount,
+    holeW: Math.max(2, d.holeW * k), holeH: Math.max(3, d.holeH * k),
+    holeR: Math.max(1, d.holeR * k), line: Math.max(1, d.line * k)
+  });
+}
 (function initFramePalette() {
   const host = $("framePalette");
-  const genreSel = $("frameGenre");
-  if (!host || !genreSel) return;
-  FRAME_GENRES.forEach(g => {
-    const o = document.createElement("option");
-    o.value = g[0]; o.textContent = g[1];
-    genreSel.appendChild(o);
-  });
+  if (!host) return;
+  const def = FRAME_BY_ID["frame-film"];
   host.style.display = "grid";
-  host.style.gridTemplateColumns = "repeat(3, 1fr)";
+  host.style.gridTemplateColumns = "1fr";
   host.style.gap = "6px";
-  function renderPalette() {
-    host.innerHTML = "";
-    FRAME_CATALOG.filter(a => FRAME_BY_ID[a[0]].genre === genreSel.value).forEach(a => {
-      const def = FRAME_BY_ID[a[0]];
-      const b = el("button", "small"); b.type = "button";
-      b.style.minWidth = "0"; b.style.minHeight = "76px"; b.style.padding = "4px 2px"; b.style.display = "flex"; b.style.flexDirection = "column"; b.style.alignItems = "center"; b.style.gap = "2px";
-      b.title = "飾り枠を追加：" + def.name;
-      b.setAttribute("aria-label", "飾り枠を追加：" + def.name);
-      const im = document.createElement("img");
-      im.src = STAMP_IMAGES[def.id].src; im.alt = ""; im.draggable = false;
-      im.style.width = "52px"; im.style.height = "52px"; im.style.objectFit = "contain";
-      im.style.display = "block"; im.style.margin = "0 auto";
-      im.style.background = (def.fit && def.fit.matte) || "linear-gradient(135deg,#bcd8ff,#ffe3ef)";
-      b.appendChild(im);
-      b.appendChild(el("div", null, def.name)).style.fontSize = "10px";
-      b.addEventListener("click", () => {
-        if (playing || exporting) return;
-        if (guardLocked("stamp")) return;
-        if (!clips.length && !titleOn) { showError("先にクリップを追加してください。飾り枠はその位置に入ります。"); openPanel("clips"); return; }
-        if (stampItems.length >= LIMITS.stamps) { showError("スタンプ・飾り枠は合わせて" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なものを削除してください。"); return; }
-        const start = clamp(currentT, 0, 600);
-        const rest = totalSec() - start;
-        const st = { id: nextStampId++, kind: def.id, start, dur: rest > 0.1 ? rest : 3,
-          x: 0.5, y: 0.5, size: 16, angle: 0 };
-        stampItems.push(st);
-        selectedBand = { kind: "stamp", stampId: st.id };
-        renderStampList(); updateInfo(); drawFrame(currentT);
-        logMsg("飾り枠を追加しました：" + def.name + "（" + fmt(st.start) + "から" + st.dur.toFixed(1) + "秒、帯ドラッグで開始位置・長さ変更）");
-      });
-      host.appendChild(b);
-    });
-  }
-  genreSel.addEventListener("change", renderPalette);
-  renderPalette();
+  const b = el("button", "small"); b.type = "button";
+  b.style.minWidth = "0"; b.style.minHeight = "84px"; b.style.padding = "6px 4px";
+  b.style.display = "flex"; b.style.flexDirection = "column"; b.style.alignItems = "center"; b.style.gap = "4px";
+  b.title = "飾り枠を追加：" + def.name;
+  b.setAttribute("aria-label", "飾り枠を追加：" + def.name);
+  const cv = document.createElement("canvas");
+  cv.id = "frameThumb"; cv.setAttribute("aria-hidden", "true");
+  cv.style.display = "block"; cv.style.margin = "0 auto";
+  b.appendChild(cv); // 素材のみ表示（名前テキストは出さない。名前はtitle/aria-label）
+  b.addEventListener("click", () => {
+    if (playing || exporting) return;
+    if (guardLocked("stamp")) return;
+    if (!clips.length && !titleOn) { showError("先にクリップを追加してください。飾り枠はその位置に入ります。"); openPanel("clips"); return; }
+    if (stampItems.length >= LIMITS.stamps) { showError("スタンプ・飾り枠は合わせて" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なものを削除してください。"); return; }
+    const start = clamp(currentT, 0, 600);
+    const rest = totalSec() - start;
+    const st = { id: nextStampId++, kind: def.id, start, dur: rest > 0.1 ? rest : 3,
+      x: 0.5, y: 0.5, size: 16, angle: 0 };
+    stampItems.push(st);
+    selectedBand = { kind: "stamp", stampId: st.id };
+    renderFrameList(); updateInfo(); drawFrame(currentT); // スタンプ一覧まで作り直さない
+    logMsg("飾り枠を追加しました：" + def.name + "（" + fmt(st.start) + "から" + st.dur.toFixed(1) + "秒、帯ドラッグで開始位置・長さ変更）");
+  });
+  host.appendChild(b);
+  updateFramePaletteThumb();
 })();
 // ---- テンプレート（一括スタイル） ----
 const TEMPLATES = [
@@ -28300,6 +28437,7 @@ function updateSizeInfo() {
   $("sizeInfo").textContent = msg;
   const ai = $("aspectInfo");
   if (ai) ai.textContent = outW + "×" + outH;
+  updateFramePaletteThumb(); // そのサイズ用のフィルム枠の見本に切り替える
 }
 $("sizeSelect").addEventListener("change", () => {
   if (playing || exporting) { $("sizeSelect").value = outW + "x" + outH; return; }
@@ -29308,6 +29446,8 @@ function selectBand(sel) {
   const key = bandKey(sel);
   document.querySelectorAll("[data-band-key]").forEach(e =>
     e.classList.toggle("sel", e.dataset.bandKey === key));
+  // 選択が変わったら切り替えの適用先表示・有効/無効も追従させる
+  updateTransTargetUI(); updateControlStates();
 }
 // 帯の指操作：本体ドラッグで並び替え、端ドラッグで表示時間（動画はトリミング）変更、タップでそのクリップ位置へ移動
 function attachSegDrag(seg, clip) {
@@ -29595,7 +29735,8 @@ function renderBandsImpl() {
   if (td > 0) {
     const spacer = el("div", "segClip segTitle absSeg", "タイトル");
     spacer.style.left = "0%"; spacer.style.width = pct(td) + "%"; spacer.style.height = "100%";
-    spacer.addEventListener("click", () => { openPanel("title"); });
+    spacer.addEventListener("click", () => { selectBand({ kind: "title" }); openPanel("title"); });
+    spacer.title = "タイトル（選択すると切り替えの対象にできます）";
     clipTrack.appendChild(spacer);
   }
   clips.forEach((c, i) => {
@@ -30242,6 +30383,7 @@ async function undoHistory() {
   projectEpoch++;
   const target = undoStack.pop();
   redoStack.push(historyCurrent);
+  if (redoStack.length > 50) redoStack.shift();
   await applySnapshot(target);
   logMsg("編集をもとに戻しました");
 }
@@ -30258,6 +30400,7 @@ async function redoHistory() {
   projectEpoch++;
   const target = redoStack.pop();
   undoStack.push(historyCurrent);
+  if (undoStack.length > 50) undoStack.shift();
   await applySnapshot(target);
   logMsg("編集をやり直しました");
 }
@@ -30413,9 +30556,13 @@ function deleteSelectedBand() {
     if (deleted) { renderSfxList(); updateInfo(); }
   } else if (sel.kind === "stamp") {
     const before = stampItems.length;
+    const target = stampItems.find(x => x.id === sel.stampId);
     stampItems = stampItems.filter(x => x.id !== sel.stampId);
     deleted = stampItems.length < before; label = "スタンプ・飾り枠";
-    if (deleted) { renderStampList(); updateInfo(); drawFrame(currentT); }
+    if (deleted) {
+      if (target && isFrameKind(target.kind)) renderFrameList(); else renderStampList();
+      updateInfo(); drawFrame(currentT);
+    }
   } else if (sel.kind === "bgm") {
     if (bgmFile || bgmBuffer) {
       bgmFile = null; bgmBuffer = null; deleted = true; label = "BGM";
@@ -30747,6 +30894,7 @@ function sanitizeState(st) {
            assets, clips, bgm, sfx, settings, dropped };
 }
 let saveChain = Promise.resolve();
+let saveRunning = false, saveQueued = false, saveBackupCleared = false;
 function scheduleSave() {
   scheduleHistory();
   if (restoring || restoreIncomplete || autosaveOff) return;
@@ -30754,21 +30902,35 @@ function scheduleSave() {
   saveTimer = setTimeout(saveProject, 600);
 }
 function saveProject() {
-  // 保存を直列化し、実行時点で最新の状態を書く（古い保存が新しい保存を追い越さない）
-  saveChain = saveChain.then(async () => {
-    if (restoring || restoreIncomplete || autosaveOff) return;
+  if (restoring || restoreIncomplete || autosaveOff) return saveChain;
+  // 保存中にもう一度呼ばれたら、キューに積まず「もう1回だけ」印を付ける。
+  // 以前は呼ばれるたびに保存を直列キューへ積んでいたため、飾り枠の追加・削除を
+  // 繰り返すと素材ファイル全体を含むIndexedDB書き込みが無制限に溜まり、
+  // 書き込みが追いつかず画面が固まることがあった。実行時点で最新の状態を
+  // 書くので、合体しても保存内容は欠けない。
+  if (saveRunning) { saveQueued = true; return saveChain; }
+  saveRunning = true;
+  saveChain = (async () => {
     try {
-      await idbSet(collectState());
-      try { await idbSet(null, DB_BACKUP_KEY); } catch (e) {} // 新しい保存が退避分を置き換える
-    const now = new Date();
-    const ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
-      .map(n => String(n).padStart(2, "0")).join(":");
-      setSaveInfo("💾 自動保存済み " + ts + "（この端末内のみ・ネット送信なし）");
+      do {
+        saveQueued = false;
+        await idbSet(collectState());
+        if (!saveBackupCleared) {
+          saveBackupCleared = true;
+          try { await idbSet(null, DB_BACKUP_KEY); } catch (e) {} // 退避分の消去は初回だけ
+        }
+        const now = new Date();
+        const ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
+          .map(n => String(n).padStart(2, "0")).join(":");
+        setSaveInfo("💾 自動保存済み " + ts + "（この端末内のみ・ネット送信なし）");
+      } while (saveQueued && !restoring && !restoreIncomplete && !autosaveOff);
     } catch (e) {
       setSaveInfo("⚠ 自動保存できませんでした（容量不足の可能性）。素材を減らすか、書き出して保存してください。");
       logMsg("⚠ 自動保存に失敗しました：" + (e && e.message ? e.message : e));
+    } finally {
+      saveRunning = false;
     }
-  });
+  })();
   return saveChain;
 }
 function showRestoreWarn(msg) {
