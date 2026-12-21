@@ -160,18 +160,21 @@
   #bands img, #bands video { -webkit-user-drag: none; user-select: none; }
   #bandsInner { position: relative; }
   .bandRow { display: flex; gap: 3px; margin-top: 5px; align-items: stretch; }
-  .bandLabel { flex: none; width: 104px; font-size: 10px; white-space: nowrap; color: #9fd8ff;
+  .bandLabel { flex: none; width: 152px; font-size: 9.5px; white-space: nowrap; color: #9fd8ff;
     display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 2px;
     position: sticky; left: 0; z-index: 6; background: #1e1e3d; border-radius: 6px; }
   .bandLabel.locked { background: #3a2b12; color: #ffd479; }
+  .bandLabel.globalLocked { background: #4a2412; color: #ffb37a; }
   /* 長いトラック名（スタンプ・飾り枠）でロックボタンが帯の上にはみ出さないように */
   .bandLabel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .lockBtn { flex: none; width: 24px; height: 24px; min-height: 24px; padding: 0; font-size: 12px;
+  .lockBtn { flex: none; width: 34px; height: 28px; min-height: 28px; padding: 0; font-size: 10px;
     border-radius: 6px; line-height: 1; touch-action: manipulation; }
-  .lockBtn.on { background: rgba(255,180,60,.35); border-color: rgba(255,180,60,.75); }
-  .rowBtn { flex: none; width: 20px; height: 22px; min-height: 22px; padding: 0; font-size: 12px;
+  .lockBtn.globalLock { border-width: 2px; font-weight: 700; }
+  .lockBtn.on { background: rgba(255,180,60,.45); border-color: rgba(255,180,60,.9); color: #ffe2a8; }
+  .lockBtn.effective { opacity: .65; border-style: dashed; }
+  .rowBtn { flex: none; width: 24px; height: 28px; min-height: 28px; padding: 0; font-size: 14px;
     border-radius: 6px; line-height: 1; touch-action: manipulation; }
-  .lockBtn.miniLock { width: 20px; height: 22px; min-height: 22px; font-size: 10px; }
+  .lockBtn.miniLock { width: 34px; height: 28px; min-height: 28px; font-size: 10px; }
   .miniSeg.lockedBand { opacity: .55; filter: saturate(.4); }
   .miniSeg.lockedBand .segEdge { display: none; }
   .miniSeg.rowDragging, .segClip.rowDragging { opacity: .85; z-index: 30 !important;
@@ -300,7 +303,7 @@
     #bands { height: clamp(140px, 20dvh, 190px); }
     #timelineCard .info { display: none; }
   }
-  .rulerRow { position: sticky; top: 0; z-index: 7; height: 16px; margin-left: 107px;
+  .rulerRow { position: sticky; top: 0; z-index: 7; height: 16px; margin-left: 155px;
     background: #1e1e3d; }
   .rulerTick { position: absolute; top: 0; font-size: 9.5px; color: #8a8ab0;
     transform: translateX(-50%); white-space: nowrap; }
@@ -657,7 +660,7 @@
   </div>
   <div class="info">余白背景は一括適用後も、クリップ設定で個別に変えられます。</div>
   <div class="info" id="filterNote" style="display:none;color:#ffd479"></div>
-  <div class="info textLockNotice" style="display:none;color:#ffd479">🔒 「文字」トラックがロック中のため、クリップへの文字入力ができません（クリップのロックとは別です）。<button type="button" class="small textLockUnlockBtn" data-lock-exempt="1">文字ロックを解除</button></div>
+  <div class="info textLockNotice" style="display:none;color:#ffd479"><span class="textLockNoticeText">🔒 文字がロック中のため、文字入力ができません（クリップのロックとは別です）。</span><button type="button" class="small textLockUnlockBtn" data-lock-exempt="1">文字ロックを解除</button></div>
   <div id="clipList"></div>
 </div></div>
 <div class="card" data-cat="text">
@@ -666,7 +669,7 @@
     <button type="button" data-target="common" class="on">共通文字</button>
     <button type="button" data-target="clip">選択中のクリップ</button>
   </div>
-  <div class="info textLockNotice" style="display:none;color:#ffd479">🔒 「文字」トラックがロック中のため、クリップへの文字入力ができません（クリップのロックとは別です）。<button type="button" class="small textLockUnlockBtn" data-lock-exempt="1">文字ロックを解除</button></div>
+  <div class="info textLockNotice" style="display:none;color:#ffd479"><span class="textLockNoticeText">🔒 文字がロック中のため、文字入力ができません（クリップのロックとは別です）。</span><button type="button" class="small textLockUnlockBtn" data-lock-exempt="1">文字ロックを解除</button></div>
   <div class="info" id="textTargetInfo">共通文字を編集します（クリップに文字が無いとき表示）。</div>
   <div class="row" style="margin-top:6px">
     <textarea id="textInput" rows="2" maxlength="2000" placeholder="入れたい文字（空でもOK・改行できます）"></textarea>
@@ -764,7 +767,7 @@
     <button id="addEffect" type="button" class="small">＋ 効果を追加</button>
   </div>
   <div class="info">複数重ねられます。タイムラインの「効果」帯をドラッグすると開始位置、端ドラッグで長さを変更できます（グループ化していない効果をドラッグすると、適用範囲は時間範囲指定に変わります）。効果帯を長押し（PCはCtrl／⌘／Shift＋クリック）すると、スタンプ・文字と一緒にグループ化できます。グループ中は元の適用範囲によらずグループの時間だけ表示され、帯ドラッグではグループ全体が動き、解除すると元の適用範囲に戻ります。</div>
-  <div id="effectList" data-lock-track="effect"></div>
+  <div id="effectList"></div>
 </div></div>
 <div class="card" data-cat="trans">
   <div class="panelHead"><h2>8. 切り替え効果</h2><span class="summary" id="sum-trans"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
@@ -835,15 +838,15 @@
   <div class="panelHead"><h2>5. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ」行の帯ドラッグで開始位置、右端で長さ、上下ドラッグでスタンプ行どうしの行移動、選択してDeleteキーで削除できます。文字・効果・スタンプはそれぞれ別の行に表示され、元の行の左端の「＋」でそのカテゴリの行を下に増やして（スタンプ2、スタンプ3…）同じタイミングの帯を分けられます（行は表示のみで、重なり順は変わりません）。<br>スタンプのジャンルは「可愛い」62種と「吹き出し」48種と「ウォーターマーク」24種です。吹き出しは中が白いので、文字を重ねて使えます。飾り枠（フィルム）は下のメニュー「飾り枠」から追加できます。端末の絵文字ではないため、どの端末でも同じ見た目になります。<br><b>重なり順（後面→前面）：クリップ／無地背景 → 画面効果 → 飾り枠 → スタンプ → 文字（最前面）</b>。文字は常にスタンプより前に表示されます。スタンプ同士は、下の一覧で<b>上が前面・下が後面</b>です。各スタンプの「↑ 前面へ」「↓ 後面へ」で一つずつ入れ替えられます（新しく追加したスタンプが一番前面に入ります）。</div>
   <div class="row" style="margin-top:8px"><label>ジャンル <select id="stampGenre" aria-label="スタンプのジャンル"></select></label></div>
-  <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp"></div>
-  <div id="stampList" data-lock-track="stamp"></div>
+  <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp" data-lock-row="0"></div>
+  <div id="stampList"></div>
 </div></div>
 <div class="card" data-cat="group">
   <div class="panelHead"><h2>🔗 グループ（スタンプ・文字・画面効果）</h2><span class="summary" id="sum-group"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="info">スタンプ・文字・画面効果（キラキラ等）を一緒に出せるよう、開始・長さをそろえて一緒に動かせます。<b>タイムラインの帯を1個長押し</b>（PCではCtrl／⌘／Shift＋クリック、帯を選んでスペースキーでも可）すると複数選択モードになり、<b>2個目からは帯をタップするだけ</b>で追加・解除できます（選択中の帯をタップすると外れます）。2つ以上選んで「グループ化」を押すとグループになります。複数選択モードは、選択が0個になったとき・「選択解除（終了）」を押したとき・グループ化が終わったときに終了して通常モードに戻ります。モード中でも帯をドラッグすれば移動・長さ変更ができます（タップと判定するのは動かさずに離したときだけです）。スタンプ同士・文字同士・画面効果同士・スタンプ＋文字＋画面効果など、組み合わせはすべて可能です。すでにグループの帯を選んでグループ化すると、そのグループに合流します。<br>
   画面効果は、グループ中は元の適用範囲（全体／選択クリップ／無地背景／開始＋長さの時間範囲）によらず、<b>グループの時間の間だけ</b>表示されます。元の適用範囲は書き換えないので、グループ解除・メンバーを外すと元の適用範囲に戻ります。全体・クリップ等の適用範囲の効果をスタンプ・文字・時間範囲の効果と組むときは、そちらの開始・長さにそろいます（適用範囲の効果同士だけのときは、一番早く始まる効果の範囲にそろいます）。<br>
   グループ中は、どのメンバーの帯をドラッグしても全員一緒に移動し、右端ドラッグで全員の長さが変わります。個別の開始・長さは保持されているので、<b>グループ解除で元の個別の時間に戻ります</b>。<br>
-  重なり順はグループ化しても変わりません：文字は常に最前面、画面効果は飾り枠・スタンプ・文字より後面です。スタンプ同士は「スタンプ」画面の↑↓（全体の順序）、文字同士は下のグループ一覧の↑↓（グループ内の順序）で調整できます。飾り枠はグループ対象外です。ロック中のトラックの帯は選択・グループ化・解除・移動ができません。</div>
+  重なり順はグループ化しても変わりません：文字は常に最前面、画面効果は飾り枠・スタンプ・文字より後面です。スタンプ同士は「スタンプ」画面の↑↓（全体の順序）、文字同士は下のグループ一覧の↑↓（グループ内の順序）で調整できます。飾り枠はグループ対象外です。全体ロック中・行ロック中の帯は選択（複数選択）・グループ化・解除・移動ができません（ロックしていない行の帯は通常どおり操作できます）。</div>
   <div class="row" style="margin-top:8px"><span id="groupSelInfo" class="info" style="margin:0">複数選択：なし（帯を1個長押しすると開始し、2個目からはタップで選べます）</span>
     <button type="button" id="panelGroupMake" class="small">🔗 グループ化</button>
     <button type="button" id="panelGroupClear" class="small" title="複数選択をやめて通常モードに戻ります">選択解除（終了）</button></div>
@@ -852,8 +855,8 @@
 <div class="card" data-cat="frame">
   <div class="panelHead"><h2>6. 飾り枠</h2><span class="summary" id="sum-frame"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="info">下のフィルム枠を押すと、再生位置から動画の終わりまで飾り枠を追加します。枠は選択できる出力サイズごとに用意したフィルム柄で、穴の数・配置・縁の厚さがそのサイズ用になっています（サイズを変えると、そのサイズ用の枠に自動で切り替わります）。動画は額縁にはめた写真のように枠の内側に収まり、枠の外やフィルムの穴からは見えません（穴は暗色です）。タイムラインの「スタンプ」行（飾り枠もこの行）の帯ドラッグで開始位置、右端で長さ、上下ドラッグでスタンプ行どうしの行移動、選択してDeleteキーで削除できます。<br>飾り枠はこのページのコードで描画するため、外部素材の読み込みや動画へのクレジット表記は不要です。</div>
-  <div class="row" id="framePalette" style="margin-top:8px" data-lock-track="stamp"></div>
-  <div id="frameList" data-lock-track="stamp"></div>
+  <div class="row" id="framePalette" style="margin-top:8px" data-lock-track="stamp" data-lock-row="0"></div>
+  <div id="frameList"></div>
 </div></div>
 <div class="card" data-cat="template">
   <div class="panelHead"><h2>2. テンプレート（一括スタイル）</h2><span class="summary" id="sum-template"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
@@ -865,7 +868,7 @@
   <div class="info" style="line-height:1.9">
   1. 「クリップ」で素材を取り込み、素材プールで選んで「＋ 追加」<br>
   2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。<br>
-  行：文字・効果・スタンプはそれぞれ別の行に表示されます。同じカテゴリで同じタイミングに重なる帯は、元の行の左端の「＋」でそのカテゴリの行を下に増やし（効果2、効果3…。＋は元の行についたままです）、帯を上下にドラッグして同じカテゴリの別の行へ分けてください（PCでは帯を選んでAlt＋↑↓でも行移動。行は表示のみで、プレビュー・書き出しの重なり順は変わりません）。追加した行の「×」でその行を消すと、中の帯は1つ下の行へ移ります（最後の行を消した場合は1つ上の行へ。帯自体は消えません）。クリップも元の行の「＋」で行を下に増やせて、クリップ2以降のクリップは本編の上に小さく重なって表示されます（番号が大きいほど前面。写真を動画の上に重ねる等）。重ねたクリップは横ドラッグで開始位置、プレビューでドラッグして位置、2本指／ホイールで大きさを変えられます。重ねた動画の音は各クリップの音量・ミュート・フェード設定どおりに重なり、切り替え効果は本編（1行目）だけに効きます（重ねクリップは短いフェードで出入りします）。ロック中のトラックの帯は行移動できず、その帯を含む行の削除もできません（空の行の追加はできます）<br>赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したクリップ（無地背景含む）の直後の境目だけ個別に設定できます<br>
+  行：文字・効果・スタンプはそれぞれ別の行に表示されます。同じカテゴリで同じタイミングに重なる帯は、元の行の左端の「＋」でそのカテゴリの行を下に増やし（効果2、効果3…。＋は元の行についたままです）、帯を上下にドラッグして同じカテゴリの別の行へ分けてください（PCでは帯を選んでAlt＋↑↓でも行移動。行は表示のみで、プレビュー・書き出しの重なり順は変わりません）。追加した行の「×」でその行を消すと、中の帯は1つ下の行へ移ります（最後の行を消した場合は1つ上の行へ。帯自体は消えません）。クリップも元の行の「＋」で行を下に増やせて、クリップ2以降のクリップは本編の上に小さく重なって表示されます（番号が大きいほど前面。写真を動画の上に重ねる等）。重ねたクリップは横ドラッグで開始位置、プレビューでドラッグして位置、2本指／ホイールで大きさを変えられます。重ねた動画の音は各クリップの音量・ミュート・フェード設定どおりに重なり、切り替え効果は本編（1行目）だけに効きます（重ねクリップは短いフェードで出入りします）。全体ロック・行ロック中の帯は行移動できず、ロック中の行・ロック中の帯が移る行の削除もできません（空の行の追加はできます。移動先の行がロック中でも行移動できません）<br>赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したクリップ（無地背景含む）の直後の境目だけ個別に設定できます<br>
   3. 文字はプレビューでドラッグ移動、ピンチで大きさ、丸ハンドルで回転。改行できます<br>
   4. BGM・効果音はフリー素材（商用OK・クレジット不要）も使えます。フェード設定あり<br>
   5. 飾り枠（フィルム）は下部メニュー「飾り枠」から追加できます（選択できる出力サイズごとに用意した枠で、動画は枠の内側に収まり、穴からは見えません）。帯を選択してDeleteキーで削除。「もとに戻す」（Ctrl+Z）で復元できます<br>
@@ -874,7 +877,7 @@
   6. 右上の「書き出し」を押すと案内が出ます。OKを押したら終わるまでそのままの画面で待ち（別アプリ・別タブへの切り替えや画面消灯で映像が欠けます）、終わったら「ダウンロード」または「共有／保存」で保存してください。保存前に閉じると完成ファイルは消えます。書き出しは動画と同じ時間がかかります<br>
   用語：素材プール＝取り込んだ写真・動画の置き場（まだ動画に入っていません）。帯＝タイムライン上の横長のブロック（位置＝開始、長さ＝表示時間）。境目＝クリップとクリップの間。<br>
   クリップの分割：分割したいクリップを選んで「複製」し、前半は長さを短く、後半は開始位置（トリム）を後ろにずらすと分割と同じ結果になります。<br>
-  7. 左端の🔓でトラックをロックすると、帯・パネル・プレビュー・テンプレート・もとに戻すでもそのラインを変更できなくなります<br>
+  7. ロック：クリップ・文字・効果・スタンプの各行の左端に「全🔓」（そのカテゴリの全行をまとめてロック）と「行🔓」（その行だけをロック）があります。ロック中はその行の帯の移動・長さ変更・削除・行移動・設定変更（パネル・プレビュー含む）ができず、もとに戻すでもその行は変更されません。ロックしていない行は通常どおり編集できます。一括適用・テンプレートなど全体に効く操作は、行ロック中も止まります。効果音・BGMは従来どおり全体ロックのみです<br>
   8. 分割は、クリップを選んで再生バーを途中へ動かし、タイムライン上の「✂ 分割」を押します。切り抜きはクリップ設定の「拡大・左右・上下」か、プレビューをドラッグ／ピンチ／ホイールで調整できます。動画の速度はクリップ設定で0.25〜4倍に変えられます（音程はなるべく保ちます）。素材プールと帯は、クリック後に矢印キーで移動、Enterで選択・追加できます。<br>
   9. 「プロジェクト保存」で素材入りのファイルを保存し、「読み込み」で戻せます。自動保存はこのブラウザ内だけです。ただし自動保存は認証なしで次に開いた人に復元されるため、共有端末ではクリップ画面の「自動保存を消去する」を使ってください<br>
   10. 端末スペック判定：ブラウザから取得できるメモリ量（対応ブラウザのみ）・CPUコア数・画面サイズ・モバイル判定などから「低スペック／標準／高スペック」を判定し、低スペックでは素材・クリップ・効果音・画面効果・スタンプの上限、合計時間、音声の読み込み量、画面効果の同時表示数・粒子数を抑え、大きな書き出しサイズでは確認を出します。判定結果と制限値はクリップ画面とログに表示されます。端末情報は外部へ送信されません<br>
@@ -962,6 +965,9 @@ let seekDragging = false;
 let undoStack = [], redoStack = [], historyCurrent = null;
 let selectedBand = null;
 let lockedTracks = { clip: false, text: false, effect: false, stamp: false, sfx: false, bgm: false };
+// 行ロック（クリップ・文字・効果・スタンプのみ）。lockedTracks は全体ロックで、
+// 全行に効く。lockedRows[key][行番号] はその行だけに効く。
+let lockedRows = { clip: [], text: [], effect: [], stamp: [] };
 let projectEpoch = 0; // 非同期読み込み完了が古い状態へ差し込まれないようにする世代番号
 let bgmSeq = 0; // BGM選択の最新判定（後から選んだものが勝つ）
 let restoreIncomplete = false; // 一部復元失敗時は自動保存で元の保存を上書きしない
@@ -1138,24 +1144,85 @@ function clampClipDurByTotal(clip, desired) {
   return allowed;
 }
 const TRACK_LABELS = { clip: "クリップ", text: "文字", effect: "効果", stamp: "スタンプ・飾り枠", sfx: "効果音", bgm: "BGM" };
-const TL_LABEL_W = 107; // 左端ラベル104px＋すき間3px
+const TL_LABEL_W = 155; // 左端ラベル152px＋すき間3px
 function normalizeLockedTracks(v) {
   const out = {};
   Object.keys(TRACK_LABELS).forEach(k => { out[k] = !!(v && typeof v === "object" && v[k] === true); });
   return out;
 }
-function isTrackLocked(key) { return !!lockedTracks[key]; }
+const ROW_LOCK_KEYS = ["clip", "text", "effect", "stamp"];
+function normalizeLockedRows(v) {
+  const out = { clip: [], text: [], effect: [], stamp: [] };
+  ROW_LOCK_KEYS.forEach(k => {
+    const max = k === "clip" ? MAX_CLIP_ROWS : MAX_OVERLAY_ROWS;
+    const arr = (v && typeof v === "object" && Array.isArray(v[k])) ? v[k].slice(0, max) : [];
+    out[k] = arr.map(x => x === true);
+  });
+  return out;
+}
+function isTrackLocked(key) { return !!lockedTracks[key]; } // 全体ロック
+function isOnlyRowLocked(key, row) {
+  return ROW_LOCK_KEYS.indexOf(key) >= 0 && !!(lockedRows[key] && lockedRows[key][row]);
+}
+function isRowLocked(key, row) { // 全体ロックまたはその行のロック
+  return isTrackLocked(key) || isOnlyRowLocked(key, row);
+}
+function firstLockedRow(key) {
+  const arr = lockedRows[key] || [];
+  for (let i = 0; i < arr.length; i++) if (arr[i]) return i;
+  return -1;
+}
+function hasAnyLock(key) { return isTrackLocked(key) || firstLockedRow(key) >= 0; }
 function trackKeyForBandKind(kind) { return (kind === "common" || kind === "text") ? "text" : kind; }
-function notifyLocked(key) {
-  const m = "🔒 「" + (TRACK_LABELS[key] || key) + "」トラックはロック中です。左端の🔒を押して解除してください。";
+function lockRowLabel(key, row) {
+  return "「" + (TRACK_LABELS[key] || key) + (row > 0 ? (row + 1) : "") + "」行";
+}
+function notifyLocked(key, row) {
+  const m = (row != null && !isTrackLocked(key))
+    ? "🔒 " + lockRowLabel(key, row) + "は行ロック中です。左端の「行🔒」を押して解除してください。"
+    : "🔒 「" + (TRACK_LABELS[key] || key) + "」全体はロック中です。左端の「全🔒」を押して解除してください。";
   logMsg(m); showToast(m, false);
 }
 function guardLocked(key) { if (isTrackLocked(key)) { notifyLocked(key); return true; } return false; }
-function guardLockedAny(keys) {
-  for (const k of keys) if (isTrackLocked(k)) { notifyLocked(k); return true; }
+function guardRowLocked(key, row) {
+  if (isRowLocked(key, row)) { notifyLocked(key, row); return true; } return false;
+}
+// 一括適用・テンプレートなど全体に効く操作用（行ロックが1つでもあれば止める）
+function guardAnyLock(key) {
+  if (isTrackLocked(key)) { notifyLocked(key); return true; }
+  const r = firstLockedRow(key);
+  if (r >= 0) { notifyLocked(key, r); return true; }
   return false;
 }
-function anyLocked(keys) { return keys.some(k => isTrackLocked(k)); }
+function guardLockedAny(keys) {
+  for (const k of keys) if (guardAnyLock(k)) return true;
+  return false;
+}
+function anyLocked(keys) { return keys.some(k => hasAnyLock(k)); }
+// グループメンバーの行（memberTrack は後方で定義。呼び出し時点で参照する）
+function memberRow(key) {
+  if (key === "common:") return rowOf(commonTextRow);
+  if (key.indexOf("stamp:") === 0) {
+    const st = stampItems.find(x => x.id === Number(key.slice(6)));
+    return st ? rowOf(st.tlRow) : 0;
+  }
+  if (key.indexOf("effect:") === 0) {
+    const x = effectItems.find(v => v.id === Number(key.slice(7)));
+    return x ? rowOf(x.tlRow) : 0;
+  }
+  const c = clips.find(x => x.id === Number(key.slice(5)));
+  return c ? rowOf(c.textRow) : 0;
+}
+function memberLocked(key) { return isRowLocked(memberTrack(key), memberRow(key)); }
+function guardMemberLocked(key) {
+  if (memberLocked(key)) { notifyLocked(memberTrack(key), memberRow(key)); return true; }
+  return false;
+}
+function textTargetRow(target) {
+  if (!target || target.kind === "common") return rowOf(commonTextRow);
+  const c = clips.find(x => x.id === target.clipId);
+  return c ? rowOf(c.textRow) : 0;
+}
 function rowOf(v, maxRows) {
   const n = Math.floor(Number(v));
   return isFinite(n) ? clamp(n, 0, (maxRows || MAX_OVERLAY_ROWS) - 1) : 0;
@@ -1185,6 +1252,7 @@ function addTimelineRow(kind) { // kind: 'clip'|'text'|'effect'|'stamp'
   if (kind === "clip") {
     if (clipRowCount >= MAX_CLIP_ROWS) { showToast("クリップの行は" + MAX_CLIP_ROWS + "行までです", false); return; }
     clipRowCount++;
+    while (lockedRows.clip.length < clipRowCount) lockedRows.clip.push(false);
     logMsg("クリップの行を追加しました（クリップ" + clipRowCount + "行が元の行の下にできました。クリップ2以降のクリップが本編の上に重なって表示され、番号が大きいほど前面です。帯を上下にドラッグして行を移せます）");
     showToast("クリップ行を追加しました（帯を上下ドラッグで移動）", true);
   } else {
@@ -1194,6 +1262,7 @@ function addTimelineRow(kind) { // kind: 'clip'|'text'|'effect'|'stamp'
       showToast(label + "の行は" + MAX_OVERLAY_ROWS + "行までです", false); return;
     }
     setOverlayRowCount(kind, overlayRowCountOf(kind) + 1);
+    while (lockedRows[kind].length < overlayRowCountOf(kind)) lockedRows[kind].push(false);
     logMsg(label + "の行を追加しました（" + label + overlayRowCountOf(kind) +
       "行が元の行の下にできました。帯を上下にドラッグして" + label +
       "の行どうしを移せます。重なり順は変わりません）");
@@ -1212,9 +1281,21 @@ function deleteTimelineRow(kind, row) { // kind: 'clip'|'text'|'effect'|'stamp'
   let movedToBelow = true; // 削除した行の帯の移動先（最後の行を消したときだけ上）
   if (kind === "clip") {
     if (clipRowCount <= 1 || row <= 0) return;
-    // その行以降にクリップがあるときだけロックで止める（空行の削除は表示のみ）
+    // 全体ロック：その行以降にクリップがあるときだけ止める（空行の削除は表示のみ）
     if (isTrackLocked("clip") &&
         clips.some(c => rowOf(c.row, MAX_CLIP_ROWS) >= row)) { notifyLocked("clip"); return; }
+    // 行ロック：削除する行・それより下の行（番号が繰り上がる行）がロック中なら止める。
+    // 最後の行を消すときは、帯の移動先（1つ上）がロック中でも止める
+    const clipDestRow = row >= clipRowCount - 1 ? row - 1 : row;
+    if (isOnlyRowLocked("clip", row) ||
+        lockedRows.clip.some((v, i) => v && i > row) ||
+        (isOnlyRowLocked("clip", clipDestRow) &&
+         clips.some(c => rowOf(c.row, MAX_CLIP_ROWS) === row))) {
+      notifyLocked("clip", isOnlyRowLocked("clip", row) ? row
+        : lockedRows.clip.findIndex((v, i) => v && i > row) >= 0
+          ? lockedRows.clip.findIndex((v, i) => v && i > row) : clipDestRow);
+      return;
+    }
     // 帯は1つ下の行へ移す（最後の行なら1つ上）。下の行は詰めて番号を繰り上げるため、
     // 下へ移した帯の新しい行番号は削除した行と同じ番号になる
     const isLast = row >= clipRowCount - 1;
@@ -1222,15 +1303,28 @@ function deleteTimelineRow(kind, row) { // kind: 'clip'|'text'|'effect'|'stamp'
     clips.forEach(c => { const r = rowOf(c.row, MAX_CLIP_ROWS);
       if (r === row) c.row = isLast ? row - 1 : row; else if (r > row) c.row = r - 1; });
     clipRowCount--;
+    lockedRows.clip.splice(row, 1);
     logMsg("クリップの行を削除しました（その行のクリップは" +
       (isLast ? "1つ上の行へ移りました）"
               : "1つ下の行へ移り、それより下の行は詰めて番号を繰り上げました）"));
   } else {
     const label = OVERLAY_ROW_LABELS[kind];
     if (!label || overlayRowCountOf(kind) <= 1 || row <= 0) return;
-    // そのカテゴリの帯がその行以降にあるときだけロックで止める（他カテゴリは無関係）
+    // 全体ロック：そのカテゴリの帯がその行以降にあるときだけ止める（他カテゴリは無関係）
     if (isTrackLocked(kind) &&
         categoryRowAssignments(kind).some(r => r >= row)) { notifyLocked(kind); return; }
+    // 行ロック：削除する行・それより下の行がロック中なら止める。
+    // 最後の行を消すときは、帯の移動先（1つ上）がロック中でも止める
+    const destRow = row >= overlayRowCountOf(kind) - 1 ? row - 1 : row;
+    if (isOnlyRowLocked(kind, row) ||
+        lockedRows[kind].some((v, i) => v && i > row) ||
+        (isOnlyRowLocked(kind, destRow) &&
+         categoryRowAssignments(kind).some(r => r === row))) {
+      notifyLocked(kind, isOnlyRowLocked(kind, row) ? row
+        : lockedRows[kind].findIndex((v, i) => v && i > row) >= 0
+          ? lockedRows[kind].findIndex((v, i) => v && i > row) : destRow);
+      return;
+    }
     const isLast = row >= overlayRowCountOf(kind) - 1;
     movedToBelow = !isLast;
     const shift = (v) => { const r = rowOf(v);
@@ -1241,6 +1335,7 @@ function deleteTimelineRow(kind, row) { // kind: 'clip'|'text'|'effect'|'stamp'
     } else if (kind === "effect") effectItems.forEach(x => { x.tlRow = shift(x.tlRow); });
     else stampItems.forEach(x => { x.tlRow = shift(x.tlRow); });
     setOverlayRowCount(kind, overlayRowCountOf(kind) - 1);
+    lockedRows[kind].splice(row, 1);
     logMsg(label + "の行を削除しました（その行の帯は" +
       (isLast ? "1つ上の" + label + "行へ移りました。帯自体は消えません）"
               : "1つ下の" + label +
@@ -1283,22 +1378,41 @@ function moveClipToRow(c, newRow) {
   }
   return true;
 }
-// ロック中のトラックに属する入力をまとめて無効化する（data-lock-track の箱単位）
+// ロック中の行に属する入力をまとめて無効化する（data-lock-track の箱単位。
+// data-lock-row があればその行だけ、無ければ全体に効く操作として扱う）
 function applyLockUI() {
-  // クリップの文字は「文字」トラックのロックで止まる。クリップのロックを
-  // 解除しても文字ロックが残っていると入力できないため、理由と解除ボタンを出す
+  // クリップの文字は「文字」のロックで止まる。全体ロック中、または
+  // 文字メニューの入力先の行がロック中のとき、理由と解除ボタンを出す
+  const tmc = (typeof textMenuClip === "function") ? textMenuClip() : null;
+  const noticeRow = tmc ? rowOf(tmc.textRow) : rowOf(commonTextRow);
+  const noticeLocked = isRowLocked("text", noticeRow);
   document.querySelectorAll(".textLockNotice").forEach(n => {
-    n.style.display = isTrackLocked("text") ? "" : "none";
+    n.style.display = noticeLocked ? "" : "none";
+    const tx = n.querySelector(".textLockNoticeText");
+    if (tx) tx.textContent = isTrackLocked("text")
+      ? "🔒 「文字」全体がロック中のため、文字入力ができません（クリップのロックとは別です）。"
+      : "🔒 " + lockRowLabel("text", noticeRow) +
+        "がロック中のため、その行の文字入力ができません（クリップのロックとは別です）。";
+    const btn = n.querySelector(".textLockUnlockBtn");
+    if (btn) {
+      btn.dataset.lockRow = noticeRow;
+      btn.textContent = isTrackLocked("text") ? "文字の全体ロックを解除"
+        : "文字" + (noticeRow > 0 ? (noticeRow + 1) : "") + "行目のロックを解除";
+    }
   });
   document.querySelectorAll("[data-lock-track]").forEach(box => {
     if (box.classList && box.classList.contains("lockBtn")) return; // ロック解除ボタン自体は無効化しない
-    const locked = isTrackLocked(box.dataset.lockTrack);
+    const key = box.dataset.lockTrack;
+    const locked = box.dataset.lockRow != null
+      ? isRowLocked(key, parseInt(box.dataset.lockRow, 10) || 0)
+      : hasAnyLock(key);
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(box.tagName)) {
       if (locked) { box.disabled = true; box.dataset.lockDisabled = "1"; }
       else if (box.dataset.lockDisabled) { box.disabled = false; delete box.dataset.lockDisabled; }
     }
     box.querySelectorAll("input,select,textarea,button").forEach(e => {
       if (e.dataset.lockExempt) return;
+      if (e.classList && e.classList.contains("lockBtn")) return;
       if (locked) { e.disabled = true; e.dataset.lockDisabled = "1"; }
       else if (e.dataset.lockDisabled) { e.disabled = false; delete e.dataset.lockDisabled; }
     });
@@ -1311,20 +1425,43 @@ function applyLockUI() {
     });
   });
 }
-function toggleTrackLock(key) {
-  if (exporting) return;
-  lockedTracks[key] = !lockedTracks[key];
-  let lm = lockedTracks[key]
-    ? "🔒 「" + TRACK_LABELS[key] + "」トラックをロックしました（帯・パネル・プレビュー・テンプレート・もとに戻すでも変更できません）"
-    : "🔓 「" + TRACK_LABELS[key] + "」トラックのロックを解除しました";
-  if (key === "clip" && !lockedTracks.clip && isTrackLocked("text"))
-    lm += "（クリップの文字は「文字」トラックのロックが別に有効なため、まだ入力できません）";
-  logMsg(lm); showToast(lm, true);
+function refreshAfterLockChange() {
   renderClipList(); renderEffectList(); renderSfxList(); renderStampList(); renderGroupList();
   renderBands(); updateControlStates(); scheduleSave();
 }
+function toggleTrackLock(key) { // 全体ロック
+  if (exporting) return;
+  lockedTracks[key] = !lockedTracks[key];
+  let lm = lockedTracks[key]
+    ? "🔒 「" + TRACK_LABELS[key] + "」全体をロックしました（全行の帯・パネル・プレビュー・テンプレート・もとに戻すでも変更できません）"
+    : "🔓 「" + TRACK_LABELS[key] + "」全体のロックを解除しました";
+  if (!lockedTracks[key] && firstLockedRow(key) >= 0)
+    lm += "（行ロック中の行はそのままロックされています）";
+  if (key === "clip" && !lockedTracks.clip && hasAnyLock("text"))
+    lm += "（クリップの文字は「文字」のロックが別に有効な行では、まだ入力できません）";
+  logMsg(lm); showToast(lm, true);
+  refreshAfterLockChange();
+}
+function toggleRowLock(key, row) { // その行だけのロック
+  if (exporting || ROW_LOCK_KEYS.indexOf(key) < 0) return;
+  while (lockedRows[key].length <= row) lockedRows[key].push(false);
+  lockedRows[key][row] = !lockedRows[key][row];
+  let lm = lockedRows[key][row]
+    ? "🔒 " + lockRowLabel(key, row) + "だけをロックしました（この行の帯の移動・長さ変更・削除・行移動・設定変更ができません。他の行は編集できます）"
+    : "🔓 " + lockRowLabel(key, row) + "のロックを解除しました";
+  if (isTrackLocked(key))
+    lm += "（ただし「" + TRACK_LABELS[key] + "」全体ロック中のため、まだ変更できません）";
+  logMsg(lm); showToast(lm, true);
+  refreshAfterLockChange();
+}
 document.querySelectorAll(".textLockUnlockBtn").forEach(b =>
-  b.addEventListener("click", () => { if (isTrackLocked("text")) toggleTrackLock("text"); }));
+  b.addEventListener("click", () => {
+    if (isTrackLocked("text")) toggleTrackLock("text");
+    else {
+      const r = parseInt(b.dataset.lockRow, 10) || 0;
+      if (isOnlyRowLocked("text", r)) toggleRowLock("text", r);
+    }
+  }));
 let stampItems = []; // {id,kind,start,dur,x,y,size,angle}
 let groups = []; // {id,start,dur,members:["stamp:ID"|"text:クリップID"|"common:"|"effect:ID"]} 開始・長さだけを束ねる
 let nextGroupId = 1;
@@ -1758,10 +1895,12 @@ function updateControlStates() {
   if (exporting) { setExportingUI(true); return; }
   const dis = (id, v) => { const e = $(id); if (e) e.disabled = !!v; };
   const scope = $("effectScope") ? $("effectScope").value : "clip";
-  dis("effectStart", scope !== "range" || isTrackLocked("effect"));
-  dis("effectDur", scope !== "range" || isTrackLocked("effect"));
-  dis("effectScope", isTrackLocked("effect")); dis("addEffect", isTrackLocked("effect"));
-  document.querySelectorAll("#effectSeg button").forEach(b => { b.disabled = isTrackLocked("effect"); });
+  // 効果の追加先は元の行（効果行）。その行がロック中なら追加系を止める
+  const effectAddLocked = isRowLocked("effect", 0);
+  dis("effectStart", scope !== "range" || effectAddLocked);
+  dis("effectDur", scope !== "range" || effectAddLocked);
+  dis("effectScope", effectAddLocked); dis("addEffect", effectAddLocked);
+  document.querySelectorAll("#effectSeg button").forEach(b => { b.disabled = effectAddLocked; });
   const esi = $("effectScopeInfo");
   if (esi) {
     if (scope === "clip") {
@@ -1781,28 +1920,44 @@ function updateControlStates() {
   const transEffType = transTargetMode === "bulk" ? transType
     : (transBd && transBd.nextIdx >= 0 ? transForClip(transBd.nextIdx).type : "none");
   const transNoTarget = transTargetMode === "selected" && (!transBd || transBd.nextIdx < 0);
-  dis("transSec", transEffType === "none" || transNoTarget || isTrackLocked("clip"));
-  document.querySelectorAll("#transSeg button").forEach(b => { b.disabled = transNoTarget || isTrackLocked("clip"); });
-  dis("transClearIndividual", transNoTarget || isTrackLocked("clip"));
+  // 切り替えは本編（クリップ行）だけに効く
+  const clipBaseLocked = isRowLocked("clip", 0);
+  dis("transSec", transEffType === "none" || transNoTarget || clipBaseLocked);
+  document.querySelectorAll("#transSeg button").forEach(b => { b.disabled = transNoTarget || clipBaseLocked; });
+  dis("transClearIndividual", transNoTarget || clipBaseLocked);
   const bt = $("bulkTransType");
-  dis("bulkTransSecInput", (bt && bt.value === "none") || isTrackLocked("clip"));
-  ["bulkFilter","bulkMotion","bulkTransType","bulkBgMode","bulkBgColor"]
-    .forEach(id => dis(id, isTrackLocked("clip")));
+  dis("bulkTransSecInput", (bt && bt.value === "none") || clipBaseLocked);
+  dis("bulkTransType", clipBaseLocked);
+  // 一括適用は全行に効くため、行ロックが1つでもあれば止める
+  const clipAnyLocked = hasAnyLock("clip");
+  ["bulkFilter","bulkMotion","bulkBgMode","bulkBgColor"]
+    .forEach(id => dis(id, clipAnyLocked));
+  // 文字メニューは入力先（共通／選択クリップ）の行で判定する。
+  // グループ中は開始・長さがグループ全体のため、メンバー行のロックでも止める
+  const tmc2 = (typeof textMenuClip === "function") ? textMenuClip() : null;
+  const textMenuRow = tmc2 ? rowOf(tmc2.textRow) : rowOf(commonTextRow);
+  const textMenuLocked = isRowLocked("text", textMenuRow);
+  const textGrp = (typeof groupOf === "function")
+    ? groupOf(tmc2 ? "text:" + tmc2.id : "common:") : null;
+  const textTimingLocked = textMenuLocked ||
+    !!(textGrp && textGrp.members.some(k => memberLocked(k)));
   ["textInput","textColor","textSize","textPos","textAnim","textFont",
-   "commonAngle","commonAngleNum","commonAngleReset","commonTextStartInput","commonTextDurInput"]
-    .forEach(id => dis(id, isTrackLocked("text")));
-  dis("plainAdd", isTrackLocked("clip")); dis("plainPos", isTrackLocked("clip")); dis("plainBgColor", isTrackLocked("clip"));
-  dis("poolAdd", isTrackLocked("clip") || !assets.some(a => a.id === selectedAssetId) || playing || exporting);
-  dis("clipVolMaster", isTrackLocked("clip"));
+   "commonAngle","commonAngleNum","commonAngleReset"]
+    .forEach(id => dis(id, textMenuLocked));
+  ["commonTextStartInput","commonTextDurInput"]
+    .forEach(id => dis(id, textTimingLocked));
+  dis("plainAdd", clipBaseLocked); dis("plainPos", clipBaseLocked); dis("plainBgColor", clipBaseLocked);
+  dis("poolAdd", clipBaseLocked || !assets.some(a => a.id === selectedAssetId) || playing || exporting);
+  dis("clipVolMaster", clipAnyLocked);
   dis("sfxVolMaster", isTrackLocked("sfx"));
   dis("bgmInput", isTrackLocked("bgm")); dis("sfxInput", isTrackLocked("sfx"));
-  dis("applyBulkFilter", !clips.length || isTrackLocked("clip"));
-  dis("applyBulkMotion", !clips.some(c => c.type === "photo") || isTrackLocked("clip"));
-  dis("applyBulkTrans", !transBoundaryCount() || isTrackLocked("clip"));
-  dis("applyBulkBg", !clips.some(c => c.type !== "black") || isTrackLocked("clip"));
-  dis("clearClips", !clips.length || isTrackLocked("clip"));
+  dis("applyBulkFilter", !clips.length || clipAnyLocked);
+  dis("applyBulkMotion", !clips.some(c => c.type === "photo") || clipAnyLocked);
+  dis("applyBulkTrans", !transBoundaryCount() || clipBaseLocked);
+  dis("applyBulkBg", !clips.some(c => c.type !== "black") || clipAnyLocked);
+  dis("clearClips", !clips.length || clipAnyLocked);
   dis("clearBgm", !bgmBuffer || isTrackLocked("bgm"));
-  dis("secPer", !clips.some(c => c.type === "photo") || isTrackLocked("clip"));
+  dis("secPer", !clips.some(c => c.type === "photo") || clipAnyLocked);
   const hasContent = clips.length > 0;
   dis("stopBtn", !hasContent); dis("seekBar", !hasContent); dis("expandBtn", !hasContent);
   dis("saveProjectBtn", !assets.length && !clips.length && !bgmBuffer && !sfxList.length);
@@ -1816,9 +1971,15 @@ function updateHistoryButtons() {
   dis("undoBtn", !undoStack.length || playing || exporting);
   dis("redoBtn", !redoStack.length || playing || exporting);
   const hasSel = selectedClipIdx >= 0 && selectedClipIdx < clips.length;
-  dis("dupClipBtn", !hasSel || playing || exporting || isTrackLocked("clip"));
-  dis("tlSplit", !hasSel || playing || exporting || isTrackLocked("clip"));
-  dis("delClipBtn", !hasSel || playing || exporting || isTrackLocked("clip"));
+  const selClip = hasSel ? clips[selectedClipIdx] : null;
+  const selClipLocked = !!selClip && isRowLocked("clip", rowOf(selClip.row, MAX_CLIP_ROWS));
+  const selTextLocked = !!selClip && !!(selClip.text && selClip.text.trim()) &&
+    isRowLocked("text", rowOf(selClip.textRow));
+  const selEffectLocked = !!selClip && effectItems.some(x =>
+    x.scope === "clip" && x.clipId === selClip.id && isRowLocked("effect", rowOf(x.tlRow)));
+  dis("dupClipBtn", !hasSel || playing || exporting || selClipLocked || selTextLocked);
+  dis("tlSplit", !hasSel || playing || exporting || selClipLocked || selTextLocked || selEffectLocked);
+  dis("delClipBtn", !hasSel || playing || exporting || selClipLocked);
   dis("tlDelete", playing || exporting || !(selectedBand || (selectedClipIdx >= 0 && clips[selectedClipIdx])));
   dis("homeBtn", exporting || !clips.length);
 }
@@ -2721,11 +2882,16 @@ function renderClipList() {
     const up = el("button", null, "↑"); up.type = "button"; up.title = "上へ";
     const down = el("button", null, "↓"); down.type = "button"; down.title = "下へ";
     const del = el("button", null, "🗑"); del.type = "button"; del.title = "削除";
-    up.disabled = idx === 0; down.disabled = idx === clips.length - 1;
+    // 順番入れ替えは相手クリップの行も動くため、どちらかがロック中なら止める
+    const clipRowLocked = isRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS));
+    up.disabled = idx === 0 || clipRowLocked ||
+      isRowLocked("clip", rowOf(clips[idx - 1].row, MAX_CLIP_ROWS));
+    down.disabled = idx === clips.length - 1 || clipRowLocked ||
+      isRowLocked("clip", rowOf(clips[idx + 1].row, MAX_CLIP_ROWS));
     up.addEventListener("click", () => moveClip(idx, -1));
     down.addEventListener("click", () => moveClip(idx, 1));
     del.addEventListener("click", () => removeClip(idx));
-    ops.dataset.lockTrack = "clip";
+    ops.dataset.lockTrack = "clip"; ops.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
     ops.append(up, down, del);
     head.append(thumb, meta, ops);
     head.addEventListener("click", (ev) => {
@@ -2737,7 +2903,7 @@ function renderClipList() {
     });
     box.appendChild(head);
 
-    const g1 = el("div", "grid"); g1.dataset.lockTrack = "clip";
+    const g1 = el("div", "grid"); g1.dataset.lockTrack = "clip"; g1.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
     if (c.type === "photo" || c.type === "black") {
       const durIn = numInput(c.dur, 0.5, 30, 0.5);
       durIn.addEventListener("input", () => {
@@ -2816,7 +2982,7 @@ function renderClipList() {
     }
     box.appendChild(g1);
 
-    const gr = el("div", "grid"); gr.dataset.lockTrack = "clip";
+    const gr = el("div", "grid"); gr.dataset.lockTrack = "clip"; gr.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
     const rowSel = el("select");
     for (let r = 0; r < clipRowCount; r++) {
       const o = el("option", null, (r + 1) + "行目" + (r === 0 ? "（本編）" : "（重ね表示）"));
@@ -2825,7 +2991,11 @@ function renderClipList() {
     rowSel.value = rowOf(c.row, MAX_CLIP_ROWS);
     rowSel.title = "クリップの行（クリップ2以降のクリップが本編の上に重なって表示されます。番号が大きいほど前面。行は元の行の左端の＋で下に追加）";
     rowSel.addEventListener("change", () => {
-      if (guardLocked("clip")) { rowSel.value = rowOf(c.row, MAX_CLIP_ROWS); return; }
+      const destRow = parseInt(rowSel.value, 10);
+      if (guardRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS)) ||
+          guardRowLocked("clip", destRow)) {
+        rowSel.value = rowOf(c.row, MAX_CLIP_ROWS); return;
+      }
       if (moveClipToRow(c, parseInt(rowSel.value, 10))) {
         selectedClipIdx = clips.indexOf(c);
         selectBand({ kind: "clip", clipId: c.id });
@@ -2867,7 +3037,7 @@ function renderClipList() {
     }
     box.appendChild(gr);
 
-    const g2 = el("div", "grid"); g2.dataset.lockTrack = "text";
+    const g2 = el("div", "grid"); g2.dataset.lockTrack = "text"; g2.dataset.lockRow = rowOf(c.textRow);
     const textIn = el("textarea"); textIn.rows = 2; textIn.maxLength = 2000;
     textIn.placeholder = c.type === "black" ? "無地背景の文字（改行可・空でもOK。先頭ならタイトル文字）" : "このクリップの文字（空なら共通文字・改行可）";
     textIn.value = c.text;
@@ -2895,14 +3065,14 @@ function renderClipList() {
       fillSelect(filterIn, FILTERS.map(f => [f[0], f[1]]));
       filterIn.value = c.filter || "none";
       filterIn.addEventListener("change", () => { c.filter = filterIn.value; if (!playing) drawFrame(currentT); });
-      const lf = labeled("フィルター", filterIn); lf.dataset.lockTrack = "clip"; g3.append(lf);
+      const lf = labeled("フィルター", filterIn); lf.dataset.lockTrack = "clip"; lf.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS); g3.append(lf);
     }
     if (c.type === "photo") {
       const motionIn = el("select");
       fillSelect(motionIn, MOTIONS);
       motionIn.value = c.motion || "none";
       motionIn.addEventListener("change", () => { c.motion = motionIn.value; if (!playing) drawFrame(currentT); });
-      const lm2 = labeled("動き", motionIn); lm2.dataset.lockTrack = "clip"; g3.append(lm2);
+      const lm2 = labeled("動き", motionIn); lm2.dataset.lockTrack = "clip"; lm2.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS); g3.append(lm2);
     }
     if (c.type !== "black") {
       const bgModeIn = el("select");
@@ -2922,23 +3092,25 @@ function renderClipList() {
         bgColorIn.value = col; bgModeIn.value = "color"; applyBg();
       });
       const lb2 = labeled("余白背景", bgModeIn); lb2.dataset.lockTrack = "clip";
-      palette.dataset.lockTrack = "clip"; bgColorIn.dataset.lockTrack = "clip";
+      lb2.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
+      palette.dataset.lockTrack = "clip"; palette.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
+      bgColorIn.dataset.lockTrack = "clip"; bgColorIn.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
       g3.append(lb2, palette, bgColorIn);
     }
     const animIn = el("select");
     fillSelect(animIn, TEXT_ANIMS);
     animIn.value = c.textAnim || "none";
     animIn.addEventListener("change", () => { c.textAnim = animIn.value; });
-    const la = labeled("文字アニメ", animIn); la.dataset.lockTrack = "text"; g3.append(la);
+    const la = labeled("文字アニメ", animIn); la.dataset.lockTrack = "text"; la.dataset.lockRow = rowOf(c.textRow); g3.append(la);
     const fontIn = el("select");
     fillSelect(fontIn, FONTS.map(f => [f[0], f[1]]));
     fontIn.value = c.textFont || "gothic";
     fontIn.addEventListener("change", () => { c.textFont = fontIn.value; syncTextMenu(); if (!playing) drawFrame(currentT); scheduleSave(); });
-    const lfo = labeled("フォント", fontIn); lfo.dataset.lockTrack = "text"; g3.append(lfo);
+    const lfo = labeled("フォント", fontIn); lfo.dataset.lockTrack = "text"; lfo.dataset.lockRow = rowOf(c.textRow); g3.append(lfo);
     box.appendChild(g3);
 
     if (c.type !== "black") {
-      const gc = el("div", "grid"); gc.dataset.lockTrack = "clip";
+      const gc = el("div", "grid"); gc.dataset.lockTrack = "clip"; gc.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
       const mkCrop = (label, key, min, max, step) => {
         const inp = el("input", "mini"); inp.type = "range"; inp.min = min; inp.max = max; inp.step = step;
         inp.value = c[key] != null ? c[key] : (key === "cropZoom" ? 1 : 0);
@@ -2959,7 +3131,7 @@ function renderClipList() {
         mkCrop("上下", "cropY", -1, 1, 0.02), cropReset);
       box.appendChild(gc);
     }
-    const g4 = el("div", "grid"); g4.dataset.lockTrack = "text";
+    const g4 = el("div", "grid"); g4.dataset.lockTrack = "text"; g4.dataset.lockRow = rowOf(c.textRow);
     const angIn = el("input", "mini");
     angIn.type = "range"; angIn.min = -180; angIn.max = 180; angIn.step = 1;
     angIn.value = c.textAngle || 0; angIn.dataset.angleFor = c.id;
@@ -2995,7 +3167,7 @@ function renderClipList() {
 
     const baseIdxOfClip = baseClips().indexOf(c);
     if (baseIdxOfClip > 0) {
-      const g5 = el("div", "grid"); g5.dataset.lockTrack = "clip";
+      const g5 = el("div", "grid"); g5.dataset.lockTrack = "clip"; g5.dataset.lockRow = rowOf(c.row, MAX_CLIP_ROWS);
       const bulk = transForClip(idx);
       const isCustom = c.transInType != null;
       const trIn = el("select");
@@ -3052,9 +3224,10 @@ function renderClipList() {
   restoreScroll();
 }
 function moveClip(idx, dir) {
-  if (guardLocked("clip")) return;
   const j = idx + dir;
   if (j < 0 || j >= clips.length || playing || exporting) return;
+  if (guardRowLocked("clip", rowOf(clips[idx].row, MAX_CLIP_ROWS))) return;
+  if (guardRowLocked("clip", rowOf(clips[j].row, MAX_CLIP_ROWS))) return;
   [clips[idx], clips[j]] = [clips[j], clips[idx]];
   if (selectedClipIdx === idx) selectedClipIdx = j;
   else if (selectedClipIdx === j) selectedClipIdx = idx;
@@ -3062,12 +3235,16 @@ function moveClip(idx, dir) {
   logMsg("クリップの順番を変えました");
 }
 function clipRemovalBlockedByLock(idxs) {
-  if (isTrackLocked("text") && idxs.some(i => clips[i] && clips[i].text && clips[i].text.trim())) {
-    notifyLocked("text"); return true;
+  for (const i of idxs) {
+    const c = clips[i];
+    if (c && c.text && c.text.trim() && guardRowLocked("text", rowOf(c.textRow))) return true;
   }
-  if (isTrackLocked("effect") && idxs.some(i => clips[i] &&
-      effectItems.some(x => x.scope === "clip" && x.clipId === clips[i].id))) {
-    notifyLocked("effect"); return true;
+  for (const i of idxs) {
+    const c = clips[i];
+    if (!c) continue;
+    const linked = effectItems.find(x => x.scope === "clip" && x.clipId === c.id &&
+      isRowLocked("effect", rowOf(x.tlRow)));
+    if (linked) { notifyLocked("effect", rowOf(linked.tlRow)); return true; }
   }
   // クリップ文字がグループ中なら、削除でグループが解けて他メンバー
   // （スタンプ・画面効果等）の時間も変わるため、関わるロックを守る
@@ -3089,7 +3266,8 @@ function deleteGuardHit() {
 }
 function removeClip(idx) {
   if (playing || exporting) return false;
-  if (guardLocked("clip")) return false;
+  if (!clips[idx]) return false;
+  if (guardRowLocked("clip", rowOf(clips[idx].row, MAX_CLIP_ROWS))) return false;
   if (clipRemovalBlockedByLock([idx])) return false;
   if (deleteGuardHit()) return false;
   lastDeleteAt = Date.now();
@@ -3292,7 +3470,7 @@ function renderAssetPool() {
     });
     pool.appendChild(item);
   });
-  $("poolAdd").disabled = !assets.some(a => a.id === selectedAssetId) || playing || exporting;
+  $("poolAdd").disabled = !assets.some(a => a.id === selectedAssetId) || playing || exporting || isRowLocked("clip", 0);
   $("poolDelete").disabled = !assets.some(a => a.id === selectedAssetId) || playing || exporting;
   restoreScroll();
 }
@@ -3301,7 +3479,7 @@ async function addSelectedAssetToTimeline() {
   const asset = assets.find(a => a.id === selectedAssetId);
   if (!asset) { showError("先に素材プールから素材を選んでください。"); return; }
   if (playing || exporting || addingClip) return;
-  if (guardLocked("clip")) return;
+  if (guardRowLocked("clip", 0)) return;
   if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
   const addDur = asset.type === "video" ? Math.min(asset.srcDur, LIMITS.clipDurSec) : secPer();
   if (!canGrowTotal(addDur)) { warnTotalDur(); return; }
@@ -3311,7 +3489,7 @@ async function addSelectedAssetToTimeline() {
   let clip;
   try { clip = await createClipFromAsset(asset); }
   finally { addingClip = false; }
-  if (epoch !== projectEpoch || exporting || playing || restoring || isTrackLocked("clip") ||
+  if (epoch !== projectEpoch || exporting || playing || restoring || isRowLocked("clip", 0) ||
       !assets.some(a => a.id === asset.id) || clips.length >= LIMITS.clips) {
     if (clip.video) clip.video.remove();
     logMsg("読み込み中に状態が変わったため、クリップ追加を取り消しました");
@@ -3333,7 +3511,7 @@ $("poolAdd").addEventListener("click", addSelectedAssetToTimeline);
 })();
 $("plainAdd").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardLocked("clip")) return;
+  if (guardRowLocked("clip", 0)) return;
   if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
   if (!canGrowTotal(2.5)) { warnTotalDur(); return; }
   const pos = $("plainPos").value; // start=先頭 / end=最後尾 / after=選択クリップの後ろ
@@ -3359,7 +3537,8 @@ $("poolDelete").addEventListener("click", () => {
   const asset = assets.find(a => a.id === selectedAssetId);
   if (!asset || playing || exporting) return;
   const used = clips.filter(c => c.assetId === asset.id).length;
-  if (used && guardLocked("clip")) return;
+  if (used && clips.some(c => c.assetId === asset.id &&
+      guardRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS)))) return;
   if (used && clipRemovalBlockedByLock(
       clips.map((c, i) => c.assetId === asset.id ? i : -1).filter(i => i >= 0))) return;
   if (used && !confirm("この素材はタイムラインで" + used + "回使われています。素材と、そのクリップも削除しますか？")) return;
@@ -3429,7 +3608,7 @@ $("mediaInput").addEventListener("change", async (ev) => {
 });
 $("clearClips").addEventListener("click", () => {
   if (!clips.length || exporting) return;
-  if (guardLocked("clip")) return;
+  if (guardAnyLock("clip")) return;
   if (clipRemovalBlockedByLock(clips.map((c, i) => i))) return;
   if (!confirm("タイムラインのクリップ" + clips.length + "個を全部消しますか？（素材プールは残り、もとに戻すでも戻せます）")) return;
   projectEpoch++;
@@ -3443,6 +3622,7 @@ $("clearClips").addEventListener("click", () => {
 });
 $("secPer").addEventListener("input", (ev) => {
   if (ev.target.value === "") return;
+  if (guardAnyLock("clip")) { ev.target.value = secPerVal; return; }
   let want = clamp(num(ev.target.value, secPerVal), 0.5, 30);
   const photoCount = clips.filter(c => c.type === "photo").length;
   if (photoCount > 0 && want > secPerVal) {
@@ -3514,8 +3694,13 @@ $("textTargetSeg").addEventListener("click", (ev) => {
   syncTextMenu(); updateSummaries(); scheduleSave();
   logMsg("文字の入力先：" + (textTargetMode === "clip" ? "選択中のクリップ" : "共通文字"));
 });
+function textMenuRowLocked() {
+  const c = textMenuClip();
+  return isRowLocked("text", c ? rowOf(c.textRow) : rowOf(commonTextRow));
+}
 ["textInput", "textColor", "textSize"].forEach(id =>
   $(id).addEventListener("input", () => {
+    if (textMenuRowLocked()) { syncTextMenu(); return; }
     const c = textMenuClip();
     if (c) {
       if (id === "textInput") c.text = $("textInput").value;
@@ -3530,6 +3715,7 @@ $("textTargetSeg").addEventListener("click", (ev) => {
     renderBands(); updateSummaries(); scheduleSave();
   }));
 $("textPos").addEventListener("input", () => {
+  if (textMenuRowLocked()) { syncTextMenu(); return; }
   const c = textMenuClip();
   if (c) {
     c.textPos = $("textPos").value; c.textX = 0.5; c.textY = posToY(c.textPos);
@@ -3550,7 +3736,7 @@ $("transTargetSeg").addEventListener("click", (ev) => {
 $("transSeg").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button");
   if (!btn || playing || exporting) return;
-  if (guardLocked("clip")) return;
+  if (guardRowLocked("clip", 0)) return;
   if (transTargetMode === "selected") {
     const bd = selectedTransBoundary();
     if (!bd || bd.nextIdx < 0) {
@@ -3578,7 +3764,7 @@ $("transSeg").addEventListener("click", (ev) => {
   logMsg("切り替え効果（一括の基準）：" + btn.textContent + "（" + fmt(transSec()) + "、個別設定の境目はそのまま）");
 });
 $("transClearIndividual").addEventListener("click", () => {
-  if (playing || exporting || guardLocked("clip")) return;
+  if (playing || exporting || guardRowLocked("clip", 0)) return;
   const bd = selectedTransBoundary();
   if (!bd || bd.nextIdx < 0) return;
   clips[bd.nextIdx].transInType = null;
@@ -3588,6 +3774,7 @@ $("transClearIndividual").addEventListener("click", () => {
 });
 $("transSec").addEventListener("input", (ev) => {
   if (ev.target.value === "") return;
+  if (guardRowLocked("clip", 0)) return;
   if (transTargetMode === "selected") {
     const bd = selectedTransBoundary();
     if (!bd || bd.nextIdx < 0) return;
@@ -3653,6 +3840,7 @@ fillSelect($("textAnim"), TEXT_ANIMS);
 })();
 fillSelect($("textFont"), FONTS.map(f => [f[0], f[1]]));
 $("textFont").addEventListener("input", () => {
+  if (textMenuRowLocked()) { syncTextMenu(); return; }
   const c = textMenuClip();
   if (c) c.textFont = $("textFont").value; else commonTextFont = $("textFont").value;
   if (!playing) drawFrame(currentT);
@@ -3660,7 +3848,7 @@ $("textFont").addEventListener("input", () => {
 });
 $("effectSeg").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button");
-  if (!btn) return;
+  if (!btn || isRowLocked("effect", 0)) return;
   document.querySelectorAll("#effectSeg button").forEach(b => b.classList.toggle("on", b === btn));
   pendingEffectType = btn.dataset.effect;
 });
@@ -3687,6 +3875,7 @@ function renderEffectList() {
   effectItems.forEach(item => {
     const box = el("div", "clip");
     const g = el("div", "grid");
+    g.dataset.lockTrack = "effect"; g.dataset.lockRow = rowOf(item.tlRow);
     const grp = groupOf("effect:" + item.id);
     g.appendChild(el("span", "name", EFFECT_LABELS[item.type] + "（" +
       (grp ? "🔗グループ中・元の適用範囲：" : "") + effectScopeLabel(item) + "）"));
@@ -3702,7 +3891,8 @@ function renderEffectList() {
       const startIn = numInput(tm.start, 0, 600, 0.5);
       startIn.addEventListener("input", () => {
         if (startIn.value === "") return;
-        if (grp && guardGroupLocked(grp)) { startIn.value = grp.start; return; }
+        if (grp ? guardGroupLocked(grp)
+                : guardRowLocked("effect", rowOf(item.tlRow))) { startIn.value = tm.start; return; }
         tm.start = clamp(num(startIn.value, tm.start), 0, 600);
         renderBands(); if (grp) { renderStampList(); renderGroupList(); }
         drawFrame(currentT); scheduleSave();
@@ -3710,7 +3900,8 @@ function renderEffectList() {
       const durIn = numInput(tm.dur, 0.1, 600, 0.5);
       durIn.addEventListener("input", () => {
         if (durIn.value === "") return;
-        if (grp && guardGroupLocked(grp)) { durIn.value = grp.dur; return; }
+        if (grp ? guardGroupLocked(grp)
+                : guardRowLocked("effect", rowOf(item.tlRow))) { durIn.value = tm.dur; return; }
         tm.dur = clamp(num(durIn.value, tm.dur), 0.1, 600);
         renderBands(); if (grp) { renderStampList(); renderGroupList(); }
         drawFrame(currentT); scheduleSave();
@@ -3721,7 +3912,7 @@ function renderEffectList() {
     del.addEventListener("click", () => {
       if (exporting) return;
       // グループ中の削除は他メンバーの時間も変えるため、関わる全トラックを見る
-      if (grp ? guardGroupLocked(grp) : guardLocked("effect")) return;
+      if (grp ? guardGroupLocked(grp) : guardRowLocked("effect", rowOf(item.tlRow))) return;
       effectItems = effectItems.filter(x => x.id !== item.id);
       renderEffectList(); updateInfo(); drawFrame(currentT);
       logMsg("画面効果を削除しました：" + EFFECT_LABELS[item.type]);
@@ -3730,11 +3921,12 @@ function renderEffectList() {
     box.appendChild(g);
     list.appendChild(box);
   });
+  applyLockUI();
   restoreScroll();
 }
 $("addEffect").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardLocked("effect")) return;
+  if (guardRowLocked("effect", 0)) return;
   if (effectItems.length >= LIMITS.effects) { showError("画面効果は" + LIMITS.effects + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要な効果を削除してください。"); return; }
   const scope = $("effectScope").value;
   const item = { id: nextEffectId++, type: pendingEffectType, scope,
@@ -3756,6 +3948,7 @@ $("addEffect").addEventListener("click", () => {
   logMsg("画面効果を追加しました：" + EFFECT_LABELS[item.type] + "（" + effectScopeLabel(item) + "）");
 });
 $("textAnim").addEventListener("input", () => {
+  if (textMenuRowLocked()) { syncTextMenu(); return; }
   const c = textMenuClip();
   if (c) c.textAnim = $("textAnim").value; else commonTextAnim = $("textAnim").value;
   if (!playing) drawFrame(currentT);
@@ -3771,22 +3964,27 @@ function syncAngleUI() {
 [["commonAngle", "commonAngleNum",
   () => { const c = textMenuClip(); return c ? (c.textAngle || 0) : commonTextAngle; },
   v => { const c = textMenuClip(); if (c) c.textAngle = v; else commonTextAngle = v; }]].forEach(([rid, nid, get, set]) => {
-  $(rid).addEventListener("input", () => { set(snapAngle(clamp(num($(rid).value, 0), -180, 180))); syncAngleUI(); if (!playing) drawFrame(currentT); scheduleSave(); });
+  $(rid).addEventListener("input", () => {
+    if (textMenuRowLocked()) { syncAngleUI(); return; }
+    set(snapAngle(clamp(num($(rid).value, 0), -180, 180))); syncAngleUI(); if (!playing) drawFrame(currentT); scheduleSave();
+  });
   $(nid).addEventListener("input", () => {
     if ($(nid).value === "") return;
+    if (textMenuRowLocked()) { syncAngleUI(); return; }
     set(snapAngle(clamp(num($(nid).value, get()), -180, 180))); syncAngleUI();
     if (!playing) drawFrame(currentT); scheduleSave();
   });
   $(nid).addEventListener("change", () => syncAngleUI());
 });
 $("commonAngleReset").addEventListener("click", () => {
+  if (textMenuRowLocked()) { syncAngleUI(); return; }
   const c = textMenuClip();
   if (c) c.textAngle = 0; else commonTextAngle = 0;
   syncAngleUI(); drawFrame(currentT); scheduleSave();
 });
 $("applyBulkFilter").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardLocked("clip")) return;
+  if (guardAnyLock("clip")) return;
   const v = $("bulkFilter").value;
   bulkFilterVal = v;
   clips.forEach(c => { c.filter = v; });
@@ -3795,7 +3993,7 @@ $("applyBulkFilter").addEventListener("click", () => {
 });
 $("applyBulkMotion").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardLocked("clip")) return;
+  if (guardAnyLock("clip")) return;
   const v = $("bulkMotion").value;
   bulkMotionVal = v;
   clips.forEach(c => { if (c.type === "photo") c.motion = v; });
@@ -3818,7 +4016,7 @@ $("applyBulkMotion").addEventListener("click", () => {
 })();
 $("applyBulkBg").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardLocked("clip")) return;
+  if (guardAnyLock("clip")) return;
   bulkBgMode = $("bulkBgMode").value;
   bulkBgColor = $("bulkBgColor").value;
   clips.forEach(c => { if (c.type !== "black") { c.bgMode = bulkBgMode; c.bgColor = bulkBgColor; } });
@@ -3829,7 +4027,7 @@ $("applyBulkBg").addEventListener("click", () => {
 $("bulkTransType").addEventListener("change", updateControlStates);
 $("applyBulkTrans").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardLocked("clip")) return;
+  if (guardRowLocked("clip", 0)) return;
   { // 合計上限シミュレーション（個別上書きまで含めて実測）
     const savedType = transType, savedSec = bulkTransSecVal;
     const savedIn = clips.map(c => [c.transInType, c.transInSec]);
@@ -4361,10 +4559,9 @@ function effectiveTiming(key) {
   const g = groupOf(key);
   return g ? { start: g.start, dur: g.dur } : individualTiming(key);
 }
-// グループに関わるロック中トラックがあれば通知して true（操作不可）
+// グループメンバーに全体ロック・行ロック中のものがあれば通知して true（操作不可）
 function guardGroupLocked(g) {
-  const tracks = [...new Set(g.members.map(memberTrack))];
-  for (const t of tracks) if (isTrackLocked(t)) { notifyLocked(t); return true; }
+  for (const k of g.members) if (guardMemberLocked(k)) return true;
   return false;
 }
 function refreshGroupUI() {
@@ -4374,7 +4571,7 @@ function refreshGroupUI() {
 function toggleMultiSel(key) {
   if (playing || exporting) return;
   if (!memberExists(key)) return;
-  if (guardLocked(memberTrack(key))) return; // ロック中トラックの帯は選択対象にしない
+  if (guardMemberLocked(key)) return; // ロック中の行の帯は選択対象にしない
   const beforeSize = multiSel.size;
   if (multiSel.has(key)) multiSel.delete(key); else multiSel.add(key);
   multiSelMode = multiSel.size > 0; // 1個目で開始、0個で終了して通常モードへ
@@ -4414,7 +4611,7 @@ function makeGroup() {
   pruneGroups();
   const keys = [...multiSel].filter(k => memberExists(k));
   if (keys.length < 2) { showError("グループ化するには、帯を1個長押し（PCはCtrl＋クリック）して複数選択モードに入り、2個目からはタップで選んで、2つ以上にしてください。"); return; }
-  for (const k of keys) if (guardLocked(memberTrack(k))) return;
+  for (const k of keys) if (guardMemberLocked(k)) return;
   const existing = groups.filter(g => g.members.some(k => keys.indexOf(k) >= 0));
   for (const g of existing) if (guardGroupLocked(g)) return; // 合流先にロック中メンバーがいる場合
   const members = [];
@@ -4498,7 +4695,7 @@ function renderGroupList() {
     return;
   }
   groups.forEach((g, gi) => {
-    const gLocked = g.members.some(k => isTrackLocked(memberTrack(k)));
+    const gLocked = g.members.some(k => memberLocked(k));
     const box = el("div", "clip");
     const head = el("div", "grid");
     head.appendChild(el("span", "name", "🔗 グループ" + (gi + 1) + "（" + g.members.length + "個）"));
@@ -4561,12 +4758,14 @@ function renderGroupList() {
 // 既存の仕組みでそのまま同じ順序になる（旧保存データも互換）。
 function moveStampOrder(id, dir) { // dir: 1=一つ前面へ / -1=一つ後面へ
   if (playing || exporting) return;
-  if (guardLocked("stamp")) return;
   const idx = stampItems.findIndex(x => x.id === id);
   if (idx < 0) return;
   let j = idx + dir;
   while (j >= 0 && j < stampItems.length && isFrameKind(stampItems[j].kind)) j += dir;
   if (j < 0 || j >= stampItems.length) return; // すでに最前面／最後面
+  // 入れ替え相手の行も動くため、どちらかがロック中なら止める
+  if (guardRowLocked("stamp", rowOf(stampItems[idx].tlRow))) return;
+  if (guardRowLocked("stamp", rowOf(stampItems[j].tlRow))) return;
   const tmp = stampItems[idx]; stampItems[idx] = stampItems[j]; stampItems[j] = tmp;
   selectedBand = { kind: "stamp", stampId: id };
   renderStampList(); renderBands(); drawFrame(currentT); scheduleSave();
@@ -4595,6 +4794,7 @@ function renderStampList() {
     const fromFront = dispIdx + 1; // 1=最前面
     const box = el("div", "clip");
     const g = el("div", "grid");
+    g.dataset.lockTrack = "stamp"; g.dataset.lockRow = rowOf(st.tlRow);
     g.appendChild(el("span", "name", stampName(st) + " スタンプ"));
     const orderEl = el("span", "kind", "重なり順：前面から" + fromFront + "/" + total +
       (total > 1 && fromFront === 1 ? "（最前面）" : total > 1 && fromFront === total ? "（最後面）" : ""));
@@ -4606,9 +4806,13 @@ function renderStampList() {
       const what = dir > 0 ? "一つ前面へ" : "一つ後面へ";
       b.title = "「" + stampName(st) + "」を" + what + "移動";
       b.setAttribute("aria-label", b.title);
-      // 端（最前面／最後面）とロック中は押せない。ロック解除時は一覧が
-      // 作り直される（toggleTrackLock）ため、端の無効化が誤って解けることはない。
-      b.disabled = isTrackLocked("stamp") || (dir > 0 ? fromFront === 1 : fromFront === total);
+      // 端（最前面／最後面）とロック中（自分の行・入れ替え相手の行）は押せない。
+      // ロック解除時は一覧が作り直されるため、端の無効化が誤って解けることはない。
+      const neighbor = dir > 0 ? onlyStamps[total - fromFront + 1]
+                               : onlyStamps[total - fromFront - 1];
+      b.disabled = isRowLocked("stamp", rowOf(st.tlRow)) ||
+        !!(neighbor && isRowLocked("stamp", rowOf(neighbor.tlRow))) ||
+        (dir > 0 ? fromFront === 1 : fromFront === total);
       b.addEventListener("click", () => moveStampOrder(st.id, dir));
       return b;
     };
@@ -4623,7 +4827,8 @@ function renderStampList() {
     const startIn = numInput(tm0.start, 0, 600, 0.5);
     startIn.addEventListener("input", () => {
       if (startIn.value === "") return;
-      if (grp && guardGroupLocked(grp)) { startIn.value = grp.start; return; }
+      if (grp ? guardGroupLocked(grp)
+              : guardRowLocked("stamp", rowOf(st.tlRow))) { startIn.value = tm0.start; return; }
       tm0.start = clamp(num(startIn.value, tm0.start), 0, 600);
       renderBands(); if (grp) { renderEffectList(); renderGroupList(); }
       drawFrame(currentT); scheduleSave();
@@ -4631,7 +4836,8 @@ function renderStampList() {
     const durIn = numInput(tm0.dur, 0.1, 600, 0.5);
     durIn.addEventListener("input", () => {
       if (durIn.value === "") return;
-      if (grp && guardGroupLocked(grp)) { durIn.value = grp.dur; return; }
+      if (grp ? guardGroupLocked(grp)
+              : guardRowLocked("stamp", rowOf(st.tlRow))) { durIn.value = tm0.dur; return; }
       tm0.dur = clamp(num(durIn.value, tm0.dur), 0.1, 600);
       renderBands(); if (grp) { renderEffectList(); renderGroupList(); }
       drawFrame(currentT); scheduleSave();
@@ -4651,7 +4857,7 @@ function renderStampList() {
     angReset.addEventListener("click", () => setAng(0));
     const del = el("button", "small", "🗑"); del.type = "button";
     del.addEventListener("click", () => {
-      if (grp ? guardGroupLocked(grp) : guardLocked("stamp")) return;
+      if (grp ? guardGroupLocked(grp) : guardRowLocked("stamp", rowOf(st.tlRow))) return;
       stampItems = stampItems.filter(x => x.id !== st.id);
       renderStampList(); updateInfo(); drawFrame(currentT);
       logMsg("スタンプを削除しました：" + stampName(st));
@@ -4663,6 +4869,7 @@ function renderStampList() {
     box.appendChild(g);
     list.appendChild(box);
   });
+  applyLockUI();
   restoreScroll();
   renderFrameList();
 }
@@ -4675,14 +4882,15 @@ function renderFrameList() {
   frames.forEach(st => {
     const box = el("div", "clip");
     const g = el("div", "grid");
+    g.dataset.lockTrack = "stamp"; g.dataset.lockRow = rowOf(st.tlRow);
     g.appendChild(el("span", "name", stampName(st) + " 飾り枠"));
     const startIn = numInput(st.start, 0, 600, 0.5);
-    startIn.addEventListener("input", () => { if (startIn.value === "") return; st.start = clamp(num(startIn.value, st.start), 0, 600); renderBands(); drawFrame(currentT); scheduleSave(); });
+    startIn.addEventListener("input", () => { if (startIn.value === "") return; if (guardRowLocked("stamp", rowOf(st.tlRow))) { startIn.value = st.start; return; } st.start = clamp(num(startIn.value, st.start), 0, 600); renderBands(); drawFrame(currentT); scheduleSave(); });
     const durIn = numInput(st.dur, 0.1, 600, 0.5);
-    durIn.addEventListener("input", () => { if (durIn.value === "") return; st.dur = clamp(num(durIn.value, st.dur), 0.1, 600); renderBands(); drawFrame(currentT); scheduleSave(); });
+    durIn.addEventListener("input", () => { if (durIn.value === "") return; if (guardRowLocked("stamp", rowOf(st.tlRow))) { durIn.value = st.dur; return; } st.dur = clamp(num(durIn.value, st.dur), 0.1, 600); renderBands(); drawFrame(currentT); scheduleSave(); });
     const del = el("button", "small", "🗑"); del.type = "button";
     del.addEventListener("click", () => {
-      if (guardLocked("stamp")) return;
+      if (guardRowLocked("stamp", rowOf(st.tlRow))) return;
       stampItems = stampItems.filter(x => x.id !== st.id);
       renderFrameList(); updateInfo(); drawFrame(currentT); // スタンプ一覧まで作り直さない
       logMsg("飾り枠を削除しました：" + stampName(st));
@@ -4691,6 +4899,7 @@ function renderFrameList() {
     box.appendChild(g);
     list.appendChild(box);
   });
+  applyLockUI();
 }
 (function initStampPalette() {
   const host = $("stampPalette");
@@ -4717,7 +4926,7 @@ function renderFrameList() {
       b.appendChild(im); // 素材のみ表示（名前テキストは出さない。名前はtitle/aria-label）
       b.addEventListener("click", () => {
         if (playing || exporting) return;
-        if (guardLocked("stamp")) return;
+        if (guardRowLocked("stamp", 0)) return;
         if (!clips.length) { showError("先にクリップを追加してください。スタンプはその位置に入ります。"); openPanel("clips"); return; }
         if (stampItems.length >= LIMITS.stamps) { showError("スタンプは" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なスタンプを削除してください。"); return; }
         const st = { id: nextStampId++, kind: def.id, start: clamp(currentT, 0, 600), dur: 3,
@@ -4730,7 +4939,7 @@ function renderFrameList() {
       host.appendChild(b);
     });
   }
-  genreSel.addEventListener("change", renderPalette);
+  genreSel.addEventListener("change", () => { renderPalette(); applyLockUI(); });
   renderPalette();
 })();
 function updateFramePaletteThumb() {
@@ -4771,7 +4980,7 @@ function updateFramePaletteThumb() {
   b.appendChild(cv); // 素材のみ表示（名前テキストは出さない。名前はtitle/aria-label）
   b.addEventListener("click", () => {
     if (playing || exporting) return;
-    if (guardLocked("stamp")) return;
+    if (guardRowLocked("stamp", 0)) return;
     if (!clips.length) { showError("先にクリップを追加してください。飾り枠はその位置に入ります。"); openPanel("clips"); return; }
     if (stampItems.length >= LIMITS.stamps) { showError("スタンプ・飾り枠は合わせて" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なものを削除してください。"); return; }
     const start = clamp(currentT, 0, 600);
@@ -4803,10 +5012,12 @@ const TEMPLATES = [
       if (guardLockedAny(["clip", "effect", "text"])) return;
       // 画面効果の置き換えでグループが解けるとスタンプの時間も変わるため、
       // 効果を含むグループがあるときはスタンプのロックも守る
-      if (isTrackLocked("stamp") && groups.some(gr =>
-          gr.members.some(k => memberTrack(k) === "effect") &&
-          gr.members.some(k => memberTrack(k) === "stamp"))) {
-        notifyLocked("stamp"); return;
+      const lockedStampMember = groups
+        .filter(gr => gr.members.some(k => memberTrack(k) === "effect"))
+        .flatMap(gr => gr.members)
+        .find(k => memberTrack(k) === "stamp" && memberLocked(k));
+      if (lockedStampMember) {
+        notifyLocked("stamp", memberRow(lockedStampMember)); return;
       }
       if (effectItems.length && !confirm("テンプレートを適用すると、今の画面効果は置き換わります。続けますか？（もとに戻すで取り消せます）")) return;
       { const savedType = transType, savedSec = bulkTransSecVal;
@@ -4843,6 +5054,7 @@ const TEMPLATES = [
 })();
 // ---- 音量バランス ----
 $("clipVolMaster").addEventListener("input", (ev) => {
+  if (guardAnyLock("clip")) { ev.target.value = Math.round(clipVolMaster * 100); return; }
   clipVolMaster = num(ev.target.value, 100) / 100;
   if (playing && audioCtx) clips.forEach(c => { if (c.type === "video") scheduleClipFade(c, currentT); });
   scheduleSave();
@@ -5229,6 +5441,7 @@ $("commonTextStartInput").addEventListener("input", (ev) => {
   if (ev.target.value === "") return;
   const c = textMenuClip();
   const tg = groupOf(c ? "text:" + c.id : "common:");
+  if (!tg && textMenuRowLocked()) { syncTimingUI(); return; }
   if (tg) {
     if (guardGroupLocked(tg)) { syncTimingUI(); return; }
     tg.start = clamp(num(ev.target.value, tg.start), 0, 600);
@@ -5239,6 +5452,7 @@ $("commonTextStartInput").addEventListener("input", (ev) => {
 $("commonTextDurInput").addEventListener("input", (ev) => {
   const c = textMenuClip();
   const tg = groupOf(c ? "text:" + c.id : "common:");
+  if (!tg && textMenuRowLocked()) { syncTimingUI(); return; }
   if (tg) {
     if (guardGroupLocked(tg)) { syncTimingUI(); return; }
     if (ev.target.value !== "") tg.dur = clamp(num(ev.target.value, tg.dur), 0.1, 600);
@@ -5799,8 +6013,9 @@ function getTextAngle(target) {
   return c ? (c.textAngle || 0) : 0;
 }
 function textTrackKey(target) { return "text"; }
+function textTargetLocked(target) { return isRowLocked("text", textTargetRow(target)); }
 function setTextAngle(target, v) {
-  if (isTrackLocked(textTrackKey(target))) return;
+  if (textTargetLocked(target)) return;
   v = snapAngle(clamp(v, -180, 180));
   if (target.kind === "common") commonTextAngle = v;
   else {
@@ -5826,7 +6041,7 @@ function getTextPos(target) {
   return c ? { x: c.textX != null ? c.textX : 0.5, y: c.textY != null ? c.textY : posToY(c.textPos) } : null;
 }
 function setTextPos(target, x, y) {
-  if (isTrackLocked(textTrackKey(target))) return;
+  if (textTargetLocked(target)) return;
   x = clamp(x, 0.03, 0.97); y = clamp(y, 0.03, 0.97);
   if (target.kind === "common") { commonTextX = x; commonTextY = y; }
   else { const c = textTargetObj(target); if (c) { c.textX = x; c.textY = y; } }
@@ -5837,7 +6052,7 @@ function getTextSize(target) {
   return c ? c.textSize : 7;
 }
 function setTextSize(target, v) {
-  if (isTrackLocked(textTrackKey(target))) return;
+  if (textTargetLocked(target)) return;
   v = clamp(v, 2, 24);
   if (target.kind === "common") { commonTextSize = clamp(v, 3, 16); syncTextMenu(); }
   else { const c = textTargetObj(target); if (c) c.textSize = clamp(v, 3, 16); }
@@ -5908,7 +6123,7 @@ canvas.addEventListener("pointerdown", (ev) => {
     const st = stampItems.find(x => x.id === stampHit.id);
     if (st) {
       selectedBand = { kind: "stamp", stampId: st.id };
-      if (guardLocked("stamp")) { redrawPreview(); return; }
+      if (guardRowLocked("stamp", rowOf(st.tlRow))) { redrawPreview(); return; }
       const onHandle = Math.hypot(pt.x - stampHit.handleX, pt.y - stampHit.handleY) <= Math.max(26, outW * 0.045);
       stampDragState = onHandle
         ? { st, mode: "handle",
@@ -5942,7 +6157,7 @@ canvas.addEventListener("pointerdown", (ev) => {
   }
   if (hit) {
     selectedText = hit.target;
-    if (guardLocked(textTrackKey(selectedText))) { redrawPreview(); return; }
+    if (guardRowLocked("text", textTargetRow(selectedText))) { redrawPreview(); return; }
     const pos = getTextPos(selectedText);
     if (hit.onHandle) {
       rotateState = { target: selectedText,
@@ -5966,7 +6181,7 @@ canvas.addEventListener("pointerdown", (ev) => {
       if (pc) {
         selectedClipIdx = clips.indexOf(pc);
         selectBand({ kind: "clip", clipId: pc.id });
-        if (guardLocked("clip")) { redrawPreview(); return; }
+        if (guardRowLocked("clip", rowOf(pc.row, MAX_CLIP_ROWS))) { redrawPreview(); return; }
         cropDragState = { clip: pc, pip: true,
           dx: pt.x - (pc.pipX != null ? pc.pipX : 0.72) * outW,
           dy: pt.y - (pc.pipY != null ? pc.pipY : 0.26) * outH };
@@ -5975,11 +6190,12 @@ canvas.addEventListener("pointerdown", (ev) => {
       }
     }
     const c = previewMainClip();
-    if (c && activePointers.size === 1 && !isTrackLocked("clip")) {
+    if (c && activePointers.size === 1 && !isRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS))) {
       selectedClipIdx = clips.indexOf(c);
       cropDragState = { clip: c, startX: pt.x, startY: pt.y, cropX: c.cropX || 0, cropY: c.cropY || 0 };
       canvas.style.cursor = "grabbing";
-    } else if (c && isTrackLocked("clip")) notifyLocked("clip");
+    } else if (c && isRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS)))
+      notifyLocked("clip", rowOf(c.row, MAX_CLIP_ROWS));
     redrawPreview();
   }
 });
@@ -6113,7 +6329,7 @@ canvas.addEventListener("wheel", (ev) => {
     if (st) {
       ev.preventDefault();
       selectedBand = { kind: "stamp", stampId: st.id };
-      if (guardLocked("stamp")) return;
+      if (guardRowLocked("stamp", rowOf(st.tlRow))) return;
       st.size = clamp(st.size * (ev.deltaY < 0 ? 1.1 : 0.9), 2, 60);
       redrawPreview(); renderStampList(); scheduleSave();
       return;
@@ -6127,7 +6343,7 @@ canvas.addEventListener("wheel", (ev) => {
       const pc = clips.find(x => x.id === pipHit.id);
       if (pc) {
         ev.preventDefault();
-        if (guardLocked("clip")) return;
+        if (guardRowLocked("clip", rowOf(pc.row, MAX_CLIP_ROWS))) return;
         selectedClipIdx = clips.indexOf(pc);
         selectBand({ kind: "clip", clipId: pc.id });
         pc.pipScale = clamp((pc.pipScale != null ? pc.pipScale : 0.42) *
@@ -6139,7 +6355,7 @@ canvas.addEventListener("wheel", (ev) => {
     const c = previewMainClip();
     if (!c) return;
     ev.preventDefault();
-    if (guardLocked("clip")) return;
+    if (guardRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS))) return;
     selectedClipIdx = clips.indexOf(c);
     c.cropZoom = clamp((c.cropZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9), 1, 4);
     syncCropInputs(c); redrawPreview(); scheduleSave();
@@ -6373,7 +6589,7 @@ function attachSegDrag(seg, clip) {
     selectBand({ kind: "clip", clipId: clip.id });
     updateHistoryButtons();
     if (typeof syncTextMenu === "function") syncTextMenu();
-    if (isTrackLocked("clip")) {
+    if (isRowLocked("clip", rowOf(clip.row, MAX_CLIP_ROWS))) {
       // ロック中：選択とタップでの位置移動だけ許可し、並び替え・長さ変更はしない
       const sx = ev.clientX;
       const onUpLocked = (up) => {
@@ -6382,7 +6598,8 @@ function attachSegDrag(seg, clip) {
         if (Math.abs(up.clientX - sx) <= 5) {
           seekTo(titleDur() + clipStarts()[idx0] + 0.001);
           revealClipInPanel(idx0);
-        } else if (up.type === "pointerup") notifyLocked("clip");
+        } else if (up.type === "pointerup")
+          notifyLocked("clip", rowOf(clip.row, MAX_CLIP_ROWS));
       };
       seg.addEventListener("pointerup", onUpLocked);
       seg.addEventListener("pointercancel", onUpLocked);
@@ -6495,6 +6712,7 @@ function attachSegDrag(seg, clip) {
       seg.style.transform = "";
       if (insertLine) { insertLine.remove(); insertLine = null; }
       if (rowDrag && targetRow !== origRow) {
+        if (guardRowLocked("clip", targetRow)) { renderBands(); return; }
         moveClipToRow(clip, targetRow);
         const idx2 = clips.indexOf(clip);
         selectedClipIdx = idx2;
@@ -6554,8 +6772,16 @@ function attachAbsDrag(seg, item, kind, opts) {
     // 始まった時点で初めて単一選択する（下の onMove）。
     if (opts.bandSel && !inMultiMode) selectBand(opts.bandSel);
     const trackKey = trackKeyForBandKind(kind);
-    const lockKeys = opts.lockKeys || [trackKey];
-    const lockedKey = lockKeys.find(k => isTrackLocked(k));
+    // ロック判定：グループはメンバー全員の行、単体は自分の行、効果音/BGMは全体
+    let lockedDesc = null;
+    if (opts.lockMembers) {
+      const mk = opts.lockMembers.find(k => memberLocked(k));
+      if (mk) lockedDesc = { key: memberTrack(mk), row: memberRow(mk) };
+    } else if (opts.lockRow != null) {
+      if (isRowLocked(trackKey, opts.lockRow))
+        lockedDesc = { key: trackKey, row: opts.lockRow };
+    } else if (isTrackLocked(trackKey)) lockedDesc = { key: trackKey, row: null };
+    const lockedKey = lockedDesc ? lockedDesc.key : null;
     // 長押し（500ms・動かさない）で複数選択の付け外し（1個目の開始にも、モード中の付け外しにも使える）
     let longTimer = 0, longFired = false;
     if (opts.groupKey) longTimer = setTimeout(() => {
@@ -6573,12 +6799,12 @@ function attachAbsDrag(seg, item, kind, opts) {
         if (longFired) return;
         if (Math.abs(up.clientX - sx) <= 5 && Math.abs(up.clientY - sy) <= 10) {
           if (inMultiMode) {
-            // モード中のタップは複数選択の付け外し。自分のトラックがロック中なら
+            // モード中のタップは複数選択の付け外し。自分の行がロック中なら
             // toggleMultiSel が通知して選択しない（ロック中帯はタップでも選べない）
             if (up.type === "pointerup") toggleMultiSel(opts.groupKey);
           } else if (opts.onTap) opts.onTap();
           else openPanel(kind === "effect" ? "effect" : kind === "bgm" ? "bgm" : "sfx");
-        } else if (up.type === "pointerup") notifyLocked(lockedKey);
+        } else if (up.type === "pointerup") notifyLocked(lockedDesc.key, lockedDesc.row);
       };
       seg.addEventListener("pointerup", onUpLocked);
       seg.addEventListener("pointercancel", onUpLocked);
@@ -6638,7 +6864,10 @@ function attachAbsDrag(seg, item, kind, opts) {
       if (longFired) return; // 長押し複数選択が済んだのでタップ/ドラッグ扱いにしない
       seg.classList.remove("rowDragging"); seg.style.transform = "";
       if (rowDrag) {
-        if (targetRow !== (opts.row || 0) && opts.onRowChange) opts.onRowChange(targetRow);
+        if (targetRow !== (opts.row || 0) && opts.onRowChange) {
+          if (guardRowLocked(trackKey, targetRow)) { renderBands(); return; }
+          opts.onRowChange(targetRow);
+        }
         return;
       }
       if (!moved && inMultiMode) {
@@ -6712,31 +6941,57 @@ function renderBandsImpl() {
     ruler.appendChild(tick);
   }
   inner.appendChild(ruler);
-  // opts: {locks:[trackKey], addKind:'clip'|'text'|'effect'|'stamp', delKind, delRow, rowKind, rowIndex}
+  // opts: {lockKind:'clip'|'text'|'effect'|'stamp'（全体＋行ロック）,
+  //        locks:[trackKey]（効果音/BGMの全体ロックのみ）,
+  //        addKind, delKind, delRow, rowKind, rowIndex}
   const mkRow = (label, abs, opts) => {
     opts = opts || {};
-    const locks = opts.locks || [];
-    const anyLock = locks.some(k => isTrackLocked(k));
-    const row = el("div", "bandRow" + (anyLock && locks.length === 1 ? " locked" : ""));
+    const lockKind = opts.lockKind || null;
+    const rowIdx = opts.rowIndex || 0;
+    const globalLocked = lockKind ? isTrackLocked(lockKind)
+      : (opts.locks || []).some(k => isTrackLocked(k));
+    const rowLocked = lockKind ? isOnlyRowLocked(lockKind, rowIdx) : false;
+    const anyLock = globalLocked || rowLocked;
+    const row = el("div", "bandRow" + (anyLock ? " locked" : ""));
     if (opts.rowKind) { row.dataset.rowKind = opts.rowKind; row.dataset.rowIndex = opts.rowIndex; }
-    const lab = el("div", "bandLabel" + (anyLock ? " locked" : ""));
+    const lab = el("div", "bandLabel" + (anyLock ? " locked" : "") +
+      (globalLocked ? " globalLocked" : ""));
     const labSpan = el("span", null, label); labSpan.title = opts.labelTitle || label;
     lab.appendChild(labSpan);
-    locks.forEach(trackKey => {
-      const locked = isTrackLocked(trackKey);
-      const lb = el("button", "lockBtn" + (locks.length > 1 ? " miniLock" : "") +
-        (locked ? " on" : ""), locked ? "🔒" : "🔓");
+    const mkLockBtn = (scope, trackKey, on, effective) => {
+      const isGlobal = scope === "global";
+      const scopeLabel = isGlobal ? "全体" : "行";
+      const lb = el("button", "lockBtn" + (isGlobal ? " globalLock" : " rowLock") +
+        (on ? " on" : "") + (!on && effective ? " effective" : ""),
+        scopeLabel + (on || effective ? "🔒" : "🔓"));
       lb.type = "button";
       lb.dataset.lockTrack = trackKey;
-      lb.title = TRACK_LABELS[trackKey] + (locked
-        ? "トラックはロック中（押すと解除。帯の移動・長さ変更・行移動・削除ができません）"
-        : "トラックをロック（帯の移動・長さ変更・行移動・削除ができなくなります）");
-      lb.setAttribute("aria-pressed", locked ? "true" : "false");
-      lb.setAttribute("aria-label", TRACK_LABELS[trackKey] + "トラックのロック" + (locked ? "解除" : ""));
+      lb.dataset.lockScope = scope;
+      if (!isGlobal) lb.dataset.lockRow = rowIdx;
+      const target = isGlobal
+        ? "「" + TRACK_LABELS[trackKey] + "」全体（全行）"
+        : lockRowLabel(trackKey, rowIdx) + "だけ";
+      lb.title = target + (on
+        ? "はロック中（押すと解除。帯の移動・長さ変更・行移動・削除・設定変更ができません）"
+        : effective
+          ? "は全体ロック中のため変更できません（押すとこの行だけのロックを付け外しできます）"
+          : "をロック（帯の移動・長さ変更・行移動・削除・設定変更ができなくなります）");
+      lb.setAttribute("aria-pressed", on ? "true" : "false");
+      lb.setAttribute("aria-label", target + "のロック" + (on ? "解除" : ""));
       lb.addEventListener("pointerdown", (ev) => ev.stopPropagation());
-      lb.addEventListener("click", (ev) => { ev.stopPropagation(); toggleTrackLock(trackKey); });
+      lb.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (isGlobal) toggleTrackLock(trackKey); else toggleRowLock(trackKey, rowIdx);
+      });
       lab.appendChild(lb);
-    });
+    };
+    if (lockKind) {
+      mkLockBtn("global", lockKind, globalLocked, false);
+      mkLockBtn("row", lockKind, rowLocked, globalLocked && !rowLocked);
+    } else {
+      (opts.locks || []).forEach(trackKey =>
+        mkLockBtn("global", trackKey, isTrackLocked(trackKey), false));
+    }
     if (opts.addKind) {
       const ab = el("button", "rowBtn", "＋"); ab.type = "button";
       ab.dataset.addRow = opts.addKind;
@@ -6778,10 +7033,11 @@ function renderBandsImpl() {
   };
   // クリップ帯（元の行が一番上で、クリップ2、クリップ3…がその下に並ぶ。
   // 映像の重なりは従来どおり：クリップ＝本編、クリップ2以降＝本編の上に重ね表示で、
-  // 番号が大きいほど前面。＋とロックは元の行のみ、×は追加行のみ）
+  // 番号が大きいほど前面。＋は元の行のみ、×は追加行のみ。
+  // 全体ロック・行ロックは各行の左端に表示する）
   for (let r = 0; r < clipRowCount; r++) {
     const clipTrack = mkRow(r === 0 ? "クリップ" : "クリップ" + (r + 1), true, {
-      locks: r === 0 ? ["clip"] : [],
+      lockKind: "clip",
       addKind: r === 0 ? "clip" : null,
       delKind: r > 0 ? "clip" : null, delRow: r,
       rowKind: "clip", rowIndex: r,
@@ -6840,10 +7096,11 @@ function renderBandsImpl() {
   const mkCatRows = (kind) => {
     const label = OVERLAY_ROW_LABELS[kind];
     const count = overlayRowCountOf(kind);
-    // 元の行が一番上で、2、3…がその下に並ぶ（＋とロックは元の行のみ、×は追加行のみ）
+    // 元の行が一番上で、2、3…がその下に並ぶ（＋は元の行のみ、×は追加行のみ。
+    // 全体ロック・行ロックは各行の左端に表示する）
     for (let r = 0; r < count; r++) {
       catTracks[kind][r] = mkRow(r === 0 ? label : label + (r + 1), true, {
-        locks: r === 0 ? [kind] : [],
+        lockKind: kind,
         addKind: r === 0 ? kind : null,
         delKind: r > 0 ? kind : null, delRow: r,
         rowKind: kind, rowIndex: r,
@@ -6884,13 +7141,15 @@ function renderBandsImpl() {
       if (grp) seg.classList.add("grouped");
       if (multiSel.has(gKey)) seg.classList.add("multiSel");
       seg.setAttribute("aria-pressed", multiSel.has(gKey) ? "true" : "false");
-      if (isTrackLocked("text")) seg.classList.add("groupLocked", "lockedBand");
+      if (grp ? grp.members.some(k => memberLocked(k))
+              : isRowLocked("text", rowOf(c.textRow)))
+        seg.classList.add("groupLocked", "lockedBand");
       if (bandKey(selectedBand) === seg.dataset.bandKey) seg.classList.add("sel");
       const edgeR = el("div", "segEdge right"); seg.appendChild(edgeR);
       attachAbsDrag(seg, item, "text", {
         label: grp ? "グループの表示範囲" : "クリップ文字の表示範囲",
         bandSel: { kind: "text", clipId: c.id }, groupKey: gKey,
-        lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["text"],
+        lockMembers: grp ? grp.members : null, lockRow: rowOf(c.textRow),
         row: rowOf(c.textRow), rowCount: textRowCount,
         onRowChange: rowChange("クリップ文字", (nr) => { c.textRow = nr; }),
         minStart: grp ? 0 : clipAbsStart,
@@ -6932,13 +7191,15 @@ function renderBandsImpl() {
     if (grp) seg.classList.add("grouped");
     if (multiSel.has("common:")) seg.classList.add("multiSel");
     seg.setAttribute("aria-pressed", multiSel.has("common:") ? "true" : "false");
-    if (isTrackLocked("text")) seg.classList.add("groupLocked", "lockedBand");
+    if (grp ? grp.members.some(k => memberLocked(k))
+            : isRowLocked("text", rowOf(commonTextRow)))
+      seg.classList.add("groupLocked", "lockedBand");
     if (bandKey(selectedBand) === "common:") seg.classList.add("sel");
     const edgeR = el("div", "segEdge right"); seg.appendChild(edgeR);
     attachAbsDrag(seg, item, "common", {
       label: grp ? "グループの表示範囲" : "共通文字の表示範囲",
       bandSel: { kind: "common" }, groupKey: "common:",
-      lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["text"],
+      lockMembers: grp ? grp.members : null, lockRow: rowOf(commonTextRow),
       row: rowOf(commonTextRow), rowCount: textRowCount,
       onRowChange: rowChange("共通文字", (nr) => { commonTextRow = nr; }),
       minStart: 0, maxStart: grp ? 600 : Math.min(600, Math.max(0, total - 0.1)),
@@ -6995,7 +7256,9 @@ function renderBandsImpl() {
       if (grp) seg.classList.add("grouped");
       if (multiSel.has(gKey)) seg.classList.add("multiSel");
       seg.setAttribute("aria-pressed", multiSel.has(gKey) ? "true" : "false");
-      if (isTrackLocked("effect")) seg.classList.add("groupLocked", "lockedBand");
+      if (grp ? grp.members.some(k => memberLocked(k))
+              : isRowLocked("effect", rowOf(item.tlRow)))
+        seg.classList.add("groupLocked", "lockedBand");
       if (noTarget || span.start >= total || span.start + span.dur > total)
         seg.classList.add("warnRange");
       if (bandKey(selectedBand) === seg.dataset.bandKey) seg.classList.add("sel");
@@ -7005,7 +7268,7 @@ function renderBandsImpl() {
       attachAbsDrag(seg, adapter, "effect", {
         label: grp ? "グループの表示範囲" : "画面効果の範囲",
         bandSel: { kind: "effect", effectId: item.id }, groupKey: gKey,
-        lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["effect"],
+        lockMembers: grp ? grp.members : null, lockRow: rowOf(item.tlRow),
         row: rowOf(item.tlRow), rowCount: effectRowCount,
         onRowChange: rowChange("画面効果", (nr) => { item.tlRow = nr; }),
         onChange: (it) => {
@@ -7042,11 +7305,13 @@ function renderBandsImpl() {
     if (gKey) seg.dataset.groupKey = gKey;
     if (grp) seg.classList.add("grouped");
     if (gKey && multiSel.has(gKey)) seg.classList.add("multiSel");
+    const stampSegLocked = grp ? grp.members.some(k => memberLocked(k))
+      : isRowLocked("stamp", rowOf(st.tlRow));
     if (gKey) {
       seg.setAttribute("aria-pressed", multiSel.has(gKey) ? "true" : "false");
-      if (isTrackLocked("stamp")) seg.classList.add("groupLocked");
+      if (stampSegLocked) seg.classList.add("groupLocked");
     }
-    if (isTrackLocked("stamp")) seg.classList.add("lockedBand");
+    if (stampSegLocked) seg.classList.add("lockedBand");
     if (tm.start >= total || tm.start + tm.dur > total) seg.classList.add("warnRange");
     if (bandKey(selectedBand) === seg.dataset.bandKey) seg.classList.add("sel");
     const edgeR = el("div", "segEdge right"); seg.appendChild(edgeR);
@@ -7054,7 +7319,7 @@ function renderBandsImpl() {
     attachAbsDrag(seg, adapter, "stamp", {
       label: grp ? "グループの表示範囲" : isFrame ? "飾り枠の位置" : "スタンプの位置",
       bandSel: { kind: "stamp", stampId: st.id }, groupKey: gKey,
-      lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["stamp"],
+      lockMembers: grp ? grp.members : null, lockRow: rowOf(st.tlRow),
       row: rowOf(st.tlRow), rowCount: stampRowCount,
       onRowChange: rowChange(isFrame ? "飾り枠" : "スタンプ", (nr) => { st.tlRow = nr; }),
       onChange: (it) => { if (grp) { grp.start = it.start; grp.dur = it.dur; } else { st.start = it.start; st.dur = it.dur; } },
@@ -7351,7 +7616,8 @@ function takeSnapshot() {
       stampItems: JSON.parse(JSON.stringify(stampItems)), clipVolMaster, sfxVolMaster,
       groups: JSON.parse(JSON.stringify(groups)),
       effectItems: JSON.parse(JSON.stringify(effectItems)), outW, outH,
-      lockedTracks: { ...lockedTracks } },
+      lockedTracks: { ...lockedTracks },
+      lockedRows: JSON.parse(JSON.stringify(lockedRows)) },
     selectedClipIdx, selectedAssetId
   };
   snap.sig = JSON.stringify({
@@ -7362,7 +7628,7 @@ function takeSnapshot() {
     sfx: snap.sfx.map(x => [x.id, x.name, x.file ? x.file.size : null,
       x.file ? (x.file.lastModified || 0) : null, x.start, x.volume, x.dur, x.fadeIn, x.fadeOut]),
     dom: snap.dom,
-    globals: Object.assign({}, snap.globals, { lockedTracks: undefined })
+    globals: Object.assign({}, snap.globals, { lockedTracks: undefined, lockedRows: undefined })
   });
   return snap;
 }
@@ -7479,7 +7745,12 @@ async function applySnapshot(snap) {
     renderStampList(); renderGroupList(); updateGroupBar();
     bgmStart = g.bgmStart; bgmDur = g.bgmDur;
     bgmFadeIn = g.bgmFadeIn; bgmFadeOut = g.bgmFadeOut;
-    // ロック状態は履歴の対象外（もとに戻すで黙って解除されない）
+    // ロック状態は履歴の対象外（もとに戻すで黙って解除されない）。
+    // 行数が戻って消えた行の行ロックだけ切り落とす
+    lockedRows.clip = lockedRows.clip.slice(0, clipRowCount);
+    lockedRows.text = lockedRows.text.slice(0, textRowCount);
+    lockedRows.effect = lockedRows.effect.slice(0, effectRowCount);
+    lockedRows.stamp = lockedRows.stamp.slice(0, stampRowCount);
     effectItems = JSON.parse(JSON.stringify(g.effectItems));
     nextEffectId = Math.max(nextEffectId, effectItems.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1);
     if (outW !== g.outW || outH !== g.outH) {
@@ -7511,14 +7782,16 @@ function lockedDiffTrack(snap) {
   const fileSig = (f, buf) => f ? [f.name, f.size, f.lastModified || 0, f.type || "",
     buf ? Math.round(buf.duration * 1000) : null, buf ? buf.numberOfChannels : null] : null;
   const part = (pick) => sigOf(pick(cur)) !== sigOf(pick(snap));
+  const CLIP_LOCK_FIELDS = ["id","assetId","type","name","srcDur","dur","trimStart","volume","muted","filter","motion","bgMode","bgColor","fadeIn","fadeOut","transInType","transInSec","speed","cropZoom","cropX","cropY","row","start","pipX","pipY","pipScale"];
+  const TEXT_LOCK_FIELDS = ["id","text","textColor","textSize","textPos","textX","textY","textAnim","textFont","textAngle","textStart","textDur","textRow"];
   const checks = {
-    clip: () => part(x => clipPart(x.clips, ["id","assetId","type","name","srcDur","dur","trimStart","volume","muted","filter","motion","bgMode","bgColor","fadeIn","fadeOut","transInType","transInSec","speed","cropZoom","cropX","cropY","row","start","pipX","pipY","pipScale"])) ||
+    clip: () => part(x => clipPart(x.clips, CLIP_LOCK_FIELDS)) ||
       part(x => [x.globals.transType, x.globals.bulkTransSecVal, x.globals.bulkFilterVal,
         x.globals.bulkMotionVal, x.globals.bulkBgMode, x.globals.bulkBgColor, x.globals.secPerVal,
         x.globals.clipVolMaster, x.dom.secPer, x.dom.transSec, x.dom.bulkFilter, x.dom.bulkMotion,
         x.dom.bulkTransType, x.dom.bulkTransSecInput, x.dom.bulkBgMode, x.dom.bulkBgColor,
         x.assets.map(a => [a.id, a.type, a.name, a.file ? a.file.size : null])]),
-    text: () => part(x => clipPart(x.clips, ["id","text","textColor","textSize","textPos","textX","textY","textAnim","textFont","textAngle","textStart","textDur","textRow"])) ||
+    text: () => part(x => clipPart(x.clips, TEXT_LOCK_FIELDS)) ||
       part(x => [x.globals.commonText, x.globals.commonTextColor, x.globals.commonTextSize,
         x.globals.commonTextPos, x.globals.commonTextAnim, x.globals.commonTextFont,
         x.globals.commonTextAngle, x.globals.commonTextStart, x.globals.commonTextDur, x.globals.commonTextRow,
@@ -7534,8 +7807,72 @@ function lockedDiffTrack(snap) {
     bgm: () => part(x => [fileSig(x.bgmFile, x.bgmBuffer), x.dom.bgmVol,
         x.globals.bgmStart, x.globals.bgmDur, x.globals.bgmFadeIn, x.globals.bgmFadeOut])
   };
-  for (const k of Object.keys(checks)) if (isTrackLocked(k) && checks[k]()) return k;
+  for (const k of Object.keys(checks))
+    if (isTrackLocked(k) && checks[k]()) return { key: k, row: null };
+  // 行ロック：その行の帯・設定が変わる履歴だけを止める（他行の変更は戻せる）。
+  // 行数の変更は行ロックの位置がずれるため、そのカテゴリでは止める
+  const snapMemberRow = (x, key) => {
+    if (key === "common:") return rowOf(x.globals.commonTextRow);
+    if (key.indexOf("stamp:") === 0) {
+      const st = (x.globals.stampItems || []).find(v => v.id === Number(key.slice(6)));
+      return st ? rowOf(st.tlRow) : -1;
+    }
+    if (key.indexOf("effect:") === 0) {
+      const it = (x.globals.effectItems || []).find(v => v.id === Number(key.slice(7)));
+      return it ? rowOf(it.tlRow) : -1;
+    }
+    const c = x.clips.find(v => v.id === Number(key.slice(5)));
+    return c ? rowOf(c.textRow) : -1;
+  };
+  const groupPart = (x, track, row) => (x.globals.groups || [])
+    .filter(gr => gr.members.some(k => memberTrack(k) === track && snapMemberRow(x, k) === row));
+  const rowSig = (x, key, row) => {
+    if (key === "clip") return [
+      x.globals.clipRowCount,
+      clipPart(x.clips.filter(c => rowOf(c.row, MAX_CLIP_ROWS) === row), CLIP_LOCK_FIELDS),
+      // 一括設定・素材は全行に効くため、どの行のロックでも守る
+      x.globals.transType, x.globals.bulkTransSecVal, x.globals.bulkFilterVal,
+      x.globals.bulkMotionVal, x.globals.bulkBgMode, x.globals.bulkBgColor,
+      x.globals.secPerVal, x.globals.clipVolMaster,
+      x.assets.map(a => [a.id, a.type, a.name, a.file ? a.file.size : null])];
+    if (key === "text") return [
+      x.globals.textRowCount,
+      clipPart(x.clips.filter(c => rowOf(c.textRow) === row), TEXT_LOCK_FIELDS),
+      rowOf(x.globals.commonTextRow) === row
+        ? [x.globals.commonText, x.globals.commonTextColor, x.globals.commonTextSize,
+           x.globals.commonTextPos, x.globals.commonTextAnim, x.globals.commonTextFont,
+           x.globals.commonTextAngle, x.globals.commonTextStart, x.globals.commonTextDur,
+           x.globals.commonTextRow, x.globals.commonTextX, x.globals.commonTextY]
+        : null,
+      groupPart(x, "text", row)];
+    if (key === "effect") return [
+      x.globals.effectRowCount,
+      (x.globals.effectItems || []).filter(v => rowOf(v.tlRow) === row),
+      groupPart(x, "effect", row)];
+    return [
+      x.globals.stampRowCount,
+      // スタンプは配列順が重なり順のため、全体の中の位置も含める
+      (x.globals.stampItems || []).map((v, i) => [i, v])
+        .filter(([i, v]) => rowOf(v.tlRow) === row),
+      groupPart(x, "stamp", row)];
+  };
+  for (const k of ROW_LOCK_KEYS) {
+    const arr = lockedRows[k] || [];
+    for (let r = 0; r < arr.length; r++) {
+      if (!arr[r]) continue;
+      if (sigOf(rowSig(cur, k, r)) !== sigOf(rowSig(snap, k, r)))
+        return { key: k, row: r };
+    }
+  }
   return null;
+}
+function lockedDiffMessage(blocked, action) {
+  const what = blocked.row == null
+    ? "「" + TRACK_LABELS[blocked.key] + "」全体"
+    : lockRowLabel(blocked.key, blocked.row);
+  const btn = blocked.row == null ? "「全🔒」" : "「行🔒」";
+  return "🔒 " + what + "がロック中のため、" + action +
+    "できません。左端の" + btn + "を押して解除してください。";
 }
 async function undoHistory() {
   if (exporting || playing || applyingHistory || restoring) return;
@@ -7544,7 +7881,7 @@ async function undoHistory() {
   if (!undoStack.length) return;
   const blocked = lockedDiffTrack(undoStack[undoStack.length - 1]);
   if (blocked) {
-    const m = "🔒 「" + TRACK_LABELS[blocked] + "」トラックがロック中のため、もとに戻せません。左端の🔒を押して解除してください。";
+    const m = lockedDiffMessage(blocked, "もとに戻すことが");
     logMsg(m); showToast(m, false); return;
   }
   projectEpoch++;
@@ -7561,7 +7898,7 @@ async function redoHistory() {
   if (!redoStack.length) return;
   const blocked = lockedDiffTrack(redoStack[redoStack.length - 1]);
   if (blocked) {
-    const m = "🔒 「" + TRACK_LABELS[blocked] + "」トラックがロック中のため、やり直せません。左端の🔒を押して解除してください。";
+    const m = lockedDiffMessage(blocked, "やり直すことが");
     logMsg(m); showToast(m, false); return;
   }
   projectEpoch++;
@@ -7584,18 +7921,19 @@ document.addEventListener("keydown", (ev) => {
 });
 async function splitSelectedClip() {
   if (playing || exporting || restoring || addingClip) return;
-  if (guardLocked("clip")) return;
   const idx = selectedClipIdx;
   if (idx < 0 || idx >= clips.length) { showError("分割するクリップを選んでください。"); return; }
+  if (guardRowLocked("clip", rowOf(clips[idx].row, MAX_CLIP_ROWS))) return;
   if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。"); return; }
   const c = clips[idx], starts = clipStarts();
   const offset = currentT - titleDur() - starts[idx];
   if (offset < 0.1 || offset > c.dur - 0.1) {
     showError("再生バー（赤線）を、選択中クリップの途中へ移動してから分割してください。"); return;
   }
-  if (c.text && c.text.trim() && guardLocked("text")) return;
+  if (c.text && c.text.trim() && guardRowLocked("text", rowOf(c.textRow))) return;
   const linkedEffects = effectItems.filter(x => x.scope === "clip" && x.clipId === c.id);
-  if (linkedEffects.length && guardLocked("effect")) return;
+  const lockedLinked = linkedEffects.find(x => isRowLocked("effect", rowOf(x.tlRow)));
+  if (lockedLinked) { notifyLocked("effect", rowOf(lockedLinked.tlRow)); return; }
   const rec = clipRecord(c); delete rec.id;
   rec.dur = c.dur - offset;
   if (rowOf(c.row, MAX_CLIP_ROWS) > 0) rec.start = (c.start || 0) + offset;
@@ -7616,7 +7954,8 @@ async function splitSelectedClip() {
     }
   } finally { addingClip = false; }
   const curIdx = clips.indexOf(c);
-  if (epoch !== projectEpoch || exporting || playing || restoring || isTrackLocked("clip") || curIdx < 0) {
+  if (epoch !== projectEpoch || exporting || playing || restoring ||
+      isRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS)) || curIdx < 0) {
     if (nc && nc.video) nc.video.remove(); return;
   }
   // 前半の調整
@@ -7641,13 +7980,13 @@ async function splitSelectedClip() {
 $("tlSplit").addEventListener("click", splitSelectedClip);
 $("dupClipBtn").addEventListener("click", async () => {
   if (playing || exporting || restoring || addingClip) return;
-  if (guardLocked("clip")) return;
   if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
   const idx = selectedClipIdx;
   if (idx < 0 || idx >= clips.length) { showError("複製するクリップを帯で選んでください。"); return; }
   const c = clips[idx];
+  if (guardRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS))) return;
   if (rowOf(c.row, MAX_CLIP_ROWS) === 0 && !canGrowTotal(c.dur)) { warnTotalDur(); return; }
-  if (c.text && c.text.trim() && guardLocked("text")) return;
+  if (c.text && c.text.trim() && guardRowLocked("text", rowOf(c.textRow))) return;
   const rec = clipRecord(c);
   delete rec.id;
   const epoch = projectEpoch;
@@ -7662,7 +8001,8 @@ $("dupClipBtn").addEventListener("click", async () => {
     }
   } finally { addingClip = false; }
   const curIdx = clips.indexOf(c);
-  if (epoch !== projectEpoch || exporting || playing || restoring || isTrackLocked("clip") ||
+  if (epoch !== projectEpoch || exporting || playing || restoring ||
+      isRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS)) ||
       curIdx < 0 || clips.length >= LIMITS.clips) {
     if (nc && nc.video) nc.video.remove();
     logMsg("読み込み中に状態が変わったため、複製を取り消しました");
@@ -7691,7 +8031,30 @@ function deleteSelectedBand() {
     (selectedClipIdx >= 0 && clips[selectedClipIdx]
       ? { kind: "clip", clipId: clips[selectedClipIdx].id } : null);
   if (!sel) return false;
-  if (guardLocked(trackKeyForBandKind(sel.kind))) return true; // ロック中は削除しない（成功表示もしない）
+  // ロック中は削除しない（成功表示もしない）。判定は帯のある行
+  const selLock = (() => {
+    if (sel.kind === "clip") {
+      const c = clips.find(x => x.id === sel.clipId);
+      return c ? { key: "clip", row: rowOf(c.row, MAX_CLIP_ROWS) } : null;
+    }
+    if (sel.kind === "text") {
+      const c = clips.find(x => x.id === sel.clipId);
+      return c ? { key: "text", row: rowOf(c.textRow) } : null;
+    }
+    if (sel.kind === "common") return { key: "text", row: rowOf(commonTextRow) };
+    if (sel.kind === "effect") {
+      const x = effectItems.find(v => v.id === sel.effectId);
+      return x ? { key: "effect", row: rowOf(x.tlRow) } : null;
+    }
+    if (sel.kind === "stamp") {
+      const x = stampItems.find(v => v.id === sel.stampId);
+      return x ? { key: "stamp", row: rowOf(x.tlRow) } : null;
+    }
+    return { key: trackKeyForBandKind(sel.kind), row: null };
+  })();
+  if (selLock && (selLock.row == null ? guardLocked(selLock.key)
+                                      : guardRowLocked(selLock.key, selLock.row)))
+    return true;
   // グループ中の帯の削除は他メンバーの時間も変えるため、関わる全トラックを見る
   const selGroupKey = sel.kind === "text" ? "text:" + sel.clipId
     : sel.kind === "common" ? "common:"
@@ -7760,33 +8123,40 @@ document.addEventListener("keydown", (ev) => {
     const dir = ev.key === "ArrowUp" ? -1 : 1; // Alt＋↑＝上の行（番号-1）、Alt＋↓＝下の行（番号+1）
     const key = bandEl.dataset.bandKey || "";
     let changed = false;
+    const canRowMove = (kind, from, to) =>
+      from !== to && !guardRowLocked(kind, from) && !guardRowLocked(kind, to);
     if (key.indexOf("clip:") === 0) {
       const c = clips.find(x => x.id === Number(key.slice(5)));
-      if (c && !guardLocked("clip"))
-        changed = moveClipToRow(c, rowOf(c.row, MAX_CLIP_ROWS) + dir);
+      if (c) {
+        const from = rowOf(c.row, MAX_CLIP_ROWS);
+        const to = clamp(from + dir, 0, clipRowCount - 1);
+        if (canRowMove("clip", from, to)) changed = moveClipToRow(c, to);
+      }
       if (changed) renderClipList();
     } else if (key.indexOf("text:") === 0) {
       const c = clips.find(x => x.id === Number(key.slice(5)));
-      if (c && !guardLocked("text")) {
-        const nr = clamp(rowOf(c.textRow) + dir, 0, textRowCount - 1);
-        changed = nr !== rowOf(c.textRow); c.textRow = nr;
+      if (c) {
+        const from = rowOf(c.textRow);
+        const nr = clamp(from + dir, 0, textRowCount - 1);
+        if (canRowMove("text", from, nr)) { changed = true; c.textRow = nr; }
       }
     } else if (key === "common:") {
-      if (!guardLocked("text")) {
-        const nr = clamp(rowOf(commonTextRow) + dir, 0, textRowCount - 1);
-        changed = nr !== rowOf(commonTextRow); commonTextRow = nr;
-      }
+      const from = rowOf(commonTextRow);
+      const nr = clamp(from + dir, 0, textRowCount - 1);
+      if (canRowMove("text", from, nr)) { changed = true; commonTextRow = nr; }
     } else if (key.indexOf("effect:") === 0) {
       const x = effectItems.find(v => v.id === Number(key.slice(7)));
-      if (x && !guardLocked("effect")) {
-        const nr = clamp(rowOf(x.tlRow) + dir, 0, effectRowCount - 1);
-        changed = nr !== rowOf(x.tlRow); x.tlRow = nr;
+      if (x) {
+        const from = rowOf(x.tlRow);
+        const nr = clamp(from + dir, 0, effectRowCount - 1);
+        if (canRowMove("effect", from, nr)) { changed = true; x.tlRow = nr; }
       }
     } else if (key.indexOf("stamp:") === 0) {
       const x = stampItems.find(v => v.id === Number(key.slice(6)));
-      if (x && !guardLocked("stamp")) {
-        const nr = clamp(rowOf(x.tlRow) + dir, 0, stampRowCount - 1);
-        changed = nr !== rowOf(x.tlRow); x.tlRow = nr;
+      if (x) {
+        const from = rowOf(x.tlRow);
+        const nr = clamp(from + dir, 0, stampRowCount - 1);
+        if (canRowMove("stamp", from, nr)) { changed = true; x.tlRow = nr; }
       }
     }
     if (changed) {
@@ -7903,7 +8273,8 @@ function collectState() {
       bulkBgMode, bulkBgColor,
       size: val("sizeSelect"), commonTextX, commonTextY,
       selectedAssetId, tlViewSec, tlHeightPx, panelWidthPx,
-      lockedTracks: { ...lockedTracks }
+      lockedTracks: { ...lockedTracks },
+      lockedRows: JSON.parse(JSON.stringify(lockedRows))
     }
   };
 }
@@ -8223,7 +8594,16 @@ function sanitizeState(st) {
     tlViewSec: numC(set.tlViewSec, 20, 2, 240),
     tlHeightPx: set.tlHeightPx == null ? null : numC(set.tlHeightPx, null, 80, 2000),
     panelWidthPx: set.panelWidthPx == null ? null : numC(set.panelWidthPx, null, 120, 2400),
-    lockedTracks: normalizeLockedTracks(set.lockedTracks)
+    lockedTracks: normalizeLockedTracks(set.lockedTracks),
+    // 行ロック（旧保存データには無い＝全行ロックなし）。行数に合わせて切り落とす
+    lockedRows: (() => {
+      const lr = normalizeLockedRows(set.lockedRows);
+      lr.clip = lr.clip.slice(0, cleanClipRows);
+      lr.text = lr.text.slice(0, cleanTextRows);
+      lr.effect = lr.effect.slice(0, cleanEffectRows);
+      lr.stamp = lr.stamp.slice(0, cleanStampRows);
+      return lr;
+    })()
   };
   const dropped = {
     assets: (Array.isArray(st.assets) ? st.assets.length : 0) - assets.length,
@@ -8337,6 +8717,7 @@ async function restoreProject() {
     panelWidthPx = set.panelWidthPx;
     applyPanelWidth();
     lockedTracks = normalizeLockedTracks(set.lockedTracks);
+    lockedRows = normalizeLockedRows(set.lockedRows);
     commonTextX = clamp(set.commonTextX, 0, 1);
     commonTextY = clamp(set.commonTextY, 0, 1);
     commonTextAngle = set.commonTextAngle;
@@ -8355,6 +8736,10 @@ async function restoreProject() {
     stampRowCount = set.stampRowCount || 1;
     clipRowCount = set.clipRowCount || 1;
     commonTextRow = set.commonTextRow || 0;
+    lockedRows.clip = lockedRows.clip.slice(0, clipRowCount);
+    lockedRows.text = lockedRows.text.slice(0, textRowCount);
+    lockedRows.effect = lockedRows.effect.slice(0, effectRowCount);
+    lockedRows.stamp = lockedRows.stamp.slice(0, stampRowCount);
     commonText = set.textInput || "";
     commonTextColor = set.textColor || "#ffffff";
     commonTextSize = clamp(num(set.textSize, 7), 3, 16);
@@ -8509,7 +8894,7 @@ $("clearAutosaveBtn").addEventListener("click", async () => {
 });
 $("newProjectBtn").addEventListener("click", async () => {
   if (exporting || restoring) return;
-  const lockNote = anyLocked(Object.keys(TRACK_LABELS)) ? "ロック中のトラックも含めて" : "";
+  const lockNote = anyLocked(Object.keys(TRACK_LABELS)) ? "ロック中の行も含めて" : "";
   if (!confirm("新しいプロジェクトを始めますか？" + lockNote + "現在の編集内容は消えます（保存ファイルがあれば読み込みで戻せます）。")) return;
   restoring = true; // 自動保存で上書きされないようにする
   projectEpoch++;
@@ -8653,7 +9038,7 @@ $("projectInput").addEventListener("change", async (ev) => {
     const st = sanitizeState(parsed); // 検証を通ってから先へ進む（現在の編集を壊さない）
     const dropped = st.dropped ? st.dropped.total : 0;
     const totalDur = st.clips.reduce((n, c) => n + (c.dur || 0), 0);
-    const lockNote = anyLocked(Object.keys(TRACK_LABELS)) ? "ロック中のトラックも含めて" : "";
+    const lockNote = anyLocked(Object.keys(TRACK_LABELS)) ? "ロック中の行も含めて" : "";
     if (!confirm("プロジェクト「" + safeName(file.name) + "」を読み込みますか？" + lockNote +
       "現在の編集内容は置き換わります。（素材" + st.assets.length + "個、クリップ" +
       st.clips.length + "個、合計約" + fmt(totalDur) + "）" +
