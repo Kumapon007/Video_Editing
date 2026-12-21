@@ -451,6 +451,34 @@
   #restoreWarn button { min-height: 38px; padding: 6px 10px; font-size: 13px; margin: 6px 6px 0 0; }
   .cancelExport { display: none; background: rgba(255,90,90,.25); border-color: rgba(255,120,120,.6); }
   body.exporting .cancelExport { display: inline-flex; }
+  /* 書き出し前の案内ダイアログ（既存の確認もここに統合し、確認を何重にも出さない） */
+  #exportGuide { display: none; position: fixed; inset: 0; z-index: 210;
+    background: rgba(5,5,20,.78); align-items: center; justify-content: center; padding: 16px; }
+  #exportGuide.open { display: flex; }
+  #exportGuideBox { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+    background: linear-gradient(160deg, #23234a, #171733); border: 1px solid rgba(159,216,255,.45);
+    border-radius: 16px; padding: 18px 16px 14px; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+  #exportGuideBox h2 { font-size: 17px; color: #9fd8ff; margin-bottom: 10px; line-height: 1.5; }
+  #exportGuideBody { font-size: 14px; line-height: 1.75; color: #f2f2fa; }
+  #exportGuideBody .guideLead { font-size: 16px; font-weight: 800; color: #ffd479; margin-bottom: 6px; }
+  #exportGuideBody .guideWarn { color: #ffd479; font-weight: 700; margin-bottom: 6px; }
+  #exportGuideBody ul { margin: 2px 0 2px 1.2em; }
+  #exportGuideBtns { display: flex; gap: 8px; margin-top: 14px; }
+  #exportGuideBtns button { flex: 1; min-height: 52px; font-size: 15px; }
+  #exportGuideOk { background: linear-gradient(90deg, #7b5cff, #00c2ff); border: none; color: #fff; }
+  /* 書き出し完了後の保存案内と保存ボタンのハイライト */
+  #resultSavePrompt { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(14,46,32,.9); border: 1px solid rgba(90,255,170,.65); color: #d8ffe9;
+    font-size: 14px; font-weight: 700; line-height: 1.65; }
+  #resultSaveRow .dlbtn, #resultSaveRow button { font-size: 16px; min-height: 54px;
+    background: linear-gradient(90deg, #7b5cff, #00c2ff); border: none; color: #fff; }
+  #resultSaveRow.saveHighlight .dlbtn, #resultSaveRow.saveHighlight button {
+    animation: savePulse 1s ease-in-out 6; }
+  @keyframes savePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(90,255,170,0); }
+    50% { box-shadow: 0 0 0 4px rgba(90,255,170,.85), 0 0 22px rgba(90,255,170,.7); } }
+  @media (prefers-reduced-motion: reduce) {
+    #resultSaveRow.saveHighlight .dlbtn, #resultSaveRow.saveHighlight button {
+      animation: none; box-shadow: 0 0 0 3px rgba(90,255,170,.9); } }
   .hiddenVideo { position: fixed; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; left: 0; bottom: 0; }
 </style>
 </head>
@@ -486,6 +514,16 @@
 <div id="frameShield" aria-hidden="true"><div>埋め込み表示のため、誤操作防止で数秒間操作を受け付けません…</div></div>
 <div id="error" role="alert" title="タップで閉じる"></div>
 <div id="restoreOverlay">⏳ 自動保存を読み込んでいます…<br>終わるまで少しお待ちください</div>
+<div id="exportGuide" role="dialog" aria-modal="true" aria-labelledby="exportGuideTitle">
+  <div id="exportGuideBox">
+    <h2 id="exportGuideTitle">⬇ 書き出しを始めます</h2>
+    <div id="exportGuideBody"></div>
+    <div id="exportGuideBtns">
+      <button type="button" id="exportGuideCancel">キャンセル</button>
+      <button type="button" id="exportGuideOk">OK・書き出し開始</button>
+    </div>
+  </div>
+</div>
 <div id="restoreWarn" role="alert"></div>
 <div id="stage">
 <div class="card" id="previewCard">
@@ -774,7 +812,7 @@
   <div class="info" id="sizeInfo"></div>
   <h2 style="font-size:14px;color:#9fd8ff;margin:14px 0 10px">10. 書き出し（右上の「書き出し」からも実行できます）</h2>
   <button id="exportBtn" class="primary" type="button">⬇ 動画を書き出す</button>
-  <div class="warn">書き出しは動画の長さと同じ時間がかかります。終わるまでこの画面を開いたままにしてください。</div>
+  <div class="warn">書き出しを押すと案内が出ます。OKを押したら、終わるまでそのままの画面でお待ちください。</div>
   <div class="info" id="creditInfo"></div>
   <div class="info" id="exportEstimate"></div>
   <div id="progressWrap">
@@ -784,7 +822,8 @@
   </div>
   <div id="result">
     <video id="resultVideo" controls playsinline></video>
-    <div class="row" style="margin-top:10px">
+    <div id="resultSavePrompt" role="alert">✅ 書き出し完了！下のボタンで保存してください。<br>保存前にこのページを閉じたり再読み込みしたりすると、完成した動画ファイルは消えてしまいます（編集内容は自動保存から復元できます）。</div>
+    <div class="row" id="resultSaveRow" style="margin-top:10px">
       <a id="downloadLink" class="dlbtn" style="flex:1" download="video.mp4">⬇ ダウンロード</a>
       <button id="shareBtn" type="button" style="flex:1; display:none">📤 共有／保存</button>
     </div>
@@ -810,7 +849,7 @@
   3. 文字はプレビューでドラッグ移動、ピンチで大きさ、丸ハンドルで回転。改行できます<br>
   4. BGM・効果音はフリー素材（商用OK・クレジット不要）も使えます。フェード設定あり<br>
   5. 帯を選択してDeleteキーで削除。「もとに戻す」（Ctrl+Z）で復元できます<br>
-  6. 右上の「書き出し」で動画を保存。書き出しは動画と同じ時間がかかります<br>
+  6. 右上の「書き出し」を押すと案内が出ます。OKを押したら終わるまでそのままの画面で待ち（別アプリ・別タブへの切り替えや画面消灯で映像が欠けます）、終わったら「ダウンロード」または「共有／保存」で保存してください。保存前に閉じると完成ファイルは消えます。書き出しは動画と同じ時間がかかります<br>
   用語：素材プール＝取り込んだ写真・動画の置き場（まだ動画に入っていません）。帯＝タイムライン上の横長のブロック（位置＝開始、長さ＝表示時間）。境目＝クリップとクリップの間。<br>
   クリップの分割：分割したいクリップを選んで「複製」し、前半は長さを短く、後半は開始位置（トリム）を後ろにずらすと分割と同じ結果になります。<br>
   7. 左端の🔓でトラックをロックすると、帯・パネル・プレビュー・テンプレート・もとに戻すでもそのラインを変更できなくなります<br>
@@ -4158,35 +4197,126 @@ function pickMime() {
   }
   return "";
 }
+// 書き出し前の案内。重いサイズ・長尺大容量・WebM形式の既存確認もここに統合し、
+// 確認ダイアログが何重にも出ないようにする。OKで true、キャンセルで false。
+let exportGuideResolve = null;
+function closeExportGuide(ok) {
+  if (!exportGuideResolve) return;
+  const resolve = exportGuideResolve;
+  exportGuideResolve = null;
+  $("exportGuide").classList.remove("open");
+  resolve(ok);
+}
+function showExportGuide(notes) {
+  return new Promise((resolve) => {
+    exportGuideResolve = resolve;
+    const body = $("exportGuideBody");
+    body.textContent = "";
+    const lead = document.createElement("p");
+    lead.className = "guideLead";
+    lead.textContent = "書き出し中は、そのままの画面でお待ちください。";
+    body.appendChild(lead);
+    notes.forEach((n) => {
+      const p = document.createElement("p");
+      p.className = "guideWarn";
+      p.textContent = "⚠ " + n;
+      body.appendChild(p);
+    });
+    const ul = document.createElement("ul");
+    [
+      "かかる時間の目安：約" + fmt(totalSec()) + "（動画の長さと同じくらい。推定サイズ約" +
+        (exportBitrate() * totalSec() / 8 / 1048576).toFixed(1) + "MB）",
+      "別アプリや別タブに切り替えたり、画面を消したりしないでください。その間の映像が欠けたり、音とずれたりします。",
+      "終わったら「ダウンロード」または「共有／保存」で保存してください。保存前にこのページを閉じたり再読み込みしたりすると、完成した動画ファイルは消えます（編集内容は自動保存から復元でき、書き出し直せます）。"
+    ].forEach((t) => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    $("exportGuide").classList.add("open");
+    $("exportGuideOk").focus();
+  });
+}
+$("exportGuideOk").addEventListener("click", () => closeExportGuide(true));
+$("exportGuideCancel").addEventListener("click", () => closeExportGuide(false));
+$("exportGuide").addEventListener("click", (ev) => {
+  if (ev.target === $("exportGuide")) closeExportGuide(false);
+});
+$("exportGuide").addEventListener("keydown", (ev) => {
+  ev.stopPropagation(); // 案内表示中は背後のショートカット（Ctrl+Z等）を止める
+  if (ev.key === "Escape") { ev.preventDefault(); closeExportGuide(false); }
+  else if (ev.key === "Tab") {
+    ev.preventDefault();
+    (document.activeElement === $("exportGuideOk") ? $("exportGuideCancel") : $("exportGuideOk")).focus();
+  }
+});
+// 書き出し完了後、保存ボタンが見える位置までパネルをスクロールし、ボタンを光らせる
+let saveHighlightTimer = null;
+function revealSaveButtons() {
+  openPanel("size");
+  if (previewExpanded) closeExpandPreview(); // 保存ボタンが見えるようプレビュー拡大を閉じる
+  const panel = $("panelArea"), prompt = $("resultSavePrompt"), row = $("resultSaveRow");
+  prompt.style.display = "block";
+  row.classList.remove("saveHighlight");
+  void row.offsetWidth; // ハイライトのアニメーションを最初から再生する
+  row.classList.add("saveHighlight");
+  clearTimeout(saveHighlightTimer);
+  saveHighlightTimer = setTimeout(() => row.classList.remove("saveHighlight"), 6500);
+  const scrollToPrompt = () => {
+    const top = Math.max(0, panel.scrollTop +
+      prompt.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8);
+    try { panel.scrollTo({ top, behavior: "smooth" }); }
+    catch (e) { panel.scrollTop = top; }
+  };
+  requestAnimationFrame(() => requestAnimationFrame(scrollToPrompt));
+  // 結果動画の読み込みで高さが変わりボタンが下へずれることがあるため、
+  // 確定後にボタンが見えていなければもう一度スクロールする
+  const rv = $("resultVideo");
+  const onMeta = () => {
+    rv.removeEventListener("loadedmetadata", onMeta);
+    const pr = panel.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    if (rr.top < pr.top || rr.bottom > pr.bottom) scrollToPrompt();
+  };
+  rv.addEventListener("loadedmetadata", onMeta);
+  setTimeout(() => rv.removeEventListener("loadedmetadata", onMeta), 10000);
+}
+$("downloadLink").addEventListener("click", () => $("resultSaveRow").classList.remove("saveHighlight"));
 $("exportBtn").addEventListener("click", async () => {
-  if (exporting) return;
+  if (exporting || exportGuideResolve) return;
   if (restoring) { showError("前回の編集を読み込み中です。少し待ってからもう一度押してください。"); return; }
   if (importingMedia || addingClip) { showError("素材を読み込み中です。終わってからもう一度押してください。"); return; }
-  if (playing) { stopAll(); logMsg("プレビュー再生を止めて書き出しに切り替えます"); }
   if (!clips.length && !titleOn) {
     showError(assets.length ? "素材プールで素材を選んで「＋ 追加」でタイムラインへ入れてください。" : "先に素材を取り込んで、素材プールから「＋ 追加」してください。");
     openPanel("clips");
     return;
   }
-  showError("");
-  if (outW * outH > DEVICE.exportPixels &&
-      !confirm("この端末のスペック判定（" + DEVICE.label + "）では、" + outW + "×" + outH +
-        " の書き出しは重く、失敗したりタブが落ちたりすることがあります。720×1280等の軽いサイズへの変更がおすすめです。このまま続けますか？")) {
-    openPanel("size");
-    return;
-  }
-  const estMB = exportBitrate() * totalSec() / 8 / 1048576;
-  if ((totalSec() > 600 || estMB > 500) && !confirm("動画が約" + fmt(totalSec()) + "、推定約" + estMB.toFixed(0) + "MBあります。書き出しにも同じくらい時間がかかります。続けますか？")) return;
   if (!canvas.captureStream || !window.MediaRecorder) {
     showError("このブラウザは動画書き出しに対応していません。iPhoneのSafariやChromeの最新版でお試しください。");
     return;
   }
   const mime = pickMime();
-  if (mime && mime.indexOf("mp4") === -1 && !confirm("このブラウザはMP4書き出しに対応していないため、WebM形式で書き出します。続けますか？")) return;
   if (!mime) {
     showError("このブラウザで使える動画形式が見つかりませんでした。別のブラウザでお試しください。");
     return;
   }
+  const notes = [];
+  const heavySize = outW * outH > DEVICE.exportPixels;
+  if (heavySize) notes.push("この端末のスペック判定（" + DEVICE.label + "）では、" + outW + "×" + outH +
+    " の書き出しは重く、失敗したりタブが落ちたりすることがあります。720×1280等の軽いサイズへの変更がおすすめです（キャンセルするとサイズ設定を開きます）。");
+  const estMB = exportBitrate() * totalSec() / 8 / 1048576;
+  if (totalSec() > 600 || estMB > 500)
+    notes.push("動画が約" + fmt(totalSec()) + "、推定約" + estMB.toFixed(0) + "MBある、長くて大きな書き出しです。");
+  if (mime.indexOf("mp4") === -1)
+    notes.push("このブラウザはMP4書き出しに対応していないため、WebM形式で書き出します。");
+  showError("");
+  if (!await showExportGuide(notes)) {
+    logMsg("書き出しをキャンセルしました（開始前）");
+    if (heavySize) openPanel("size"); // サイズを変えられるよう設定を開く
+    return;
+  }
+  if (exporting) return;
+  if (playing) { stopAll(); logMsg("プレビュー再生を止めて書き出しに切り替えます"); }
   exporting = true;
   exportCancelled = false;
   setCanvasResolution(); // 書き出しは実解像度
@@ -4196,6 +4326,9 @@ $("exportBtn").addEventListener("click", async () => {
     "、" + outW + "×" + outH + "、切り替え " + transType + "、形式 " + mime +
     "、推定約" + (exportBitrate() * totalSec() / 8 / 1048576).toFixed(1) + "MB）");
   $("result").style.display = "none";
+  $("resultSavePrompt").style.display = "none";
+  $("resultSaveRow").classList.remove("saveHighlight");
+  clearTimeout(saveHighlightTimer);
   $("progressWrap").style.display = "block";
   $("progressBar").style.width = "0%";
   $("progressText").textContent = "書き出し中… 0.0秒 / " + fmt(totalSec());
@@ -4258,6 +4391,7 @@ $("exportBtn").addEventListener("click", async () => {
     $("progressText").textContent = "書き出し完了！";
     logMsg("書き出し完了：" + resultName + "（" + (resultBlob.size / 1024 / 1024).toFixed(2) + " MB）");
     $("progressBar").style.width = "100%";
+    revealSaveButtons(); // 保存案内を表示し、保存ボタンが見える位置へスクロール
   } catch (e) {
     if ((e && e.cancelled) || exportCancelled) {
       $("progressText").textContent = "書き出しをキャンセルしました";
@@ -4288,6 +4422,7 @@ $("exportBtn").addEventListener("click", async () => {
   }
 });
 $("shareBtn").addEventListener("click", async () => {
+  $("resultSaveRow").classList.remove("saveHighlight");
   if (!resultBlob) return;
   const file = new File([resultBlob], resultName, { type: resultBlob.type });
   try { await navigator.share({ files: [file], title: "動画" }); }
