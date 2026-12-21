@@ -208,7 +208,7 @@
   .miniSeg.sel { outline: 2px solid #00e5ff; outline-offset: -2px; }
   .miniSeg.grouped { box-shadow: inset 0 0 0 2px rgba(255,209,102,.95); }
   .miniSeg.multiSel { outline: 3px solid #ffd166; outline-offset: -3px; filter: brightness(1.4); }
-  /* 複数選択モード中：未選択のスタンプ帯・文字帯は破線で「タップで追加できる」ことを示す（ロック中は除く） */
+  /* 複数選択モード中：未選択のスタンプ帯・文字帯・画面効果帯は破線で「タップで追加できる」ことを示す（ロック中は除く） */
   #bands.multiMode .miniSeg[data-group-key]:not(.multiSel):not(.groupLocked) {
     outline: 1px dashed rgba(255,209,102,.8); outline-offset: -1px; cursor: pointer; }
   #groupBar { display: none; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0;
@@ -787,7 +787,7 @@
     <span>長さ</span><input type="number" id="effectDur" value="3" min="0.1" max="600" step="0.5"><span>秒</span>
     <button id="addEffect" type="button" class="small">＋ 効果を追加</button>
   </div>
-  <div class="info">複数重ねられます。タイムラインの「効果」帯をドラッグすると開始位置、端ドラッグで長さを変更できます（時間範囲指定のもの）。</div>
+  <div class="info">複数重ねられます。タイムラインの「効果」帯をドラッグすると開始位置、端ドラッグで長さを変更できます（グループ化していない効果をドラッグすると、適用範囲は時間範囲指定に変わります）。効果帯を長押し（PCはCtrl／⌘／Shift＋クリック）すると、スタンプ・文字と一緒にグループ化できます。グループ中は元の適用範囲によらずグループの時間だけ表示され、帯ドラッグではグループ全体が動き、解除すると元の適用範囲に戻ります。</div>
   <div id="effectList" data-lock-track="effect"></div>
 </div></div>
 <div class="card" data-cat="trans">
@@ -863,10 +863,11 @@
   <div id="stampList" data-lock-track="stamp"></div>
 </div></div>
 <div class="card" data-cat="group">
-  <div class="panelHead"><h2>🔗 グループ（スタンプ・文字）</h2><span class="summary" id="sum-group"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="info">スタンプと文字を一緒に出せるよう、開始・長さをそろえて一緒に動かせます。<b>タイムラインの帯を1個長押し</b>（PCではCtrl／⌘／Shift＋クリック、帯を選んでスペースキーでも可）すると複数選択モードになり、<b>2個目からは帯をタップするだけ</b>で追加・解除できます（選択中の帯をタップすると外れます）。2つ以上選んで「グループ化」を押すとグループになります。複数選択モードは、選択が0個になったとき・「選択解除（終了）」を押したとき・グループ化が終わったときに終了して通常モードに戻ります。モード中でも帯をドラッグすれば移動・長さ変更ができます（タップと判定するのは動かさずに離したときだけです）。スタンプ同士・文字同士・スタンプ＋文字の組み合わせすべて可能です。すでにグループの帯を選んでグループ化すると、そのグループに合流します。<br>
+  <div class="panelHead"><h2>🔗 グループ（スタンプ・文字・画面効果）</h2><span class="summary" id="sum-group"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="info">スタンプ・文字・画面効果（キラキラ等）を一緒に出せるよう、開始・長さをそろえて一緒に動かせます。<b>タイムラインの帯を1個長押し</b>（PCではCtrl／⌘／Shift＋クリック、帯を選んでスペースキーでも可）すると複数選択モードになり、<b>2個目からは帯をタップするだけ</b>で追加・解除できます（選択中の帯をタップすると外れます）。2つ以上選んで「グループ化」を押すとグループになります。複数選択モードは、選択が0個になったとき・「選択解除（終了）」を押したとき・グループ化が終わったときに終了して通常モードに戻ります。モード中でも帯をドラッグすれば移動・長さ変更ができます（タップと判定するのは動かさずに離したときだけです）。スタンプ同士・文字同士・画面効果同士・スタンプ＋文字＋画面効果など、組み合わせはすべて可能です。すでにグループの帯を選んでグループ化すると、そのグループに合流します。<br>
+  画面効果は、グループ中は元の適用範囲（全体／選択クリップ／タイトル画面／黒画面／開始＋長さの時間範囲）によらず、<b>グループの時間の間だけ</b>表示されます。元の適用範囲は書き換えないので、グループ解除・メンバーを外すと元の適用範囲に戻ります。全体・クリップ等の適用範囲の効果をスタンプ・文字・時間範囲の効果と組むときは、そちらの開始・長さにそろいます（適用範囲の効果同士だけのときは、一番早く始まる効果の範囲にそろいます）。<br>
   グループ中は、どのメンバーの帯をドラッグしても全員一緒に移動し、右端ドラッグで全員の長さが変わります。個別の開始・長さは保持されているので、<b>グループ解除で元の個別の時間に戻ります</b>。<br>
-  重なり順はグループ化しても変わりません：文字は常にスタンプより前、スタンプ同士は「スタンプ」画面の↑↓（全体の順序）、文字同士は下のグループ一覧の↑↓（グループ内の順序）で調整できます。飾り枠とタイトル文字はグループ対象外です。ロック中のトラックの帯は選択・グループ化・解除・移動ができません。</div>
+  重なり順はグループ化しても変わりません：文字は常に最前面、画面効果は飾り枠・スタンプ・文字より後面です。スタンプ同士は「スタンプ」画面の↑↓（全体の順序）、文字同士は下のグループ一覧の↑↓（グループ内の順序）で調整できます。飾り枠とタイトル文字はグループ対象外です。ロック中のトラックの帯は選択・グループ化・解除・移動ができません。</div>
   <div class="row" style="margin-top:8px"><span id="groupSelInfo" class="info" style="margin:0">複数選択：なし（帯を1個長押しすると開始し、2個目からはタップで選べます）</span>
     <button type="button" id="panelGroupMake" class="small">🔗 グループ化</button>
     <button type="button" id="panelGroupClear" class="small" title="複数選択をやめて通常モードに戻ります">選択解除（終了）</button></div>
@@ -891,7 +892,7 @@
   3. 文字はプレビューでドラッグ移動、ピンチで大きさ、丸ハンドルで回転。改行できます<br>
   4. BGM・効果音はフリー素材（商用OK・クレジット不要）も使えます。フェード設定あり<br>
   5. 飾り枠（フィルム）は下部メニュー「飾り枠」から追加できます（選択できる出力サイズごとに用意した枠で、動画は枠の内側に収まり、穴からは見えません）。帯を選択してDeleteキーで削除。「もとに戻す」（Ctrl+Z）で復元できます<br>
-  グループ：タイムラインのスタンプ帯・文字帯を1個長押し（PCはCtrl／⌘／Shift＋クリック）すると複数選択モードになり、2個目からはタップで追加・解除できます。2つ以上選んで「グループ化」すると、開始・長さがそろって一緒に動かせます（スタンプ同士・文字同士・スタンプ＋文字すべて可）。解除すると元の個別の時間に戻ります。複数選択モードは選択0個・「選択解除（終了）」・グループ化完了で終了します。詳しくは下部メニュー「グループ」<br>
+  グループ：タイムラインのスタンプ帯・文字帯・画面効果帯を1個長押し（PCはCtrl／⌘／Shift＋クリック）すると複数選択モードになり、2個目からはタップで追加・解除できます。2つ以上選んで「グループ化」すると、開始・長さがそろって一緒に動かせます（スタンプ・文字・画面効果の組み合わせすべて可）。画面効果はグループ中は元の適用範囲によらずグループの時間だけ表示され、解除すると元の個別の時間・適用範囲に戻ります。複数選択モードは選択0個・「選択解除（終了）」・グループ化完了で終了します。詳しくは下部メニュー「グループ」<br>
   重なり順（後面→前面）：クリップ／タイトル背景・黒画面 → 画面効果 → 飾り枠 → スタンプ → 文字（最前面）。スタンプ同士は「スタンプ」画面の一覧で上が前面・下が後面で、各スタンプの「↑ 前面へ」「↓ 後面へ」で一つずつ入れ替えられます。プレビューと書き出しで同じ順序になります<br>
   6. 右上の「書き出し」を押すと案内が出ます。OKを押したら終わるまでそのままの画面で待ち（別アプリ・別タブへの切り替えや画面消灯で映像が欠けます）、終わったら「ダウンロード」または「共有／保存」で保存してください。保存前に閉じると完成ファイルは消えます。書き出しは動画と同じ時間がかかります<br>
   用語：素材プール＝取り込んだ写真・動画の置き場（まだ動画に入っていません）。帯＝タイムライン上の横長のブロック（位置＝開始、長さ＝表示時間）。境目＝クリップとクリップの間。<br>
@@ -1203,7 +1204,7 @@ function toggleTrackLock(key) {
   renderBands(); updateControlStates(); scheduleSave();
 }
 let stampItems = []; // {id,kind,start,dur,x,y,size,angle}
-let groups = []; // {id,start,dur,members:["stamp:ID"|"text:クリップID"|"common:"]} 開始・長さだけを束ねる
+let groups = []; // {id,start,dur,members:["stamp:ID"|"text:クリップID"|"common:"|"effect:ID"]} 開始・長さだけを束ねる
 let nextGroupId = 1;
 let multiSel = new Set(); // グループ化用の複数選択（保存しない）
 let multiSelMode = false; // 複数選択モード中か（1個目の長押し等で開始し、0個・選択解除・グループ化完了で終了。保存しない）
@@ -2124,6 +2125,12 @@ function drawEffectType(effectType, t) {
   ctx.restore();
 }
 function effectActive(item, tAbs, clipId, clipType, isTitle) {
+  // グループ中の画面効果は、元の適用範囲（全体／クリップ／タイトル／黒画面／
+  // 時間範囲）によらずグループの時間の間だけ表示する。item 自体は書き換えない
+  // ため、グループ解除で元の適用範囲にそのまま戻る。プレビューと書き出しは
+  // 同じ drawFrame 経路なので、どちらも同じ表示になる。
+  const grp = groupOf("effect:" + item.id);
+  if (grp) return tAbs >= grp.start && tAbs < grp.start + grp.dur;
   if (item.scope === "all") return true;
   if (item.scope === "title") return !!isTitle;
   if (item.scope === "black") return clipType === "black";
@@ -2846,6 +2853,13 @@ function clipRemovalBlockedByLock(idxs) {
       effectItems.some(x => x.scope === "clip" && x.clipId === clips[i].id))) {
     notifyLocked("effect"); return true;
   }
+  // クリップ文字がグループ中なら、削除でグループが解けて他メンバー
+  // （スタンプ・画面効果等）の時間も変わるため、関わるロックを守る
+  for (const i of idxs) {
+    if (!clips[i]) continue;
+    const grp = groupOf("text:" + clips[i].id);
+    if (grp && guardGroupLocked(grp)) return true;
+  }
   return false;
 }
 let lastDeleteAt = 0;
@@ -3470,26 +3484,41 @@ function renderEffectList() {
   effectItems.forEach(item => {
     const box = el("div", "clip");
     const g = el("div", "grid");
-    g.appendChild(el("span", "name", EFFECT_LABELS[item.type] + "（" + effectScopeLabel(item) + "）"));
-    if (item.scope === "range") {
-      const startIn = numInput(item.start, 0, 600, 0.5);
+    const grp = groupOf("effect:" + item.id);
+    g.appendChild(el("span", "name", EFFECT_LABELS[item.type] + "（" +
+      (grp ? "🔗グループ中・元の適用範囲：" : "") + effectScopeLabel(item) + "）"));
+    if (grp) {
+      const ge = el("span", "kind",
+        "グループの時間だけ表示されます。開始・長さはグループ全体です（解除で元の適用範囲に戻ります）");
+      ge.style.whiteSpace = "normal"; g.appendChild(ge);
+    }
+    if (grp || item.scope === "range") {
+      // グループ中はグループ全体の開始・長さ（スタンプ一覧と同じ扱い）。
+      // 個別の適用範囲・時間は書き換えないので、解除で元に戻る。
+      const tm = grp || item;
+      const startIn = numInput(tm.start, 0, 600, 0.5);
       startIn.addEventListener("input", () => {
         if (startIn.value === "") return;
-        item.start = clamp(num(startIn.value, item.start), 0, 600);
-        renderBands(); drawFrame(currentT); scheduleSave();
+        if (grp && guardGroupLocked(grp)) { startIn.value = grp.start; return; }
+        tm.start = clamp(num(startIn.value, tm.start), 0, 600);
+        renderBands(); if (grp) { renderStampList(); renderGroupList(); }
+        drawFrame(currentT); scheduleSave();
       });
-      const durIn = numInput(item.dur, 0.1, 600, 0.5);
+      const durIn = numInput(tm.dur, 0.1, 600, 0.5);
       durIn.addEventListener("input", () => {
         if (durIn.value === "") return;
-        item.dur = clamp(num(durIn.value, item.dur), 0.1, 600);
-        renderBands(); drawFrame(currentT); scheduleSave();
+        if (grp && guardGroupLocked(grp)) { durIn.value = grp.dur; return; }
+        tm.dur = clamp(num(durIn.value, tm.dur), 0.1, 600);
+        renderBands(); if (grp) { renderStampList(); renderGroupList(); }
+        drawFrame(currentT); scheduleSave();
       });
       g.append(labeled("開始（秒）", startIn), labeled("長さ（秒）", durIn));
     }
     const del = el("button", "small", "🗑"); del.type = "button";
     del.addEventListener("click", () => {
       if (exporting) return;
-      if (guardLocked("effect")) return;
+      // グループ中の削除は他メンバーの時間も変えるため、関わる全トラックを見る
+      if (grp ? guardGroupLocked(grp) : guardLocked("effect")) return;
       effectItems = effectItems.filter(x => x.id !== item.id);
       renderEffectList(); updateInfo(); drawFrame(currentT);
       logMsg("画面効果を削除しました：" + EFFECT_LABELS[item.type]);
@@ -4044,14 +4073,19 @@ function drawStampArt(c, d, s) {
   if (img && img.complete && img.naturalWidth) c.drawImage(img, -s / 2, -s * (d.ratio || 1) / 2, s, s * (d.ratio || 1));
 }
 
-// ---- グループ（スタンプ・文字の開始・長さを束ねる） ----
-// メンバーは帯キー文字列 "stamp:ID" / "text:クリップID" / "common:" で表す。
+// ---- グループ（スタンプ・文字・画面効果の開始・長さを束ねる） ----
+// メンバーは帯キー文字列 "stamp:ID" / "text:クリップID" / "common:" /
+// "effect:ID" で表す。
 // グループ中はグループの start/dur が全員の表示時間になり、個別の
-// start/dur（スタンプ・共通文字・クリップ文字）は書き換えない。
-// そのためグループ解除で元の個別の時間にそのまま戻る。
+// start/dur（スタンプ・共通文字・クリップ文字）と画面効果の適用範囲
+// （scope/clipId/start/dur）は書き換えない。
+// そのためグループ解除で元の個別の時間・適用範囲にそのまま戻る。
 // 文字同士も同時表示できるよう、グループ中の文字はクリップの区切りや
 // 共通文字の優先ルールによらずグループの時間で描く（drawGroupedTexts）。
-function memberTrack(key) { return key.indexOf("stamp:") === 0 ? "stamp" : "text"; }
+function memberTrack(key) {
+  return key.indexOf("stamp:") === 0 ? "stamp"
+    : key.indexOf("effect:") === 0 ? "effect" : "text";
+}
 function memberExists(key) {
   if (key === "common:") return !!commonText.trim();
   if (key.indexOf("stamp:") === 0) {
@@ -4062,6 +4096,8 @@ function memberExists(key) {
     const c = clips.find(x => x.id === Number(key.slice(5)));
     return !!(c && c.text && c.text.trim());
   }
+  if (key.indexOf("effect:") === 0)
+    return effectItems.some(x => x.id === Number(key.slice(7)));
   return false;
 }
 function pruneGroups() {
@@ -4085,6 +4121,11 @@ function memberLabel(key) {
     const st = stampItems.find(x => x.id === Number(key.slice(6)));
     return st ? "スタンプ「" + stampName(st) + "」" : "スタンプ";
   }
+  if (key.indexOf("effect:") === 0) {
+    const item = effectItems.find(x => x.id === Number(key.slice(7)));
+    return item ? "画面効果「" + EFFECT_LABELS[item.type] + "・" +
+      effectScopeLabel(item) + "」" : "画面効果";
+  }
   const c = clips.find(x => x.id === Number(key.slice(5)));
   return c ? "文字「" + oneLine(c.text.trim()) + "」" : "文字";
 }
@@ -4097,6 +4138,21 @@ function individualTiming(key) {
   if (key.indexOf("stamp:") === 0) {
     const st = stampItems.find(x => x.id === Number(key.slice(6)));
     return st ? { start: st.start, dur: st.dur } : { start: 0, dur: 3 };
+  }
+  if (key.indexOf("effect:") === 0) {
+    const item = effectItems.find(x => x.id === Number(key.slice(7)));
+    if (!item) return { start: 0, dur: 3 };
+    // 適用範囲が示す代表の時間（黒画面は最初の黒画面）。グループ化の
+    // 開始・長さの決め方は makeGroup 側で扱う（適用範囲の効果は後述）。
+    if (item.scope === "range") return { start: item.start, dur: item.dur };
+    if (item.scope === "all") return { start: 0, dur: Math.max(0.1, total) };
+    if (item.scope === "title") return { start: 0, dur: Math.max(0.1, titleDur()) };
+    const starts = clipStarts();
+    const ci = item.scope === "clip"
+      ? clips.findIndex(x => x.id === item.clipId)
+      : clips.findIndex(x => x.type === "black");
+    if (ci >= 0) return { start: titleDur() + starts[ci], dur: clips[ci].dur };
+    return { start: item.start, dur: item.dur }; // 適用先が無いときの保持値
   }
   const i = clips.findIndex(x => x.id === Number(key.slice(5)));
   if (i < 0) return { start: 0, dur: 3 };
@@ -4115,7 +4171,7 @@ function guardGroupLocked(g) {
   return false;
 }
 function refreshGroupUI() {
-  renderBands(); renderStampList(); renderGroupList(); updateGroupBar();
+  renderBands(); renderStampList(); renderEffectList(); renderGroupList(); updateGroupBar();
   syncTimingUI(); syncTextMenu(); updateInfo(); drawFrame(currentT); scheduleSave();
 }
 function toggleMultiSel(key) {
@@ -4170,8 +4226,20 @@ function makeGroup() {
   let timing;
   if (existing.length === 1) timing = { start: existing[0].start, dur: existing[0].dur };
   else {
-    // 一番早く始まるメンバー（既存グループ含む）の開始・長さにそろえる
-    timing = keys.map(k => effectiveTiming(k)).sort((a, b) => a.start - b.start)[0];
+    // 一番早く始まるメンバー（既存グループ含む）の開始・長さにそろえる。
+    // ただし全体／クリップ／タイトル／黒画面といった「適用範囲」の画面効果は
+    // 開始・長さを自分で決めていないため、スタンプ・文字・時間範囲の効果が
+    // 一緒に選ばれているときはそちらの時間にそろえる（全体のキラキラを
+    // スタンプと組んだら、スタンプの時間だけキラキラが出る）。
+    // 適用範囲の効果だけの組み合わせでは、一番早く始まる効果の範囲にそろえる。
+    const isScopeEffect = (k) => {
+      if (k.indexOf("effect:") !== 0 || groupOf(k)) return false;
+      const item = effectItems.find(x => x.id === Number(k.slice(7)));
+      return !!item && item.scope !== "range";
+    };
+    const timed = keys.filter(k => !isScopeEffect(k));
+    timing = (timed.length ? timed : keys)
+      .map(k => effectiveTiming(k)).sort((a, b) => a.start - b.start)[0];
   }
   groups = groups.filter(g => existing.indexOf(g) < 0);
   const g = { id: nextGroupId++, start: clamp(timing.start, 0, 600),
@@ -4229,7 +4297,7 @@ function renderGroupList() {
   if (ae && host.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; // 入力中の再構築でフォーカスを奪わない
   host.innerHTML = "";
   if (!groups.length) {
-    host.appendChild(el("div", "info", "グループはまだありません。タイムラインのスタンプ帯・文字帯を1個長押しして複数選択モードに入り、2個目からはタップで選んで、「グループ化」を押してください。"));
+    host.appendChild(el("div", "info", "グループはまだありません。タイムラインのスタンプ帯・文字帯・画面効果帯を1個長押しして複数選択モードに入り、2個目からはタップで選んで、「グループ化」を押してください。"));
     return;
   }
   groups.forEach((g, gi) => {
@@ -4243,7 +4311,7 @@ function renderGroupList() {
       if (startIn.value === "") return;
       if (guardGroupLocked(g)) { startIn.value = g.start; return; }
       g.start = clamp(num(startIn.value, g.start), 0, 600);
-      renderBands(); renderStampList(); drawFrame(currentT); scheduleSave();
+      renderBands(); renderStampList(); renderEffectList(); drawFrame(currentT); scheduleSave();
     });
     const durIn = numInput(g.dur, 0.1, 600, 0.5);
     durIn.disabled = gLocked;
@@ -4251,7 +4319,7 @@ function renderGroupList() {
       if (durIn.value === "") return;
       if (guardGroupLocked(g)) { durIn.value = g.dur; return; }
       g.dur = clamp(num(durIn.value, g.dur), 0.1, 600);
-      renderBands(); renderStampList(); drawFrame(currentT); scheduleSave();
+      renderBands(); renderStampList(); renderEffectList(); drawFrame(currentT); scheduleSave();
     });
     const un = el("button", "small", "グループ解除"); un.type = "button"; un.disabled = gLocked;
     un.addEventListener("click", () => ungroup(g.id));
@@ -4274,6 +4342,9 @@ function renderGroupList() {
         down.disabled = gLocked || fromFront === textMembers.length;
         down.addEventListener("click", () => moveGroupTextOrder(g.id, key, -1));
         row.append(up, down);
+      } else if (memberTrack(key) === "effect") {
+        row.appendChild(el("span", "kind",
+          "グループの時間だけ表示（解除で元の適用範囲に戻ります）"));
       } else if (!isText) {
         row.appendChild(el("span", "kind", "重なり順は「スタンプ」画面の↑↓で調整"));
       }
@@ -4357,14 +4428,16 @@ function renderStampList() {
       if (startIn.value === "") return;
       if (grp && guardGroupLocked(grp)) { startIn.value = grp.start; return; }
       tm0.start = clamp(num(startIn.value, tm0.start), 0, 600);
-      renderBands(); drawFrame(currentT); scheduleSave();
+      renderBands(); if (grp) { renderEffectList(); renderGroupList(); }
+      drawFrame(currentT); scheduleSave();
     });
     const durIn = numInput(tm0.dur, 0.1, 600, 0.5);
     durIn.addEventListener("input", () => {
       if (durIn.value === "") return;
       if (grp && guardGroupLocked(grp)) { durIn.value = grp.dur; return; }
       tm0.dur = clamp(num(durIn.value, tm0.dur), 0.1, 600);
-      renderBands(); drawFrame(currentT); scheduleSave();
+      renderBands(); if (grp) { renderEffectList(); renderGroupList(); }
+      drawFrame(currentT); scheduleSave();
     });
     const sizeIn = el("input", "mini");
     sizeIn.type = "range"; sizeIn.min = 2; sizeIn.max = 60; sizeIn.step = 1; sizeIn.value = st.size;
@@ -4381,7 +4454,7 @@ function renderStampList() {
     angReset.addEventListener("click", () => setAng(0));
     const del = el("button", "small", "🗑"); del.type = "button";
     del.addEventListener("click", () => {
-      if (guardLocked("stamp")) return;
+      if (grp ? guardGroupLocked(grp) : guardLocked("stamp")) return;
       stampItems = stampItems.filter(x => x.id !== st.id);
       renderStampList(); updateInfo(); drawFrame(currentT);
       logMsg("スタンプを削除しました：" + stampName(st));
@@ -4531,6 +4604,13 @@ const TEMPLATES = [
     b.addEventListener("click", () => {
       if (playing || exporting) return;
       if (guardLockedAny(["clip", "effect", "text", "title"])) return;
+      // 画面効果の置き換えでグループが解けるとスタンプの時間も変わるため、
+      // 効果を含むグループがあるときはスタンプのロックも守る
+      if (isTrackLocked("stamp") && groups.some(gr =>
+          gr.members.some(k => memberTrack(k) === "effect") &&
+          gr.members.some(k => memberTrack(k) === "stamp"))) {
+        notifyLocked("stamp"); return;
+      }
       if (effectItems.length && !confirm("テンプレートを適用すると、今の画面効果は置き換わります。続けますか？（もとに戻すで取り消せます）")) return;
       { const savedType = transType, savedSec = bulkTransSecVal;
         const savedIn = clips.map(c => [c.transInType, c.transInSec]);
@@ -4558,7 +4638,7 @@ const TEMPLATES = [
       effectItems = tpl.effect
         ? [{ id: nextEffectId++, type: tpl.effect, scope: "all", clipId: null, start: 0, dur: 3 }]
         : [];
-      renderEffectList(); renderClipList(); syncTextMenu(); updateInfo(); drawFrame(currentT);
+      renderEffectList(); renderClipList(); renderGroupList(); syncTextMenu(); updateInfo(); drawFrame(currentT);
       logMsg("テンプレートを適用しました：" + tpl.name + "（もとに戻すで取り消せます）");
       showToast("テンプレート「" + tpl.name + "」を適用しました（もとに戻すで取り消せます）", true);
     });
@@ -4958,7 +5038,7 @@ $("commonTextStartInput").addEventListener("input", (ev) => {
     tg.start = clamp(num(ev.target.value, tg.start), 0, 600);
   } else if (c) c.textStart = clamp(num(ev.target.value, 0), 0, Math.max(0, c.dur - 0.1));
   else commonTextStart = clamp(num(ev.target.value, 0), 0, 600);
-  renderBands(); renderStampList(); drawFrame(currentT); scheduleSave();
+  renderBands(); renderStampList(); renderEffectList(); drawFrame(currentT); scheduleSave();
 });
 $("commonTextDurInput").addEventListener("input", (ev) => {
   const c = textMenuClip();
@@ -4970,7 +5050,7 @@ $("commonTextDurInput").addEventListener("input", (ev) => {
     const v = ev.target.value === "" ? null : clamp(num(ev.target.value, 3), 0.1, 600);
     if (c) c.textDur = v; else commonTextDur = v;
   }
-  renderBands(); renderStampList(); drawFrame(currentT); scheduleSave();
+  renderBands(); renderStampList(); renderEffectList(); drawFrame(currentT); scheduleSave();
 });
 $("bgmStartInput").addEventListener("input", (ev) => {
   if (ev.target.value === "") return;
@@ -6168,7 +6248,7 @@ function attachAbsDrag(seg, item, kind, opts) {
     if (opts.groupKey && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
       ev.preventDefault(); toggleMultiSel(opts.groupKey); return;
     }
-    // 複数選択モード中（1個目を長押し等で選択済み）は、スタンプ帯・文字帯の
+    // 複数選択モード中（1個目を長押し等で選択済み）は、スタンプ帯・文字帯・画面効果帯の
     // 通常タップで追加・解除する。ドラッグ（移動・右端の長さ変更）は従来どおり。
     const inMultiMode = !!(opts.groupKey && multiSelMode && multiSel.size);
     // モード中のタップでは単一選択（詳細表示の対象）を変えない。ドラッグが
@@ -6254,7 +6334,7 @@ function attachAbsDrag(seg, item, kind, opts) {
         else if (kind === "sfx") renderSfxList();
         else if (kind === "text") renderClipList();
         else if (kind === "stamp") renderStampList();
-        if (opts.groupKey && groupOf(opts.groupKey)) { renderStampList(); renderGroupList(); }
+        if (opts.groupKey && groupOf(opts.groupKey)) { renderStampList(); renderEffectList(); renderGroupList(); }
         syncTimingUI();
         updateInfo(); drawFrame(currentT);
       } else if (opts.onTap) {
@@ -6275,7 +6355,7 @@ function rangeWarnings() {
     if (start >= total) out.push(label + "は動画の終わり（" + fmt(total) + "）より後から始まるため表示・再生されません");
     else if (dur != null && start + dur > total + 0.05) out.push(label + "は動画の終わりを超えています（超えた分は出ません）");
   };
-  effectItems.forEach(x => { if (x.scope === "range") chk("画面効果「" + EFFECT_LABELS[x.type] + "」", x.start, x.dur); });
+  effectItems.forEach(x => { if (x.scope === "range" && !groupOf("effect:" + x.id)) chk("画面効果「" + EFFECT_LABELS[x.type] + "」", x.start, x.dur); });
   sfxList.forEach(x => chk("効果音「" + x.name + "」", x.start, x.dur != null ? x.dur : (x.buffer ? x.buffer.duration : null)));
   stampItems.forEach(x => {
     if (!isFrameKind(x.kind) && groupOf("stamp:" + x.id)) return; // グループでまとめて警告
@@ -6492,39 +6572,66 @@ function renderBandsImpl() {
   if (!effectItems.length) emptyTrack(effectTrack, "画面効果なし（タップで追加）", "effect");
   effectTrack.style.height = Math.max(24, effectItems.length * 26) + "px";
   effectItems.forEach((item, itemIdx) => {
+    const gKey = "effect:" + item.id, grp = groupOf(gKey);
     const spans = [];
-    if (item.scope === "range") spans.push({ left: pct(item.start), width: pct(item.dur) });
-    else if (item.scope === "title") { if (td > 0) spans.push({ left: 0, width: pct(td) }); }
-    else if (item.scope === "black") {
+    if (grp) {
+      // グループ中は適用範囲によらず、グループの時間の帯を1本だけ出す
+      spans.push({ left: pct(grp.start), width: pct(grp.dur),
+        start: grp.start, dur: grp.dur });
+    } else if (item.scope === "range") {
+      spans.push({ left: pct(item.start), width: pct(item.dur),
+        start: item.start, dur: item.dur });
+    } else if (item.scope === "title") {
+      if (td > 0) spans.push({ left: 0, width: pct(td), start: 0, dur: td });
+    } else if (item.scope === "black") {
       clips.forEach((c, i) => {
-        if (c.type === "black") spans.push({ left: pct(td + starts[i]), width: pct(c.dur) });
+        if (c.type === "black") spans.push({ left: pct(td + starts[i]),
+          width: pct(c.dur), start: td + starts[i], dur: c.dur });
       });
     } else if (item.scope === "clip") {
       const i = clips.findIndex(c => c.id === item.clipId);
-      if (i >= 0) spans.push({ left: pct(td + starts[i]), width: pct(clips[i].dur) });
-    } else spans.push({ left: 0, width: 100 });
+      if (i >= 0) spans.push({ left: pct(td + starts[i]), width: pct(clips[i].dur),
+        start: td + starts[i], dur: clips[i].dur });
+    } else spans.push({ left: 0, width: 100, start: 0, dur: Math.max(0.1, total) });
+    // 適用先が無い効果（タイトルを消した・黒画面が無い等）も、保持している
+    // 開始・長さの位置に帯を出して選択・グループ化・削除できるようにする
+    const noTarget = !spans.length;
+    if (noTarget) spans.push({ left: pct(item.start), width: pct(item.dur),
+      start: item.start, dur: item.dur });
     spans.forEach(span => {
       const seg = el("div", "miniSeg effect absSeg",
-        EFFECT_LABELS[item.type] + "（" + effectScopeLabel(item) + "）");
+        (grp ? "🔗" : "") + EFFECT_LABELS[item.type] + "（" +
+        (grp ? "グループ中・元の適用範囲：" : noTarget ? "適用先なし・" : "") +
+        effectScopeLabel(item) + "）");
       seg.style.left = span.left + "%";
       seg.style.top = (itemIdx * 26) + "px";
       seg.style.height = "28px";
       seg.style.width = Math.max(3, span.width) + "%";
-      seg.title = EFFECT_LABELS[item.type] + "（" + effectScopeLabel(item) +
-        "、ドラッグで時間範囲指定に変更。選択してDeleteキーで削除）";
-      seg.dataset.bandKey = "effect:" + item.id;
-      if (item.scope === "range" && (item.start >= total || item.start + item.dur > total)) seg.classList.add("warnRange");
+      seg.title = grp
+        ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更（元の適用範囲は変わりません）。長押しで複数選択開始、選択中はタップで追加・解除"
+        : EFFECT_LABELS[item.type] + "（" + effectScopeLabel(item) +
+          "、ドラッグで時間範囲指定に変更。長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。選択してDeleteキーで削除）";
+      seg.dataset.bandKey = gKey; seg.dataset.groupKey = gKey;
+      if (grp) seg.classList.add("grouped");
+      if (multiSel.has(gKey)) seg.classList.add("multiSel");
+      seg.setAttribute("aria-pressed", multiSel.has(gKey) ? "true" : "false");
+      if (isTrackLocked("effect")) seg.classList.add("groupLocked");
+      if (noTarget || span.start >= total || span.start + span.dur > total)
+        seg.classList.add("warnRange");
       if (bandKey(selectedBand) === seg.dataset.bandKey) seg.classList.add("sel");
       const edgeR = el("div", "segEdge right"); edgeR.title = "ドラッグで長さを変更";
       seg.appendChild(edgeR);
-      const adapter = item.scope === "range" ? item
-        : { start: total > 0 ? span.left / 100 * total : 0,
-            dur: total > 0 ? Math.max(0.1, span.width / 100 * total) : 3 };
+      const adapter = { start: span.start, dur: span.dur };
       attachAbsDrag(seg, adapter, "effect", {
-        label: "画面効果の範囲", bandSel: { kind: "effect", effectId: item.id },
+        label: grp ? "グループの表示範囲" : "画面効果の範囲",
+        bandSel: { kind: "effect", effectId: item.id }, groupKey: gKey,
+        lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["effect"],
         onChange: (it) => {
-          if (item.scope !== "range") { item.scope = "range"; item.clipId = null; }
-          item.start = it.start; item.dur = it.dur;
+          if (grp) { grp.start = it.start; grp.dur = it.dur; }
+          else {
+            if (item.scope !== "range") { item.scope = "range"; item.clipId = null; }
+            item.start = it.start; item.dur = it.dur;
+          }
         },
         onTap: () => { openPanel("effect"); }
       });
@@ -7030,7 +7137,8 @@ function lockedDiffTrack(snap) {
         x.globals.commonTextAngle, x.globals.commonTextStart, x.globals.commonTextDur,
         x.globals.commonTextX, x.globals.commonTextY, x.globals.textTargetMode]) ||
       part(x => (x.globals.groups || []).filter(gr => gr.members.some(k => memberTrack(k) === "text"))),
-    effect: () => part(x => x.globals.effectItems),
+    effect: () => part(x => x.globals.effectItems) ||
+      part(x => (x.globals.groups || []).filter(gr => gr.members.some(k => memberTrack(k) === "effect"))),
     stamp: () => part(x => x.globals.stampItems) ||
       part(x => (x.globals.groups || []).filter(gr => gr.members.some(k => memberTrack(k) === "stamp"))),
     sfx: () => part(x => x.sfx.map(y => [y.id, y.name, y.start, y.volume, y.dur, y.fadeIn, y.fadeOut,
@@ -7129,6 +7237,10 @@ async function splitSelectedClip() {
   c.dur = offset; c.fadeOut = 0;
   clips.splice(curIdx + 1, 0, nc);
   linkedEffects.forEach(x => {
+    // グループ中の効果はグループの時間で表示されるため、後半用に
+    // グループ外のコピーを作るとグループ外でも表示されてしまう。作らない
+    // （解除後は前半クリップへの適用に戻る）。
+    if (groupOf("effect:" + x.id)) return;
     if (effectItems.length < LIMITS.effects)
       effectItems.push({ ...x, id: nextEffectId++, clipId: nc.id });
   });
@@ -7192,6 +7304,13 @@ function deleteSelectedBand() {
       ? { kind: "clip", clipId: clips[selectedClipIdx].id } : null);
   if (!sel) return false;
   if (guardLocked(trackKeyForBandKind(sel.kind))) return true; // ロック中は削除しない（成功表示もしない）
+  // グループ中の帯の削除は他メンバーの時間も変えるため、関わる全トラックを見る
+  const selGroupKey = sel.kind === "text" ? "text:" + sel.clipId
+    : sel.kind === "common" ? "common:"
+    : sel.kind === "stamp" ? "stamp:" + sel.stampId
+    : sel.kind === "effect" ? "effect:" + sel.effectId : null;
+  const selGroup = selGroupKey ? groupOf(selGroupKey) : null;
+  if (selGroup && guardGroupLocked(selGroup)) return true;
   if (sel.kind === "clip") {
     const idx = clips.findIndex(c => c.id === sel.clipId);
     if (idx < 0) { selectedBand = null; return false; }
@@ -7491,12 +7610,16 @@ function sanitizeState(st) {
     } catch (e) { /* 不正な効果音は落とす */ }
   });
   const set = st.settings;
+  // 画面効果もIDを振り直すため、グループのメンバー参照用に対応表を作る
+  const effectIdMap = new Map();
   const effectItems = [];
   (Array.isArray(set.effectItems) ? set.effectItems.slice(0, LIMITS.effects) : []).forEach(x => {
     if (!isObj(x)) return;
     const scope = enumOf(["all", "clip", "range", "title", "black"], x.scope, "all");
     const clipId = scope === "clip" && clipIdMap.has(x.clipId) ? clipIdMap.get(x.clipId) : null;
     if (scope === "clip" && clipId == null) return;
+    if (typeof x.id === "number" && isFinite(x.id) && !effectIdMap.has(x.id))
+      effectIdMap.set(x.id, effectItems.length + 1);
     effectItems.push({
       id: effectItems.length + 1,
       type: enumOf(Object.keys(EFFECT_LABELS), x.type, "sparkle"),
@@ -7535,6 +7658,9 @@ function sanitizeState(st) {
         const nid = clipIdMap.get(Number(k.slice(5)));
         const c = nid != null ? clips[nid - 1] : null;
         if (c && c.text && c.text.trim()) key = "text:" + nid;
+      } else if (/^effect:\d+$/.test(k)) {
+        const nid = effectIdMap.get(Number(k.slice(7)));
+        if (nid != null && effectItems[nid - 1]) key = "effect:" + nid;
       }
       if (key && !seenMembers.has(key)) { seenMembers.add(key); members.push(key); }
     });
