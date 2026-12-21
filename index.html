@@ -536,7 +536,7 @@
     <button type="button" class="cancelExport" title="書き出しをキャンセル">✕ 書き出し中止</button>
     <input type="range" id="seekBar" min="0" max="0" step="0.01" value="0">
     <div class="info" id="timeInfo">0.0秒 / 0.0秒</div>
-    <button id="expandBtn" type="button" title="拡大して再生" aria-label="拡大して再生">⛶ 拡大</button>
+    <button id="expandBtn" type="button" title="プレビューを拡大" aria-label="プレビューを拡大">⛶ 拡大</button>
     <button id="closeExpandBtn" type="button" title="拡大を閉じる">✕ 閉じる</button>
   </div>
 </div>
@@ -30175,7 +30175,7 @@ function expandPreview() {
   card.classList.add("expanded");
   logMsg("プレビューを拡大しました");
   requestAnimationFrame(() => { setCanvasResolution(); drawFrame(currentT); });
-  if (!playing && !exporting && (clips.length || titleOn)) $("playBtn").click();
+  // 拡大では再生状態を変えない（停止中は停止のまま、再生中は継続、書き出し中もそのまま）。
   drawFrame(currentT);
 }
 function closeExpandPreview() {
