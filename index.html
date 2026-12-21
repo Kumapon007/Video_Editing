@@ -160,7 +160,7 @@
   #bands img, #bands video { -webkit-user-drag: none; user-select: none; }
   #bandsInner { position: relative; }
   .bandRow { display: flex; gap: 3px; margin-top: 5px; align-items: stretch; }
-  .bandLabel { flex: none; width: 68px; font-size: 10px; white-space: nowrap; color: #9fd8ff;
+  .bandLabel { flex: none; width: 104px; font-size: 10px; white-space: nowrap; color: #9fd8ff;
     display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 2px;
     position: sticky; left: 0; z-index: 6; background: #1e1e3d; border-radius: 6px; }
   .bandLabel.locked { background: #3a2b12; color: #ffd479; }
@@ -169,6 +169,13 @@
   .lockBtn { flex: none; width: 24px; height: 24px; min-height: 24px; padding: 0; font-size: 12px;
     border-radius: 6px; line-height: 1; touch-action: manipulation; }
   .lockBtn.on { background: rgba(255,180,60,.35); border-color: rgba(255,180,60,.75); }
+  .rowBtn { flex: none; width: 20px; height: 22px; min-height: 22px; padding: 0; font-size: 12px;
+    border-radius: 6px; line-height: 1; touch-action: manipulation; }
+  .lockBtn.miniLock { width: 20px; height: 22px; min-height: 22px; font-size: 10px; }
+  .miniSeg.lockedBand { opacity: .55; filter: saturate(.4); }
+  .miniSeg.lockedBand .segEdge { display: none; }
+  .miniSeg.rowDragging, .segClip.rowDragging { opacity: .85; z-index: 30 !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.55); }
   .bandRow.locked .segClip, .bandRow.locked .miniSeg { opacity: .55; filter: saturate(.4); }
   .bandRow.locked .segEdge { display: none; }
   .bandTrack { flex: 1 1 auto; display: flex; gap: 3px; min-width: 0; position: relative; }
@@ -296,7 +303,7 @@
     #bands { height: clamp(140px, 20dvh, 190px); }
     #timelineCard .info { display: none; }
   }
-  .rulerRow { position: sticky; top: 0; z-index: 7; height: 16px; margin-left: 71px;
+  .rulerRow { position: sticky; top: 0; z-index: 7; height: 16px; margin-left: 107px;
     background: #1e1e3d; }
   .rulerTick { position: absolute; top: 0; font-size: 9.5px; color: #8a8ab0;
     transform: translateX(-50%); white-space: nowrap; }
@@ -584,7 +591,7 @@
   </div>
   <input type="file" id="mediaInput" accept="image/png,image/jpeg,image/gif,image/webp,image/heic,image/heif,video/*" multiple>
   <div class="info" id="clipInfo">まだ素材がありません</div>
-  <div class="info">取り込んだ素材は下の素材プールに並びます。素材を選んで「＋ 追加」を押すと、タイムラインの末尾に順番に入ります。同じ素材を何回でも追加できます。</div>
+  <div class="info">取り込んだ素材は下の素材プールに並びます。素材を選んで「＋ 追加」を押すと、タイムラインの末尾に順番に入ります。同じ素材を何回でも追加できます。<br>クリップ行は左端の「＋」で増やせます。クリップ帯を上の行へ上下ドラッグ（またはクリップ設定の「行」）で移すと、下の行の動画・写真の上に小さく重なって表示されます（プレビューでドラッグして位置、2本指／ホイールで大きさ。クリップ設定でも調整可）。重ねた動画の音はそのクリップの音量・ミュート・フェード設定どおりに重なります。切り替え効果は本編（1行目）だけに効きます。</div>
 <aside class="card" id="poolCard">
   <h2>🗂 素材プール</h2>
   <div id="assetPool"><div id="poolEmpty">取り込んだ写真・動画がここに並びます。選んで「＋ 追加」でタイムラインへ入れます。</div></div>
@@ -857,7 +864,7 @@
 </div></div>
 <div class="card" data-cat="stamp">
   <div class="panelHead"><h2>5. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ・飾り枠」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。<br>スタンプのジャンルは「可愛い」62種と「吹き出し」48種と「ウォーターマーク」24種です。吹き出しは中が白いので、文字を重ねて使えます。飾り枠（フィルム）は下のメニュー「飾り枠」から追加できます。端末の絵文字ではないため、どの端末でも同じ見た目になります。<br><b>重なり順（後面→前面）：クリップ／タイトル背景・黒画面 → 画面効果 → 飾り枠 → スタンプ → 文字（最前面）</b>。文字は常にスタンプより前に表示されます。スタンプ同士は、下の一覧で<b>上が前面・下が後面</b>です。各スタンプの「↑ 前面へ」「↓ 後面へ」で一つずつ入れ替えられます（新しく追加したスタンプが一番前面に入ります）。</div>
+  <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「文字・効果・スタンプ」帯ドラッグで開始位置、右端で長さ、上下ドラッグで行移動、選択してDeleteキーで削除できます。文字・効果・スタンプは最初は全部1行に並び、左端の「＋」で行を増やして同じタイミングの帯を分けられます（行は表示のみで、重なり順は変わりません）。<br>スタンプのジャンルは「可愛い」62種と「吹き出し」48種と「ウォーターマーク」24種です。吹き出しは中が白いので、文字を重ねて使えます。飾り枠（フィルム）は下のメニュー「飾り枠」から追加できます。端末の絵文字ではないため、どの端末でも同じ見た目になります。<br><b>重なり順（後面→前面）：クリップ／タイトル背景・黒画面 → 画面効果 → 飾り枠 → スタンプ → 文字（最前面）</b>。文字は常にスタンプより前に表示されます。スタンプ同士は、下の一覧で<b>上が前面・下が後面</b>です。各スタンプの「↑ 前面へ」「↓ 後面へ」で一つずつ入れ替えられます（新しく追加したスタンプが一番前面に入ります）。</div>
   <div class="row" style="margin-top:8px"><label>ジャンル <select id="stampGenre" aria-label="スタンプのジャンル"></select></label></div>
   <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp"></div>
   <div id="stampList" data-lock-track="stamp"></div>
@@ -875,7 +882,7 @@
 </div></div>
 <div class="card" data-cat="frame">
   <div class="panelHead"><h2>6. 飾り枠</h2><span class="summary" id="sum-frame"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="info">下のフィルム枠を押すと、再生位置から動画の終わりまで飾り枠を追加します。枠は選択できる出力サイズごとに用意したフィルム柄で、穴の数・配置・縁の厚さがそのサイズ用になっています（サイズを変えると、そのサイズ用の枠に自動で切り替わります）。動画は額縁にはめた写真のように枠の内側に収まり、枠の外やフィルムの穴からは見えません（穴は暗色です）。タイムラインの「スタンプ・飾り枠」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。<br>飾り枠はこのページのコードで描画するため、外部素材の読み込みや動画へのクレジット表記は不要です。</div>
+  <div class="info">下のフィルム枠を押すと、再生位置から動画の終わりまで飾り枠を追加します。枠は選択できる出力サイズごとに用意したフィルム柄で、穴の数・配置・縁の厚さがそのサイズ用になっています（サイズを変えると、そのサイズ用の枠に自動で切り替わります）。動画は額縁にはめた写真のように枠の内側に収まり、枠の外やフィルムの穴からは見えません（穴は暗色です）。タイムラインの「文字・効果・スタンプ」帯ドラッグで開始位置、右端で長さ、上下ドラッグで行移動、選択してDeleteキーで削除できます。<br>飾り枠はこのページのコードで描画するため、外部素材の読み込みや動画へのクレジット表記は不要です。</div>
   <div class="row" id="framePalette" style="margin-top:8px" data-lock-track="stamp"></div>
   <div id="frameList" data-lock-track="stamp"></div>
 </div></div>
@@ -888,7 +895,8 @@
   <div class="panelHead"><h2>❓ 使い方ヘルプ・ログ</h2><span class="summary" id="sum-help"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="info" style="line-height:1.9">
   1. 「クリップ」で素材を取り込み、素材プールで選んで「＋ 追加」<br>
-  2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したタイトル・黒画面・クリップの直後の境目だけ個別に設定できます<br>
+  2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。<br>
+  行：文字・効果・スタンプは最初は全部1行に表示されます。同じタイミングで重なる帯は、左端の「＋」で行を増やし、帯を上下にドラッグして別の行へ分けてください（PCでは帯を選んでAlt＋↑↓でも行移動。行は表示のみで、プレビュー・書き出しの重なり順は変わりません）。行の「×」でその行を消すと、中の帯は1つ下の行へ移ります（帯自体は消えません）。クリップも「＋」で行を増やせて、上の行のクリップは下の行の上に小さく重なって表示されます（写真を動画の上に重ねる等）。重ねたクリップは横ドラッグで開始位置、プレビューでドラッグして位置、2本指／ホイールで大きさを変えられます。重ねた動画の音は各クリップの音量・ミュート・フェード設定どおりに重なり、切り替え効果は本編（1行目）だけに効きます（重ねクリップは短いフェードで出入りします）。ロック中のトラックの帯は行移動できず、その帯を含む行の削除もできません（空の行の追加はできます）<br>赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したタイトル・黒画面・クリップの直後の境目だけ個別に設定できます<br>
   3. 文字はプレビューでドラッグ移動、ピンチで大きさ、丸ハンドルで回転。改行できます<br>
   4. BGM・効果音はフリー素材（商用OK・クレジット不要）も使えます。フェード設定あり<br>
   5. 飾り枠（フィルム）は下部メニュー「飾り枠」から追加できます（選択できる出力サイズごとに用意した枠で、動画は枠の内側に収まり、穴からは見えません）。帯を選択してDeleteキーで削除。「もとに戻す」（Ctrl+Z）で復元できます<br>
@@ -941,6 +949,8 @@ let commonTextX = 0.5, commonTextY = 0.88;
 let titleTextX = 0.5, titleTextY = 0.5;
 let commonTextAngle = 0, titleTextAngle = 0;
 let commonTextStart = 0, commonTextDur = null; // null=全体
+let overlayRowCount = 1, clipRowCount = 1, commonTextRow = 0; // タイムライン行（表示のみ／クリップは重ね表示）
+const MAX_OVERLAY_ROWS = 12, MAX_CLIP_ROWS = 6;
 let commonText = "", commonTextColor = "#ffffff", commonTextSize = 7;
 let commonTextPos = "bottom", commonTextAnim = "none";
 let textTargetMode = "common"; // 'common' | 'clip'（文字メニューの入力先）
@@ -1146,13 +1156,18 @@ function canGrowTotal(deltaSec) {
 }
 // クリップ1つの長さを desired にしたいとき、上限内に収まる最大値を返す
 function clampClipDurByTotal(clip, desired) {
+  if (rowOf(clip.row, MAX_CLIP_ROWS) > 0) {
+    const maxByTotal = Math.max(0.1, LIMITS.totalDurSec - (clip.start || 0));
+    if (desired > maxByTotal + 0.001) warnTotalDur();
+    return Math.max(0.1, Math.min(desired, maxByTotal));
+  }
   const room = LIMITS.totalDurSec - (totalSec() - clip.dur);
   const allowed = Math.max(0.1, Math.min(desired, room));
   if (desired > allowed + 0.001) warnTotalDur();
   return allowed;
 }
 const TRACK_LABELS = { title: "タイトル", clip: "クリップ", text: "文字", effect: "効果", stamp: "スタンプ・飾り枠", sfx: "効果音", bgm: "BGM" };
-const TL_LABEL_W = 71; // 左端ラベル（トラック名＋ロックボタン）68px＋すき間3px
+const TL_LABEL_W = 107; // 左端ラベル104px＋すき間3px
 function normalizeLockedTracks(v) {
   const out = {};
   Object.keys(TRACK_LABELS).forEach(k => { out[k] = !!(v && typeof v === "object" && v[k] === true); });
@@ -1170,6 +1185,102 @@ function guardLockedAny(keys) {
   return false;
 }
 function anyLocked(keys) { return keys.some(k => isTrackLocked(k)); }
+function rowOf(v, maxRows) {
+  const n = Math.floor(Number(v));
+  return isFinite(n) ? clamp(n, 0, (maxRows || MAX_OVERLAY_ROWS) - 1) : 0;
+}
+function overlayRowAssignments() { // [trackKey, row] の一覧（ロック判定・行削除用）
+  const out = [];
+  clips.forEach(c => { if (c.text && c.text.trim()) out.push(["text", rowOf(c.textRow)]); });
+  if (commonText.trim()) out.push(["text", rowOf(commonTextRow)]);
+  effectItems.forEach(x => out.push(["effect", rowOf(x.tlRow)]));
+  stampItems.forEach(x => out.push(["stamp", rowOf(x.tlRow)]));
+  return out;
+}
+function addTimelineRow(kind) {
+  if (playing || exporting) return;
+  // 空の行を足すだけなので、ロック中でも許可する（既存の帯は変わらない）
+  if (kind === "clip") {
+    if (clipRowCount >= MAX_CLIP_ROWS) { showToast("クリップの行は" + MAX_CLIP_ROWS + "行までです", false); return; }
+    clipRowCount++;
+    logMsg("クリップの行を追加しました（" + clipRowCount + "行。上の行のクリップが下の行の上に重なって表示されます。帯を上下にドラッグして行を移せます）");
+    showToast("クリップ行を追加しました（帯を上下ドラッグで移動）", true);
+  } else {
+    if (overlayRowCount >= MAX_OVERLAY_ROWS) { showToast("文字・効果・スタンプの行は" + MAX_OVERLAY_ROWS + "行までです", false); return; }
+    overlayRowCount++;
+    logMsg("文字・効果・スタンプの行を追加しました（" + overlayRowCount + "行。帯を上下にドラッグして行を移せます。表示順は変わりません）");
+    showToast("行を追加しました（帯を上下ドラッグで移動）", true);
+  }
+  updateInfo(); drawFrame(currentT);
+  const rowKind = kind === "clip" ? "clip" : "overlay";
+  const rowIdx = (kind === "clip" ? clipRowCount : overlayRowCount) - 1;
+  setTimeout(() => {
+    const rowEl = document.querySelector(
+      '[data-row-kind="' + rowKind + '"][data-row-index="' + rowIdx + '"]');
+    if (rowEl) rowEl.scrollIntoView({ block: "nearest" });
+  }, 80);
+}
+function deleteTimelineRow(kind, row) {
+  if (playing || exporting) return;
+  if (kind === "clip") {
+    if (clipRowCount <= 1 || row <= 0) return;
+    // 中・上の行にクリップがあるときだけロックで止める（空行の削除は表示のみ）
+    if (isTrackLocked("clip") &&
+        clips.some(c => rowOf(c.row, MAX_CLIP_ROWS) >= row)) { notifyLocked("clip"); return; }
+    clips.forEach(c => { const r = rowOf(c.row, MAX_CLIP_ROWS);
+      if (r === row) c.row = row - 1; else if (r > row) c.row = r - 1; });
+    clipRowCount--;
+    logMsg("クリップの行を削除しました（その行のクリップは1つ下の行へ移り、上の行は詰めました）");
+  } else {
+    if (overlayRowCount <= 1 || row <= 0) return;
+    const lockedKey = overlayRowAssignments()
+      .filter(a => a[1] >= row && isTrackLocked(a[0])).map(a => a[0])[0];
+    if (lockedKey) { notifyLocked(lockedKey); return; }
+    const shift = (v) => { const r = rowOf(v); return r === row ? row - 1 : r > row ? r - 1 : r; };
+    clips.forEach(c => { c.textRow = shift(c.textRow); });
+    commonTextRow = shift(commonTextRow);
+    effectItems.forEach(x => { x.tlRow = shift(x.tlRow); });
+    stampItems.forEach(x => { x.tlRow = shift(x.tlRow); });
+    overlayRowCount--;
+    logMsg("文字・効果・スタンプの行を削除しました（その行の帯は1つ下の行へ移り、上の行は詰めました。帯自体は消えません）");
+  }
+  showToast("行を削除しました（帯は下の行へ移動）", true);
+  renderClipList(); updateInfo(); drawFrame(currentT);
+}
+// クリップを行へ移す。0行目=本編（順番に再生）、1行目以上=重ね表示（開始時刻を持つ）
+function moveClipToRow(c, newRow) {
+  newRow = clamp(Math.floor(newRow) || 0, 0, clipRowCount - 1);
+  const oldRow = rowOf(c.row, MAX_CLIP_ROWS);
+  if (newRow === oldRow) return false;
+  const starts = clipStarts(), idx = clips.indexOf(c), td = titleDur();
+  if (newRow > 0) {
+    if (oldRow === 0) {
+      // 本編から外れると後ろが詰まるため、重なりが残る位置へ寄せる
+      const baseEnd = td + clips.reduce((m, x, i) =>
+        x !== c && rowOf(x.row, MAX_CLIP_ROWS) === 0 ? Math.max(m, starts[i] + x.dur) : m, 0);
+      const want = td + starts[idx];
+      c.start = clamp(want, 0, Math.max(0, baseEnd - Math.min(c.dur, Math.max(0.1, baseEnd - td))));
+      if (!clips.some(x => x !== c && rowOf(x.row, MAX_CLIP_ROWS) === 0)) c.start = td;
+    }
+    if (c.pipX == null) { c.pipX = 0.72; c.pipY = 0.26; c.pipScale = 0.42; }
+    c.row = newRow;
+  } else {
+    // 本編へ戻すときは、表示時刻に近い位置へ差し込む
+    const at = (c.start != null ? c.start : td) - td;
+    c.row = 0;
+    clips.splice(idx, 1);
+    const st2 = clipStarts();
+    let insertAt = clips.length;
+    for (let i = 0; i < clips.length; i++) {
+      if (rowOf(clips[i].row, MAX_CLIP_ROWS) !== 0) continue;
+      if (at < st2[i] + clips[i].dur / 2) { insertAt = i; break; }
+      insertAt = i + 1;
+    }
+    clips.splice(insertAt, 0, c);
+    selectedClipIdx = clips.indexOf(c);
+  }
+  return true;
+}
 // ロック中のトラックに属する入力をまとめて無効化する（data-lock-track の箱単位）
 function applyLockUI() {
   document.querySelectorAll("[data-lock-track]").forEach(box => {
@@ -1210,6 +1321,7 @@ let multiSel = new Set(); // グループ化用の複数選択（保存しない
 let multiSelMode = false; // 複数選択モード中か（1個目の長押し等で開始し、0個・選択解除・グループ化完了で終了。保存しない）
 let nextStampId = 1;
 let lastStampBoxes = [];
+let lastPipBoxes = []; // 重ねクリップの当たり判定
 let clipVolMaster = 1, sfxVolMaster = 1; // {kind:'clip'|'text'|'common'|'title'|'effect'|'sfx'|'bgm', clipId?, effectId?, sfxId?}
 let historyTimer = 0, historyReady = false, applyingHistory = false;
 function posToY(pos) { return pos === "top" ? 0.10 : pos === "center" ? 0.5 : 0.88; }
@@ -1331,9 +1443,11 @@ function setCanvasResolution() {
 }
 function secPer() { return secPerVal; }
 function titleDur() { return titleOn ? titleSecVal : 0; }
+function baseClips() { return clips.filter(c => rowOf(c.row, MAX_CLIP_ROWS) === 0); }
 function transBoundaryCount() {
-  // 境目の数：クリップ同士＋タイトル→最初のクリップ
-  return Math.max(0, clips.length - 1) + (titleOn && clips.length ? 1 : 0);
+  // 境目の数：本編クリップ同士＋タイトル→最初の本編クリップ（重ねクリップは対象外）
+  const n = baseClips().length;
+  return Math.max(0, n - 1) + (titleOn && n ? 1 : 0);
 }
 function transSec() { // 一括（基準）の切り替え秒数
   if (transType === "none" || !transBoundaryCount()) return 0;
@@ -1343,7 +1457,9 @@ function transSec() { // 一括（基準）の切り替え秒数
 // i=0 はタイトル→最初のクリップの境目（タイトルなしのときは境目自体がない）。
 function transForClip(i) {
   const c = clips[i];
-  if (!c || i < 0 || (i === 0 && !titleOn)) return { type: "none", sec: 0 };
+  if (!c || i < 0 || rowOf(c.row, MAX_CLIP_ROWS) > 0) return { type: "none", sec: 0 };
+  const baseIdx = baseClips().indexOf(c);
+  if (baseIdx <= 0 && !titleOn) return { type: "none", sec: 0 };
   if (c.transInType != null)
     return { type: c.transInType, sec: c.transInType === "none" ? 0 : clamp(num(c.transInSec, bulkTransSecVal), 0.1, 3) };
   return { type: transType, sec: transType === "none" ? 0 : bulkTransSecVal };
@@ -1356,16 +1472,21 @@ function clipTransLabel(i) {
 // 「選択クリップの後」の対象境目。タイトル・黒画面もクリップとして選択できる。
 // 戻り値：{nextIdx, fromLabel, toLabel}／最後を選択中は {nextIdx:-1, fromLabel}／未選択は null
 function selectedTransBoundary() {
+  const base = baseClips();
   if (selectedBand && selectedBand.kind === "title" && titleOn) {
-    if (!clips.length) return { nextIdx: -1, fromLabel: "タイトル" };
-    return { nextIdx: 0, fromLabel: "タイトル", toLabel: clipTransLabel(0) };
+    if (!base.length) return { nextIdx: -1, fromLabel: "タイトル" };
+    const ni = clips.indexOf(base[0]);
+    return { nextIdx: ni, fromLabel: "タイトル", toLabel: clipTransLabel(ni) };
   }
   let idx = (selectedClipIdx >= 0 && selectedClipIdx < clips.length) ? selectedClipIdx : -1;
   if (idx < 0 && selectedBand && selectedBand.kind === "clip")
     idx = clips.findIndex(c => c.id === selectedBand.clipId);
   if (idx < 0) return null;
-  if (idx >= clips.length - 1) return { nextIdx: -1, fromLabel: clipTransLabel(idx) };
-  return { nextIdx: idx + 1, fromLabel: clipTransLabel(idx), toLabel: clipTransLabel(idx + 1) };
+  const bi = base.indexOf(clips[idx]);
+  if (bi < 0) return { nextIdx: -1, fromLabel: clipTransLabel(idx) + "（重ね表示のため切り替え対象外）" };
+  if (bi >= base.length - 1) return { nextIdx: -1, fromLabel: clipTransLabel(idx) };
+  const ni = clips.indexOf(base[bi + 1]);
+  return { nextIdx: ni, fromLabel: clipTransLabel(idx), toLabel: clipTransLabel(ni) };
 }
 function updateTransTargetUI() {
   const info = $("transTargetInfo");
@@ -1401,14 +1522,20 @@ function updateTransTargetUI() {
   if (clearBtn)
     clearBtn.style.display = (bd && bd.nextIdx >= 0 && clips[bd.nextIdx].transInType != null) ? "" : "none";
 }
-// 各クリップの開始時刻（切り替え時間ぶん重なる）
+// 各クリップの開始時刻（タイトル終了からの秒。本編は切り替えぶん重なり、
+// 重ねクリップは保持している絶対開始時刻からタイトル分を引く）
 function clipStarts() {
-  const starts = [];
-  let t = 0;
+  const starts = new Array(clips.length).fill(0);
+  let t = 0, prevBase = null;
   clips.forEach((c, i) => {
-    if (i > 0) t -= Math.min(transForClip(i).sec, clips[i - 1].dur * 0.9, c.dur * 0.9);
-    starts.push(t);
+    if (rowOf(c.row, MAX_CLIP_ROWS) > 0) {
+      starts[i] = (c.start != null ? c.start : titleDur()) - titleDur();
+      return;
+    }
+    if (prevBase) t -= Math.min(transForClip(i).sec, prevBase.dur * 0.9, c.dur * 0.9);
+    starts[i] = t;
     t += c.dur;
+    prevBase = c;
   });
   return starts;
 }
@@ -1416,7 +1543,9 @@ function totalSec() {
   const td = titleDur();
   if (!clips.length) return td;
   const starts = clipStarts();
-  return td + starts[starts.length - 1] + clips[clips.length - 1].dur;
+  let end = td;
+  clips.forEach((c, i) => { end = Math.max(end, td + starts[i] + c.dur); });
+  return end;
 }
 // タイムライン拡大縮小：横幅いっぱいに tlViewSec 秒が入る縮尺
 function tlPxPerSec() {
@@ -2133,8 +2262,11 @@ function effectActive(item, tAbs, clipId, clipType, isTitle) {
   if (grp) return tAbs >= grp.start && tAbs < grp.start + grp.dur;
   if (item.scope === "all") return true;
   if (item.scope === "title") return !!isTitle;
-  if (item.scope === "black") return clipType === "black";
-  if (item.scope === "clip") return clipId != null && item.clipId === clipId;
+  if (item.scope === "black")
+    return clipType === "black" || activeClips(tAbs - titleDur()).some(a => a.clip.type === "black");
+  if (item.scope === "clip")
+    return (clipId != null && item.clipId === clipId) ||
+      activeClips(tAbs - titleDur()).some(a => a.clip.id === item.clipId);
   return tAbs >= item.start && tAbs < item.start + item.dur;
 }
 function drawEffects(tAbs, clipId, clipType, isTitle) {
@@ -2254,6 +2386,70 @@ function drawGroupedTexts(tAbs) {
     }
   }
 }
+// 重ねクリップ（本編の上の行）：小さな枠で表示。位置・大きさは pipX/pipY/pipScale。
+// 切り替え効果は効かず、短いフェードで出入りする。プレビュー・書き出し共通。
+function drawOverlayClip(c, local) {
+  const src = c.type === "photo" ? c.img : c.type === "video" ? c.video : null;
+  const sw = src ? (src.naturalWidth || src.videoWidth || 0) : outW;
+  const sh = src ? (src.naturalHeight || src.videoHeight || 0) : outH;
+  if (c.type !== "black" && (!sw || !sh)) return;
+  let w = outW * clamp(num(c.pipScale, 0.42), 0.12, 1);
+  let h = w * sh / sw;
+  if (h > outH * 0.95) { h = outH * 0.95; w = h * sw / sh; }
+  const cx = clamp(num(c.pipX, 0.72), 0, 1) * outW;
+  const cy = clamp(num(c.pipY, 0.26), 0, 1) * outH;
+  const x = clamp(cx - w / 2, 0, Math.max(0, outW - w));
+  const y = clamp(cy - h / 2, 0, Math.max(0, outH - h));
+  const fade = clamp(Math.min(local / 0.15, Math.max(0, (c.dur - local) / 0.15), 1), 0, 1);
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.shadowColor = "rgba(0,0,0,.55)";
+  ctx.shadowBlur = Math.max(6, outW * 0.02);
+  ctx.shadowOffsetY = Math.max(2, outW * 0.008);
+  ctx.fillStyle = "#101024"; ctx.fillRect(x, y, w, h);
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (c.type === "black") {
+    ctx.fillStyle = c.bgColor || "#000000"; ctx.fillRect(x, y, w, h);
+  } else {
+    if (ctxFilterSupported && c.filter && c.filter !== "none") {
+      try { ctx.filter = filterCss(c.filter); } catch (e) {}
+    }
+    let scale = Math.max(w / sw, h / sh) * clamp(num(c.cropZoom, 1), 1, 4);
+    let panX = 0, panY = 0;
+    if (c.type === "photo" && c.motion && c.motion !== "none") {
+      const pp = smooth(c.dur > 0 ? local / c.dur : 0);
+      if (c.motion === "zoomin") scale *= 1 + 0.16 * pp;
+      else if (c.motion === "zoomout") scale *= 1.16 - 0.16 * pp;
+      else if (c.motion.indexOf("pan") === 0) {
+        scale *= 1.14;
+        const off = (pp - 0.5) * 0.09;
+        if (c.motion === "panleft") panX = -off * w;
+        else if (c.motion === "panright") panX = off * w;
+        else if (c.motion === "panup") panY = -off * h;
+        else if (c.motion === "pandown") panY = off * h;
+      }
+    }
+    const fw = sw * scale, fh = sh * scale;
+    const ox = clamp(num(c.cropX, 0), -1, 1) * w * 0.45 + panX;
+    const oy = clamp(num(c.cropY, 0), -1, 1) * h * 0.45 + panY;
+    try { ctx.drawImage(src, x + (w - fw) / 2 + ox, y + (h - fh) / 2 + oy, fw, fh); } catch (e) {}
+    try { ctx.filter = "none"; } catch (e) {}
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.strokeStyle = "rgba(255,255,255,.9)";
+  ctx.lineWidth = Math.max(2, outW / 360);
+  ctx.strokeRect(x, y, w, h);
+  if (!exporting && !playing && selectedBand && selectedBand.kind === "clip" &&
+      selectedBand.clipId === c.id) {
+    ctx.strokeStyle = "#00e5ff"; ctx.setLineDash([10, 7]);
+    ctx.strokeRect(x - 4, y - 4, w + 8, h + 8); ctx.setLineDash([]);
+  }
+  ctx.restore();
+  lastPipBoxes.push({ id: c.id, x, y, w, h });
+}
 function drawTitle(t, baseOnly) {
   ctx.fillStyle = $("titleBg").value;
   ctx.fillRect(0, 0, outW, outH);
@@ -2278,7 +2474,8 @@ function drawTitleAsClip(alpha, dx, opts, t) {
   ctx.restore();
   lastTextBox = savedBox; lastTextBoxes = savedBoxes;
 }
-// tSec 時点で有効なクリップ（切り替え中は2つ）を返す
+// tSec（タイトル終了からの秒）時点で有効なクリップ。本編の切り替え中は2つ、
+// 重ねクリップも含む。行の小さい順（下の行から描く）。
 function activeClips(tSec) {
   const starts = clipStarts();
   const list = [];
@@ -2286,10 +2483,8 @@ function activeClips(tSec) {
     const local = tSec - starts[i];
     if (local >= 0 && local < c.dur) list.push({ clip: c, idx: i, local });
   });
-  if (!list.length && clips.length) {
-    const i = tSec <= 0 ? 0 : clips.length - 1;
-    list.push({ clip: clips[i], idx: i, local: clamp(tSec - starts[i], 0, clips[i].dur) });
-  }
+  list.sort((a, b) =>
+    rowOf(a.clip.row, MAX_CLIP_ROWS) - rowOf(b.clip.row, MAX_CLIP_ROWS) || a.idx - b.idx);
   return list;
 }
 const transCanvas = document.createElement("canvas");
@@ -2371,18 +2566,27 @@ function drawTransitionPair(type, p, drawPrev, drawNext, renderNext) {
 function drawFrame(tSec) {
   lastDrawT = tSec;
   currentT = tSec;
-  lastTextBox = null; lastTextBoxes = [];
+  lastTextBox = null; lastTextBoxes = []; lastPipBoxes = [];
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   ctx.fillStyle = "#101024";
   ctx.fillRect(0, 0, outW, outH);
   const td = titleDur();
+  const tAbs = tSec;
   if (td > 0 && tSec < td) {
     if ((playing || exporting) && lastLoggedIdx !== -2) {
       lastLoggedIdx = -2;
       logMsg((exporting ? "書き出し" : "プレビュー") + "：タイトル画面を表示中");
     }
-    pauseAllVideos();
-    drawTitle(Math.max(0, tSec));
+    const actT = activeClips(tSec - td).filter(a => rowOf(a.clip.row, MAX_CLIP_ROWS) > 0);
+    syncVideos(actT);
+    // タイトル背景 → 重ねクリップ → 効果・スタンプ・グループ文字 → タイトル文字
+    ctx.fillStyle = $("titleBg").value; ctx.fillRect(0, 0, outW, outH);
+    actT.forEach(a => drawOverlayClip(a.clip, a.local));
+    drawEffects(tAbs, null, null, true); drawStamps(tAbs); drawGroupedTexts(tAbs);
+    const text = $("titleText").value;
+    if (text.trim()) drawText(text, $("titleTextColor").value,
+      num($("titleSize").value, 10), "center", $("titleAnim").value, Math.max(0, tSec),
+      titleTextX, titleTextY, { kind: "title" }, titleTextAngle, titleFont);
     return;
   }
   tSec = Math.max(0, tSec - td);
@@ -2393,52 +2597,65 @@ function drawFrame(tSec) {
     ctx.fillText(assets.length ? "素材を選んで「＋ 追加」してください" : "素材を取り込んでください", outW / 2, outH / 2);
     return;
   }
-  const act = activeClips(Math.max(0, tSec));
-  const main = act[act.length - 1];
-  if ((playing || exporting) && main.idx !== lastLoggedIdx) {
+  const act = activeClips(tSec);
+  const baseAct = act.filter(a => rowOf(a.clip.row, MAX_CLIP_ROWS) === 0);
+  const overAct = act.filter(a => rowOf(a.clip.row, MAX_CLIP_ROWS) > 0);
+  const main = baseAct.length ? baseAct[baseAct.length - 1] : (overAct[0] || null);
+  if ((playing || exporting) && main && main.idx !== lastLoggedIdx) {
     lastLoggedIdx = main.idx;
     logMsg((exporting ? "書き出し" : "プレビュー") + "：" + (main.idx + 1) + " / " + clips.length +
       "個目のクリップ（" + (main.clip.type === "video" ? "動画" : main.clip.type === "black" ? "黒画面" : "写真") + "）を表示中");
   }
   syncVideos(act);
-  if (act.length >= 2) {
-    const prev = act[act.length - 2], next = main;
-    const overlap = prev.clip.dur - prev.local; // 切り替えの残り時間
+  if (baseAct.length >= 2) {
+    const prev = baseAct[baseAct.length - 2], next = baseAct[baseAct.length - 1];
+    const overlap = prev.clip.dur - prev.local;
     const bt = transForClip(next.idx);
     const tr = Math.min(bt.sec, prev.clip.dur * 0.9, next.clip.dur * 0.9) || overlap;
-    const p = clamp(1 - overlap / tr, 0, 1); // 切り替え進行 0→1
+    const p = clamp(1 - overlap / tr, 0, 1);
     drawTransitionPair(bt.type, p,
       (a, dx, o) => drawClip(prev.clip, a, dx, prev.local, o),
       (a, dx, o) => drawClip(next.clip, a, dx, next.local, o),
       () => renderClipCanvas(next.clip, next.local));
-  } else if (td > 0 && main.idx === 0 && transForClip(0).type !== "none" &&
-             tSec < Math.min(transForClip(0).sec, td * 0.9, main.clip.dur * 0.9)) {
-    // タイトル→最初のクリップの境目：タイトル表示時間はそのままに、
-    // 最初のクリップの冒頭で切り替えを描く（全体の長さは変わらない）
-    const bt = transForClip(0);
-    const tr = Math.min(bt.sec, td * 0.9, main.clip.dur * 0.9);
-    drawTransitionPair(bt.type, clamp(tSec / tr, 0, 1),
-      (a, dx, o) => drawTitleAsClip(a, dx, o, td),
-      (a, dx, o) => drawClip(main.clip, a, dx, main.local, o),
-      () => renderClipCanvas(main.clip, main.local));
-  } else {
-    drawClip(main.clip, 1, 0, main.local);
+  } else if (baseAct.length === 1) {
+    const m0 = baseAct[0];
+    const firstBase = baseClips()[0];
+    if (td > 0 && firstBase && m0.clip === firstBase && transForClip(m0.idx).type !== "none" &&
+        tSec < Math.min(transForClip(m0.idx).sec, td * 0.9, m0.clip.dur * 0.9)) {
+      const bt = transForClip(m0.idx);
+      const tr = Math.min(bt.sec, td * 0.9, m0.clip.dur * 0.9);
+      drawTransitionPair(bt.type, clamp(tSec / tr, 0, 1),
+        (a, dx, o) => drawTitleAsClip(a, dx, o, td),
+        (a, dx, o) => drawClip(m0.clip, a, dx, m0.local, o),
+        () => renderClipCanvas(m0.clip, m0.local));
+    } else {
+      drawClip(m0.clip, 1, 0, m0.local);
+    }
   }
-  drawEffects(tSec + td, main.clip.id, main.clip.type, false);
-  drawStamps(tSec + td);
-  drawGroupedTexts(tSec + td); // グループ中の文字（同時表示可）
-  // 文字：クリップ文字があれば優先、無ければ共通文字（グループ中の文字は上で描画済み）
-  const c = main.clip;
-  const clipGrouped = !!groupOf("text:" + c.id);
-  const clipTextLocal = main.local - (c.textStart || 0);
-  if (!clipGrouped && c.text && c.text.trim() && clipTextLocal >= 0 &&
-      (c.textDur == null || clipTextLocal < c.textDur))
-    drawText(c.text, c.textColor, c.textSize, c.textPos, c.textAnim, clipTextLocal,
-      c.textX != null ? c.textX : 0.5, c.textY != null ? c.textY : posToY(c.textPos),
-      { kind: "clip", clipId: c.id }, c.textAngle || 0, c.textFont || "gothic");
-  else if (c.type !== "black" && !groupOf("common:") &&
-      !(c.text && c.text.trim() && !clipGrouped)) {
-    const tAbs = tSec + td;
+  // 重ねクリップは本編の上、画面効果・飾り枠・スタンプ・文字より下
+  overAct.forEach(a => drawOverlayClip(a.clip, a.local));
+  drawEffects(tAbs, main ? main.clip.id : null, main ? main.clip.type : null, false);
+  drawStamps(tAbs);
+  drawGroupedTexts(tAbs);
+  // 文字：表示中のクリップ（本編＋重ね）の文字をすべて描き、無ければ共通文字
+  let drewClipText = false, anyClipText = false;
+  act.forEach(a => {
+    const c = a.clip;
+    // 本編は切り替え中でも従来どおり次のクリップの文字だけ（重ねは全て描く）
+    if (rowOf(c.row, MAX_CLIP_ROWS) === 0 && a !== main) return;
+    if (groupOf("text:" + c.id)) return;
+    if (!(c.text && c.text.trim())) return;
+    anyClipText = true;
+    const lt = a.local - (c.textStart || 0);
+    if (lt >= 0 && (c.textDur == null || lt < c.textDur)) {
+      drewClipText = true;
+      drawText(c.text, c.textColor, c.textSize, c.textPos, c.textAnim, lt,
+        c.textX != null ? c.textX : 0.5, c.textY != null ? c.textY : posToY(c.textPos),
+        { kind: "clip", clipId: c.id }, c.textAngle || 0, c.textFont || "gothic");
+    }
+  });
+  if (!drewClipText && !anyClipText && main && main.clip.type !== "black" &&
+      !groupOf("common:")) {
     const commonLocal = tAbs - commonTextStart;
     if (commonLocal >= 0 && (commonTextDur == null || commonLocal < commonTextDur))
       drawText(commonText, commonTextColor,
@@ -2551,7 +2768,8 @@ function renderClipList() {
     const meta = el("div", "meta");
     const nameEl = el("div", "name", (idx + 1) + ". " + c.name); nameEl.title = c.name; meta.appendChild(nameEl);
     meta.appendChild(el("div", "kind",
-      c.type === "photo" ? "📷 写真" : c.type === "black" ? "⬛ 黒画面" : "🎞 動画（元 " + fmt(c.srcDur) + "）"));
+      (c.type === "photo" ? "📷 写真" : c.type === "black" ? "⬛ 黒画面" : "🎞 動画（元 " + fmt(c.srcDur) + "）") +
+      (rowOf(c.row, MAX_CLIP_ROWS) > 0 ? "／重ね" + (rowOf(c.row, MAX_CLIP_ROWS) + 1) + "行目" : "")));
     if (idx === selectedClipIdx) meta.appendChild(el("span", "selBadge", "▶ 選択中"));
     const ops = el("div", "ops");
     const up = el("button", null, "↑"); up.type = "button"; up.title = "上へ";
@@ -2651,6 +2869,57 @@ function renderClipList() {
         labeled("音フェードイン（秒）", fadeInIn), labeled("音フェードアウト（秒）", fadeOutIn));
     }
     box.appendChild(g1);
+
+    const gr = el("div", "grid"); gr.dataset.lockTrack = "clip";
+    const rowSel = el("select");
+    for (let r = 0; r < clipRowCount; r++) {
+      const o = el("option", null, (r + 1) + "行目" + (r === 0 ? "（本編）" : "（重ね表示）"));
+      o.value = r; rowSel.appendChild(o);
+    }
+    rowSel.value = rowOf(c.row, MAX_CLIP_ROWS);
+    rowSel.title = "クリップの行（上の行が下の行の上に重なって表示されます。行はタイムライン左端の＋で追加）";
+    rowSel.addEventListener("change", () => {
+      if (guardLocked("clip")) { rowSel.value = rowOf(c.row, MAX_CLIP_ROWS); return; }
+      if (moveClipToRow(c, parseInt(rowSel.value, 10))) {
+        selectedClipIdx = clips.indexOf(c);
+        selectBand({ kind: "clip", clipId: c.id });
+        renderClipList(); updateInfo(); drawFrame(currentT);
+        logMsg("クリップを" + (rowOf(c.row, MAX_CLIP_ROWS) + 1) + "行目へ移しました：" + c.name +
+          (rowOf(c.row, MAX_CLIP_ROWS) > 0 ? "（重ね表示。プレビューでドラッグして位置、2本指／ホイールで大きさ）" : "（本編）"));
+      }
+    });
+    gr.append(labeled("行", rowSel));
+    if (rowOf(c.row, MAX_CLIP_ROWS) > 0) {
+      const startAtIn = numInput(Math.round((c.start || 0) * 10) / 10, 0, 600, 0.5);
+      startAtIn.addEventListener("input", () => {
+        if (startAtIn.value === "") return;
+        c.start = clamp(num(startAtIn.value, c.start || 0), 0,
+          Math.max(0, LIMITS.totalDurSec - c.dur));
+        renderBands(); drawFrame(currentT); scheduleSave();
+      });
+      startAtIn.addEventListener("change", () => { startAtIn.value = Math.round((c.start || 0) * 10) / 10; updateInfo(); });
+      gr.append(labeled("表示開始（秒）", startAtIn));
+      const mkPip = (label, key, min, max, step) => {
+        const inp = el("input", "mini"); inp.type = "range";
+        inp.min = min; inp.max = max; inp.step = step;
+        inp.value = c[key] != null ? c[key] : (key === "pipScale" ? 0.42 : key === "pipX" ? 0.72 : 0.26);
+        inp.dataset.pipFor = c.id + ":" + key;
+        inp.addEventListener("input", () => {
+          c[key] = clamp(num(inp.value, inp.value), min, max);
+          if (!playing) drawFrame(currentT); scheduleSave();
+        });
+        return labeled(label, inp);
+      };
+      const pipReset = el("button", "small", "重ね位置リセット"); pipReset.type = "button";
+      pipReset.addEventListener("click", () => {
+        c.pipX = 0.72; c.pipY = 0.26; c.pipScale = 0.42;
+        renderClipList(); drawFrame(currentT); scheduleSave();
+      });
+      gr.append(el("span", null, "重ね表示（プレビューをドラッグ／ピンチでも可）"),
+        mkPip("左右", "pipX", 0, 1, 0.02), mkPip("上下", "pipY", 0, 1, 0.02),
+        mkPip("大きさ", "pipScale", 0.12, 1, 0.02), pipReset);
+    }
+    box.appendChild(gr);
 
     const g2 = el("div", "grid"); g2.dataset.lockTrack = "text";
     const textIn = el("textarea"); textIn.rows = 2; textIn.maxLength = 2000;
@@ -2778,7 +3047,8 @@ function renderClipList() {
     g4.append(labeled("文字開始（クリップ内秒）", tsIn), labeled("文字長さ（空=全体）", tdIn));
     box.appendChild(g4);
 
-    if (idx > 0 || (idx === 0 && titleOn)) {
+    const baseIdxOfClip = baseClips().indexOf(c);
+    if (baseIdxOfClip > 0 || (baseIdxOfClip === 0 && titleOn)) {
       const g5 = el("div", "grid"); g5.dataset.lockTrack = "clip";
       const bulk = transForClip(idx);
       const isCustom = c.transInType != null;
@@ -2803,7 +3073,7 @@ function renderClipList() {
         }
         renderClipList(); updateInfo(); drawFrame(currentT);
         logMsg("切り替えを" + (c.transInType == null ? "一括に戻しました" : "個別に設定しました") +
-          "（" + (idx === 0 ? "タイトル→1番目" : idx + "→" + (idx + 1) + "番目") + "の境目）");
+          "（" + (baseIdxOfClip === 0 ? "タイトル→本編1番目" : "本編" + baseIdxOfClip + "→" + (baseIdxOfClip + 1) + "番目") + "の境目）");
       });
       trSecIn.addEventListener("input", () => {
         if (trSecIn.value === "") return;
@@ -2816,7 +3086,7 @@ function renderClipList() {
         updateInfo(); drawFrame(currentT);
       });
       trSecIn.addEventListener("change", () => { renderClipList(); });
-      g5.append(el("span", null, idx === 0 ? "タイトルからの切り替え" : "前のクリップからの切り替え"), trIn,
+      g5.append(el("span", null, baseIdxOfClip === 0 ? "タイトルからの切り替え" : "前のクリップからの切り替え"), trIn,
         labeled("秒数", trSecIn));
       if (isCustom) {
         g5.appendChild(el("span", "badge", "個別"));
@@ -2966,14 +3236,16 @@ async function createClipFromAsset(asset, saved) {
     trimStart: 0, volume: 1, muted: false,
     text: "", textColor: "#ffffff", textSize: 7, textPos: "bottom", textFont: "gothic",
     filter: bulkFilterVal, motion: bulkMotionVal, textAnim: "none", textX: 0.5, textY: 0.88,
-    textAngle: 0, transInType: null, transInSec: null, textStart: 0, textDur: null,
+    textAngle: 0, transInType: null, transInSec: null, textStart: 0, textDur: null, textRow: 0,
+    row: 0, start: 0, pipX: 0.72, pipY: 0.26, pipScale: 0.42,
     bgMode: bulkBgMode, bgColor: bulkBgColor, fadeIn: 0, fadeOut: 0, speed: 1, cropZoom: 1, cropX: 0, cropY: 0,
     audioSrc: null, gain: null
   };
   if (clip.id >= nextClipId) nextClipId = clip.id + 1;
   if (saved) {
     ["dur","trimStart","volume","muted","text","textColor","textSize","textPos",
-     "filter","motion","textAnim","textX","textY","textAngle","transInType","transInSec","textStart","textDur","textFont",
+     "filter","motion","textAnim","textX","textY","textAngle","transInType","transInSec","textStart","textDur","textFont","textRow",
+     "row","start","pipX","pipY","pipScale",
      "bgMode","bgColor","fadeIn","fadeOut","speed","cropZoom","cropX","cropY"].forEach(k => {
       if (saved[k] !== undefined) clip[k] = saved[k];
     });
@@ -3002,12 +3274,13 @@ function createBlackClip(saved) {
     dur: 2.5, trimStart: 0, volume: 1, muted: true, bgColor: "#000000",
     text: "", textColor: "#ffffff", textSize: 9, textPos: "center", textFont: "gothic",
     filter: "none", motion: "none", textAnim: "none", textX: 0.5, textY: 0.5,
-    textAngle: 0, transInType: null, transInSec: null, textStart: 0, textDur: null, speed: 1, cropZoom: 1, cropX: 0, cropY: 0, audioSrc: null, gain: null
+    textAngle: 0, transInType: null, transInSec: null, textStart: 0, textDur: null, textRow: 0, row: 0, start: 0, pipX: 0.72, pipY: 0.26, pipScale: 0.42, speed: 1, cropZoom: 1, cropX: 0, cropY: 0, audioSrc: null, gain: null
   };
   if (clip.id >= nextClipId) nextClipId = clip.id + 1;
   if (saved) {
     ["dur","text","textColor","textSize","textPos","textAnim","textX","textY",
-     "textAngle","transInType","transInSec","bgColor","textStart","textDur","textFont"].forEach(k => {
+     "textAngle","transInType","transInSec","bgColor","textStart","textDur","textFont","textRow",
+     "row","start","pipX","pipY","pipScale"].forEach(k => {
       if (saved[k] !== undefined) clip[k] = saved[k];
     });
   }
@@ -5144,7 +5417,16 @@ function scheduleClipFade(c, offset) {
   scheduleFade(c.gain, vol, c.dur, c.fadeIn, c.fadeOut, Math.max(0, elapsed), base);
 }
 // 動画クリップの音を dest（スピーカー or 録画）へつなぐ
+let clipAudioBus = null;
 function connectClipAudio(dest, offset) {
+  // 重ねた動画同士の音が重なっても破綻しにくいよう、圧縮を通してから出す。
+  // 音量・ミュート・フェードは各クリップの設定どおり。
+  try {
+    if (clipAudioBus) { try { clipAudioBus.disconnect(); } catch (e) {} }
+    clipAudioBus = audioCtx.createDynamicsCompressor();
+    clipAudioBus.threshold.value = -12; clipAudioBus.ratio.value = 4;
+    clipAudioBus.connect(dest);
+  } catch (e) { clipAudioBus = dest; }
   clips.forEach(c => {
     if (c.type !== "video" || !c.video) return;
     try {
@@ -5154,7 +5436,7 @@ function connectClipAudio(dest, offset) {
         c.audioSrc.connect(c.gain);
       }
       c.gain.disconnect();
-      c.gain.connect(dest);
+      c.gain.connect(clipAudioBus);
       scheduleClipFade(c, offset || 0);
     } catch (e) {
       logMsg("⚠ 動画クリップの音をつなげませんでした：" + c.name);
@@ -5163,6 +5445,10 @@ function connectClipAudio(dest, offset) {
 }
 function disconnectClipAudio() {
   clips.forEach(c => { if (c.gain) { try { c.gain.disconnect(); } catch (e) {} } });
+  if (clipAudioBus && clipAudioBus.disconnect) {
+    try { clipAudioBus.disconnect(); } catch (e) {}
+  }
+  clipAudioBus = null;
 }
 // 再生開始前に動画クリップを頭出ししておく
 async function primeVideos(offset) {
@@ -5646,10 +5932,18 @@ let stampPinchState = null;
 let cropDragState = null, cropPinchState = null;
 function previewMainClip() {
   const td = titleDur();
-  if (currentT < td || !clips.length) return null;
+  if (!clips.length) return null;
   const act = activeClips(currentT - td);
-  const c = act.length ? act[act.length - 1].clip : null;
+  const base = act.filter(a => rowOf(a.clip.row, MAX_CLIP_ROWS) === 0);
+  const c = base.length ? base[base.length - 1].clip
+    : act.length ? act[act.length - 1].clip : null;
   return c && c.type !== "black" ? c : null;
+}
+function syncPipInputs(c) {
+  document.querySelectorAll('[data-pip-for^="' + c.id + ':"').forEach(inp => {
+    const key = inp.dataset.pipFor.split(":")[1];
+    inp.value = c[key] != null ? c[key] : (key === "pipScale" ? 0.42 : key === "pipX" ? 0.72 : 0.26);
+  });
 }
 function syncCropInputs(c) {
   document.querySelectorAll('[data-crop-for^="' + c.id + ':"]').forEach(inp => {
@@ -5669,7 +5963,9 @@ canvas.addEventListener("pointerdown", (ev) => {
     activePointers.set(ev.pointerId, pt);
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
     const pts = Array.from(activePointers.values());
-    cropPinchState = { clip: c, dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom: c.cropZoom || 1 };
+    cropPinchState = { clip: c, pip: !!cropDragState.pip,
+      dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+      zoom: c.cropZoom || 1, scale: c.pipScale != null ? c.pipScale : 0.42 };
     cropDragState = null; ev.preventDefault(); redrawPreview(); return;
   }
   // スタンプ操作中に2本目の指が触れたらピンチ（大きさ＋回転）へ
@@ -5746,6 +6042,21 @@ canvas.addEventListener("pointerdown", (ev) => {
   } else {
     selectedText = null;
     dragState = null; rotateState = null;
+    const pipHit = lastPipBoxes.slice().reverse()
+      .find(b => pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h);
+    if (pipHit && activePointers.size === 1) {
+      const pc = clips.find(x => x.id === pipHit.id);
+      if (pc) {
+        selectedClipIdx = clips.indexOf(pc);
+        selectBand({ kind: "clip", clipId: pc.id });
+        if (guardLocked("clip")) { redrawPreview(); return; }
+        cropDragState = { clip: pc, pip: true,
+          dx: pt.x - (pc.pipX != null ? pc.pipX : 0.72) * outW,
+          dy: pt.y - (pc.pipY != null ? pc.pipY : 0.26) * outH };
+        canvas.style.cursor = "grabbing";
+        ev.preventDefault(); redrawPreview(); return;
+      }
+    }
     const c = previewMainClip();
     if (c && activePointers.size === 1 && !isTrackLocked("clip")) {
       selectedClipIdx = clips.indexOf(c);
@@ -5808,16 +6119,27 @@ canvas.addEventListener("pointermove", (ev) => {
   if (cropPinchState && activePointers.size >= 2) {
     const pts = Array.from(activePointers.values());
     const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (cropPinchState.dist > 0)
-      cropPinchState.clip.cropZoom = clamp(cropPinchState.zoom * d / cropPinchState.dist, 1, 4);
-    syncCropInputs(cropPinchState.clip);
+    if (cropPinchState.dist > 0) {
+      if (cropPinchState.pip)
+        cropPinchState.clip.pipScale = clamp(cropPinchState.scale * d / cropPinchState.dist, 0.12, 1);
+      else
+        cropPinchState.clip.cropZoom = clamp(cropPinchState.zoom * d / cropPinchState.dist, 1, 4);
+    }
+    if (cropPinchState.pip) syncPipInputs(cropPinchState.clip);
+    else syncCropInputs(cropPinchState.clip);
     ev.preventDefault(); redrawPreview(); return;
   }
   if (cropDragState) {
     const c = cropDragState.clip;
-    c.cropX = clamp(cropDragState.cropX + (pt.x - cropDragState.startX) / outW / 0.45, -1, 1);
-    c.cropY = clamp(cropDragState.cropY + (pt.y - cropDragState.startY) / outH / 0.45, -1, 1);
-    syncCropInputs(c);
+    if (cropDragState.pip) {
+      c.pipX = clamp((pt.x - cropDragState.dx) / outW, 0, 1);
+      c.pipY = clamp((pt.y - cropDragState.dy) / outH, 0, 1);
+      syncPipInputs(c);
+    } else {
+      c.cropX = clamp(cropDragState.cropX + (pt.x - cropDragState.startX) / outW / 0.45, -1, 1);
+      c.cropY = clamp(cropDragState.cropY + (pt.y - cropDragState.startY) / outH / 0.45, -1, 1);
+      syncCropInputs(c);
+    }
     ev.preventDefault(); redrawPreview(); return;
   }
   if (dragState) {
@@ -5837,9 +6159,12 @@ function endPointer(ev) {
     scheduleSave();
   }
   if ((cropDragState || cropPinchState) && activePointers.size <= 1) {
-    const c = (cropDragState || cropPinchState).clip;
+    const st2 = cropDragState || cropPinchState;
+    const c = st2.clip;
     cropDragState = null; cropPinchState = null;
-    logMsg("切り抜きを変更しました（拡大" + (c.cropZoom || 1).toFixed(2) + "倍）");
+    logMsg(st2.pip
+      ? "重ねクリップの位置・大きさを変更しました：" + c.name
+      : "切り抜きを変更しました（拡大" + (c.cropZoom || 1).toFixed(2) + "倍）");
     scheduleSave();
   }
   activePointers.delete(ev.pointerId);
@@ -5879,6 +6204,21 @@ canvas.addEventListener("wheel", (ev) => {
   }
   const hit = hitText(pt);
   if (!hit) {
+    const pipHit = lastPipBoxes.slice().reverse()
+      .find(b => pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h);
+    if (pipHit) {
+      const pc = clips.find(x => x.id === pipHit.id);
+      if (pc) {
+        ev.preventDefault();
+        if (guardLocked("clip")) return;
+        selectedClipIdx = clips.indexOf(pc);
+        selectBand({ kind: "clip", clipId: pc.id });
+        pc.pipScale = clamp((pc.pipScale != null ? pc.pipScale : 0.42) *
+          (ev.deltaY < 0 ? 1.1 : 0.9), 0.12, 1);
+        syncPipInputs(pc); redrawPreview(); scheduleSave();
+        return;
+      }
+    }
     const c = previewMainClip();
     if (!c) return;
     ev.preventDefault();
@@ -6020,7 +6360,7 @@ function updateSummaries() {
 function updateSeekUI(t) {
   const starts = clipStarts();
   const td = titleDur();
-  const total = clips.length ? td + starts[starts.length - 1] + clips[clips.length - 1].dur : td;
+  const total = totalSec();
   const tc = clamp(t, 0, total);
   const ph = $("playhead");
   if (ph && total > 0) {
@@ -6034,8 +6374,10 @@ function updateSeekUI(t) {
   }
   // 現在クリップの選択表示は変わったときだけDOMを触る
   let idx = -1;
-  if (clips.length && t >= td) {
-    for (let i = 0; i < clips.length; i++) if (t - td >= starts[i]) idx = i;
+  if (clips.length) {
+    const act = activeClips(t - td);
+    const base = act.filter(a => rowOf(a.clip.row, MAX_CLIP_ROWS) === 0);
+    idx = base.length ? base[base.length - 1].idx : act.length ? act[0].idx : -1;
   }
   if (idx !== lastSeekIdx) {
     lastSeekIdx = idx;
@@ -6133,11 +6475,14 @@ function attachSegDrag(seg, clip) {
     }
     const mode = ev.target.classList.contains("left") ? "left"
       : ev.target.classList.contains("right") ? "right" : "move";
-    const startX = ev.clientX;
-    const orig = { dur: clip.dur, trimStart: clip.trimStart };
-    const roomDur = Math.max(0.1, LIMITS.totalDurSec - (totalSec() - clip.dur)); // 合計上限までの余り
+    const startX = ev.clientX, startY = ev.clientY;
+    const origRow = rowOf(clip.row, MAX_CLIP_ROWS);
+    const orig = { dur: clip.dur, trimStart: clip.trimStart, start: clip.start || 0 };
+    const roomDur = origRow > 0
+      ? Math.max(0.1, LIMITS.totalDurSec - orig.start)
+      : Math.max(0.1, LIMITS.totalDurSec - (totalSec() - clip.dur));
     const secPerPx = 1 / tlPxPerSec();
-    let moved = false;
+    let moved = false, rowDrag = false, targetRow = origRow;
     // 本体ドラッグ用：開始時点の配置を固定して挿入先を決める。
     // （ドラッグ中にDOMを並び替えてその場の矩形で判定すると、前に運ぶとき
     //   自分の帯と相手の帯が入れ替わり続けて1個ずつしか進めなくなるため）
@@ -6149,15 +6494,36 @@ function attachSegDrag(seg, clip) {
     const otherRects = Array.from(track.querySelectorAll(".segClip[data-idx]"))
       .filter(el2 => el2 !== seg)
       .map(el2 => el2.getBoundingClientRect());
-    let dragTarget = idx0;
+    let dragTarget = baseClips().indexOf(clip);
     let insertLine = null;
     try { seg.setPointerCapture(ev.pointerId); } catch (e) {}
     const onMove = (mv) => {
       if (exporting || playing) return;
-      const dx = mv.clientX - startX;
+      const dx = mv.clientX - startX, dy = mv.clientY - startY;
+      if (mode === "move" && clipRowCount > 1 &&
+          (rowDrag || (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)))) {
+        rowDrag = true; moved = true;
+        const pitch = (seg.offsetHeight || 48) + 5;
+        targetRow = clamp(origRow + Math.round(-dy / pitch), 0, clipRowCount - 1);
+        seg.classList.add("dragging", "rowDragging");
+        seg.style.transform = "translateY(" +
+          clamp(dy, -(clipRowCount - 1 - origRow) * pitch, origRow * pitch) + "px)";
+        if (insertLine) { insertLine.remove(); insertLine = null; }
+        mv.preventDefault();
+        return;
+      }
       if (Math.abs(dx) > 5) moved = true;
       if (!moved) return;
       seg.classList.add("dragging");
+      if (mode === "move" && origRow > 0) {
+        clip.start = clamp(orig.start + dx * secPerPx, 0,
+          Math.max(0, LIMITS.totalDurSec - clip.dur));
+        const tot = Math.max(0.1, totalSec());
+        seg.style.left = clamp(clip.start / tot * 100, 0, 100) + "%";
+        seg.style.width = Math.max(0.5, clip.dur / tot * 100) + "%";
+        mv.preventDefault();
+        return;
+      }
       if (mode === "right") {
         const maxDur = Math.min(roomDur, clip.type === "video"
           ? Math.min(LIMITS.clipDurSec, Math.max(0.1, (clip.srcDur - clip.trimStart) / (clip.speed || 1))) : 30);
@@ -6177,6 +6543,10 @@ function attachSegDrag(seg, clip) {
         } else {
           if (orig.dur - dx * secPerPx > roomDur + 0.001) warnTotalDur();
           clip.dur = clamp(orig.dur - dx * secPerPx, 0.5, Math.max(0.5, Math.min(30, roomDur)));
+        }
+        if (origRow > 0) {
+          clip.start = clamp(orig.start + orig.dur - clip.dur, 0, LIMITS.totalDurSec);
+          seg.style.left = clamp(clip.start / Math.max(0.1, totalSec()) * 100, 0, 100) + "%";
         }
         seg.style.width = Math.max(0.5, clip.dur / Math.max(0.1, totalSec()) * 100) + "%";
         seg.querySelector(".segName").textContent =
@@ -6208,24 +6578,40 @@ function attachSegDrag(seg, clip) {
       seg.removeEventListener("pointermove", onMove);
       seg.removeEventListener("pointerup", onUp);
       seg.removeEventListener("pointercancel", onUp);
-      seg.classList.remove("dragging");
+      seg.classList.remove("dragging", "rowDragging");
       seg.style.transform = "";
       if (insertLine) { insertLine.remove(); insertLine = null; }
-      if (mode === "move" && moved) {
-        const cur = clips.indexOf(clip);
-        const target = clamp(dragTarget, 0, clips.length - 1);
-        if (target !== cur) {
-          clips.splice(cur, 1);
-          clips.splice(target, 0, clip);
+      if (rowDrag && targetRow !== origRow) {
+        moveClipToRow(clip, targetRow);
+        const idx2 = clips.indexOf(clip);
+        selectedClipIdx = idx2;
+        logMsg("クリップを" + (targetRow + 1) + "行目へ移しました：" + clip.name +
+          (targetRow > 0 ? "（重ね表示。プレビューでドラッグして位置調整）" : "（本編）"));
+        renderClipList(); updateInfo(); drawFrame(currentT);
+        revealClipInPanel(idx2);
+        return;
+      }
+      if (mode === "move" && moved && origRow === 0) {
+        const base = baseClips();
+        const curBase = base.indexOf(clip);
+        const target = clamp(dragTarget, 0, base.length - 1);
+        if (target !== curBase) {
+          clips.splice(clips.indexOf(clip), 1);
+          const base2 = baseClips();
+          const anchor = target >= base2.length ? null : base2[target];
+          if (anchor) clips.splice(clips.indexOf(anchor), 0, clip);
+          else clips.push(clip);
         }
       }
       const idx = clips.indexOf(clip);
       selectedClipIdx = idx;
       if (moved) {
         logMsg(mode === "move"
-          ? "クリップを" + (idx + 1) + "番目へ移動しました：" + clip.name
+          ? (origRow > 0
+              ? "重ねクリップの開始位置を変更しました：" + clip.name + "（" + fmt(clip.start || 0) + "から）"
+              : "クリップを本編" + (baseClips().indexOf(clip) + 1) + "番目へ移動しました：" + clip.name)
           : "表示時間を変更しました：" + clip.name + "（" + fmt(clip.dur) + "）");
-        updateInfo(); drawFrame(currentT);
+        renderClipList(); updateInfo(); drawFrame(currentT);
         revealClipInPanel(idx);
       } else {
         seekTo(titleDur() + clipStarts()[idx] + 0.001);
@@ -6289,12 +6675,30 @@ function attachAbsDrag(seg, item, kind, opts) {
     const startX = ev.clientX, startY = ev.clientY;
     const orig = { start: item.start, dur: item.dur };
     const secPerPx = 1 / tlPxPerSec();
-    let moved = false;
+    let moved = false, rowDrag = false, targetRow = opts.row || 0;
     try { seg.setPointerCapture(ev.pointerId); } catch (e) {}
     const onMove = (mv) => {
       if (exporting || playing || longFired) return;
-      const dx = mv.clientX - startX;
-      if (Math.abs(mv.clientY - startY) > 10) clearTimeout(longTimer); // 縦にずれたら長押し扱いにしない
+      const dx = mv.clientX - startX, dy = mv.clientY - startY;
+      if (Math.abs(dy) > 10) clearTimeout(longTimer); // 縦にずれたら長押し扱いにしない
+      if (mode === "move" && opts.onRowChange && overlayRowCount > 1 &&
+          (rowDrag || (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)))) {
+        if (!rowDrag) {
+          rowDrag = true; moved = true; clearTimeout(longTimer);
+          if (inMultiMode && opts.bandSel) selectBand(opts.bandSel);
+          item.start = orig.start; item.dur = orig.dur; // 横移動ぶんを戻す
+          const tot0 = Math.max(0.1, totalSec());
+          seg.style.left = clamp(item.start / tot0 * 100, 0, 100) + "%";
+          seg.style.width = Math.max(2, clamp(item.dur / tot0 * 100, 0, 100)) + "%";
+        }
+        const pitch = (seg.offsetHeight || 28) + 5;
+        targetRow = clamp((opts.row || 0) + Math.round(-dy / pitch), 0, overlayRowCount - 1);
+        seg.classList.add("rowDragging");
+        seg.style.transform = "translateY(" +
+          clamp(dy, -(overlayRowCount - 1 - (opts.row || 0)) * pitch, (opts.row || 0) * pitch) + "px)";
+        mv.preventDefault();
+        return;
+      }
       if (Math.abs(dx) > 5) {
         if (!moved && inMultiMode && opts.bandSel) selectBand(opts.bandSel); // ドラッグ開始で単一選択
         moved = true; clearTimeout(longTimer);
@@ -6318,6 +6722,11 @@ function attachAbsDrag(seg, item, kind, opts) {
       seg.removeEventListener("pointerup", onUp);
       seg.removeEventListener("pointercancel", onUp);
       if (longFired) return; // 長押し複数選択が済んだのでタップ/ドラッグ扱いにしない
+      seg.classList.remove("rowDragging"); seg.style.transform = "";
+      if (rowDrag) {
+        if (targetRow !== (opts.row || 0) && opts.onRowChange) opts.onRowChange(targetRow);
+        return;
+      }
       if (!moved && inMultiMode) {
         // モード中の通常タップ（動かさずに離す）で追加・解除。詳細表示は開かない。
         // pointercancel や縦ずれの大きい離し方はタップ扱いにしない。
@@ -6389,23 +6798,52 @@ function renderBandsImpl() {
     ruler.appendChild(tick);
   }
   inner.appendChild(ruler);
-  const mkRow = (label, abs, trackKey) => {
-    const locked = trackKey ? isTrackLocked(trackKey) : false;
-    const row = el("div", "bandRow" + (locked ? " locked" : ""));
-    const lab = el("div", "bandLabel" + (locked ? " locked" : ""));
-    const labSpan = el("span", null, label); labSpan.title = label; lab.appendChild(labSpan);
-    if (trackKey) {
-      const lb = el("button", "lockBtn" + (locked ? " on" : ""), locked ? "🔒" : "🔓");
+  // opts: {locks:[trackKey], addKind:'clip'|'overlay', delKind, delRow, rowKind, rowIndex}
+  const mkRow = (label, abs, opts) => {
+    opts = opts || {};
+    const locks = opts.locks || [];
+    const anyLock = locks.some(k => isTrackLocked(k));
+    const row = el("div", "bandRow" + (anyLock && locks.length === 1 ? " locked" : ""));
+    if (opts.rowKind) { row.dataset.rowKind = opts.rowKind; row.dataset.rowIndex = opts.rowIndex; }
+    const lab = el("div", "bandLabel" + (anyLock ? " locked" : ""));
+    const labSpan = el("span", null, label); labSpan.title = opts.labelTitle || label;
+    lab.appendChild(labSpan);
+    locks.forEach(trackKey => {
+      const locked = isTrackLocked(trackKey);
+      const lb = el("button", "lockBtn" + (locks.length > 1 ? " miniLock" : "") +
+        (locked ? " on" : ""), locked ? "🔒" : "🔓");
       lb.type = "button";
       lb.dataset.lockTrack = trackKey;
-      lb.title = locked
-        ? label + "トラックはロック中（押すと解除。帯の移動・長さ変更・削除ができません）"
-        : label + "トラックをロック（帯の移動・長さ変更・削除ができなくなります）";
+      lb.title = TRACK_LABELS[trackKey] + (locked
+        ? "トラックはロック中（押すと解除。帯の移動・長さ変更・行移動・削除ができません）"
+        : "トラックをロック（帯の移動・長さ変更・行移動・削除ができなくなります）");
       lb.setAttribute("aria-pressed", locked ? "true" : "false");
-      lb.setAttribute("aria-label", label + "トラックのロック" + (locked ? "解除" : ""));
+      lb.setAttribute("aria-label", TRACK_LABELS[trackKey] + "トラックのロック" + (locked ? "解除" : ""));
       lb.addEventListener("pointerdown", (ev) => ev.stopPropagation());
       lb.addEventListener("click", (ev) => { ev.stopPropagation(); toggleTrackLock(trackKey); });
       lab.appendChild(lb);
+    });
+    if (opts.addKind) {
+      const ab = el("button", "rowBtn", "＋"); ab.type = "button";
+      ab.dataset.addRow = opts.addKind;
+      ab.title = opts.addKind === "clip"
+        ? "クリップの行を追加（上の行のクリップが下の行の上に重なって表示されます）"
+        : "文字・効果・スタンプの行を追加（同じタイミングの帯を分けて表示できます）";
+      ab.setAttribute("aria-label", ab.title);
+      ab.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+      ab.addEventListener("click", (ev) => { ev.stopPropagation(); addTimelineRow(opts.addKind); });
+      lab.appendChild(ab);
+    }
+    if (opts.delKind) {
+      const db = el("button", "rowBtn", "×"); db.type = "button";
+      db.dataset.delRow = opts.delKind + ":" + opts.delRow;
+      db.title = "この行を削除（中の帯は1つ下の行へ移ります。帯自体は消えません）";
+      db.setAttribute("aria-label", db.title);
+      db.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+      db.addEventListener("click", (ev) => {
+        ev.stopPropagation(); deleteTimelineRow(opts.delKind, opts.delRow);
+      });
+      lab.appendChild(db);
     }
     row.appendChild(lab);
     const track = el("div", "bandTrack" + (abs ? " absTrack" : ""));
@@ -6420,7 +6858,7 @@ function renderBandsImpl() {
     track.appendChild(e);
   };
   // タイトル帯
-  const titleTrack = mkRow("タイトル", true, "title");
+  const titleTrack = mkRow("タイトル", true, { locks: ["title"] });
   if (td > 0) {
     const seg = el("div", "miniSeg title absSeg",
       "🏷 " + (oneLine($("titleText").value.trim()) || "タイトル") + " " + fmt(td));
@@ -6430,60 +6868,92 @@ function renderBandsImpl() {
     seg.addEventListener("click", () => { selectBand({ kind: "title" }); openPanel("title"); });
     titleTrack.appendChild(seg);
   } else emptyTrack(titleTrack, "タイトルなし（タップで設定）", "title");
-  // クリップ帯（映像）
-  const clipTrack = mkRow("クリップ", true, "clip"); clipTrack.style.height = (window.innerWidth <= 599 ? 48 : 72) + "px";
-  if (td > 0) {
-    const spacer = el("div", "segClip segTitle absSeg", "タイトル");
-    spacer.style.left = "0%"; spacer.style.width = pct(td) + "%"; spacer.style.height = "100%";
-    spacer.addEventListener("click", () => { selectBand({ kind: "title" }); openPanel("title"); });
-    spacer.title = "タイトル（選択すると切り替えの対象にできます）";
-    clipTrack.appendChild(spacer);
-  }
-  clips.forEach((c, i) => {
-    const seg = el("div", "segClip" + (i === selectedClipIdx ? " sel" : ""));
-    seg.dataset.idx = i;
-    seg.dataset.bandKey = "clip:" + c.id;
-    seg.classList.add("absSeg");
-    seg.style.left = pct(td + starts[i]) + "%";
-    seg.style.width = Math.max(0.5, pct(c.dur)) + "%";
-    seg.style.height = "100%";
-    seg.tabIndex = 0; seg.setAttribute("role", "button");
-    seg.setAttribute("aria-label", (i + 1) + "番目のクリップ " + c.name);
-    seg.title = (i + 1) + ". " + c.name;
-    let thumb;
-    if (c.type === "black") {
-      thumb = el("div"); thumb.style.cssText = "width:100%;height:100%;background:" + (c.bgColor || "#000");
-    } else if (c.thumb) { thumb = el("img"); thumb.src = c.thumb; thumb.alt = ""; thumb.draggable = false; thumb.decoding = "async"; }
-    else if (c.type === "photo") { thumb = el("img"); thumb.src = c.url; thumb.alt = ""; thumb.draggable = false; }
-    else {
-      thumb = el("video");
-      thumb.src = c.url; thumb.muted = true; thumb.playsInline = true; thumb.preload = "metadata";
+  // クリップ帯（上の行ほど前面。1行目=本編、2行目以上=重ね表示）
+  for (let r = clipRowCount - 1; r >= 0; r--) {
+    const isTop = r === clipRowCount - 1;
+    const clipTrack = mkRow(r === 0 ? "クリップ" : "クリップ" + (r + 1), true, {
+      locks: r === 0 ? ["clip"] : [],
+      addKind: isTop ? "clip" : null,
+      delKind: r > 0 ? "clip" : null, delRow: r,
+      rowKind: "clip", rowIndex: r,
+      labelTitle: r === 0 ? "クリップ（本編）" : "クリップ" + (r + 1) + "行目（下の行の上に重なって表示）"
+    });
+    clipTrack.style.height = (window.innerWidth <= 599 ? 48 : 72) + "px";
+    if (r === 0 && td > 0) {
+      const spacer = el("div", "segClip segTitle absSeg", "タイトル");
+      spacer.style.left = "0%"; spacer.style.width = pct(td) + "%"; spacer.style.height = "100%";
+      spacer.addEventListener("click", () => { selectBand({ kind: "title" }); openPanel("title"); });
+      spacer.title = "タイトル（選択すると切り替えの対象にできます）";
+      clipTrack.appendChild(spacer);
     }
-    seg.appendChild(thumb);
-    seg.appendChild(el("div", "segName",
-      (i + 1) + " " + (c.type === "video" ? "🎞" : c.type === "black" ? "⬛" : "📷") + " " + fmt(c.dur)));
-    const edgeL = el("div", "segEdge left"); edgeL.title = "ドラッグで開始位置を変更";
-    const edgeR = el("div", "segEdge right"); edgeR.title = "ドラッグで表示時間を変更";
-    seg.append(edgeL, edgeR);
-    attachSegDrag(seg, c);
-    clipTrack.appendChild(seg);
-  });
-  if (!clips.length && !td) {
-    const seg = el("div", "miniSeg empty absSeg", "素材を選んで「＋ 追加」してください");
-    seg.style.left = "0%"; seg.style.width = "100%"; seg.style.height = "100%";
-    seg.addEventListener("click", () => openPanel("clips"));
-    clipTrack.appendChild(seg);
+    let inRow = 0;
+    clips.forEach((c, i) => {
+      if (rowOf(c.row, MAX_CLIP_ROWS) !== r) return;
+      inRow++;
+      const seg = el("div", "segClip" + (i === selectedClipIdx ? " sel" : ""));
+      seg.dataset.idx = i;
+      seg.dataset.bandKey = "clip:" + c.id;
+      seg.dataset.row = r;
+      seg.classList.add("absSeg");
+      seg.style.left = pct(td + starts[i]) + "%";
+      seg.style.width = Math.max(0.5, pct(c.dur)) + "%";
+      seg.style.height = "100%";
+      seg.tabIndex = 0; seg.setAttribute("role", "button");
+      seg.setAttribute("aria-label", (i + 1) + "番目のクリップ " + c.name +
+        (r > 0 ? "（重ね" + (r + 1) + "行目）" : ""));
+      seg.title = (i + 1) + ". " + c.name + (r > 0
+        ? "（重ね表示：ドラッグで開始位置、上下ドラッグで行移動、端で長さ。プレビューで位置・大きさ調整）"
+        : "（ドラッグで並び替え、上下ドラッグで行移動、端で長さ）");
+      let thumb;
+      if (c.type === "black") {
+        thumb = el("div"); thumb.style.cssText = "width:100%;height:100%;background:" + (c.bgColor || "#000");
+      } else if (c.thumb) { thumb = el("img"); thumb.src = c.thumb; thumb.alt = ""; thumb.draggable = false; thumb.decoding = "async"; }
+      else if (c.type === "photo") { thumb = el("img"); thumb.src = c.url; thumb.alt = ""; thumb.draggable = false; }
+      else {
+        thumb = el("video");
+        thumb.src = c.url; thumb.muted = true; thumb.playsInline = true; thumb.preload = "metadata";
+      }
+      seg.appendChild(thumb);
+      seg.appendChild(el("div", "segName",
+        (i + 1) + " " + (c.type === "video" ? "🎞" : c.type === "black" ? "⬛" : "📷") + " " + fmt(c.dur)));
+      const edgeL = el("div", "segEdge left"); edgeL.title = "ドラッグで開始位置を変更";
+      const edgeR = el("div", "segEdge right"); edgeR.title = "ドラッグで表示時間を変更";
+      seg.append(edgeL, edgeR);
+      attachSegDrag(seg, c);
+      clipTrack.appendChild(seg);
+    });
+    if (!inRow && r > 0)
+      emptyTrack(clipTrack, "重ねクリップなし（クリップ帯を上下にドラッグ）", "clips");
+    if (r === 0 && !clips.length && !td) {
+      const seg = el("div", "miniSeg empty absSeg", "素材を選んで「＋ 追加」してください");
+      seg.style.left = "0%"; seg.style.width = "100%"; seg.style.height = "100%";
+      seg.addEventListener("click", () => openPanel("clips"));
+      clipTrack.appendChild(seg);
+    }
   }
-  // 文字帯（範囲表示・ドラッグで開始/長さ変更）
+  // 文字・効果・スタンプ帯（最初は全部1行。行を足して分けられる。行は表示のみで
+  // 描画の重なり順は従来どおり：効果 → 飾り枠 → スタンプ → 文字）
+  const overlayTracks = [];
+  for (let r = overlayRowCount - 1; r >= 0; r--) {
+    const isTop = r === overlayRowCount - 1;
+    overlayTracks[r] = mkRow(r === 0 ? "T✨★" : "文字等" + (r + 1), true, {
+      locks: r === 0 ? ["text", "effect", "stamp"] : [],
+      addKind: isTop ? "overlay" : null,
+      delKind: r > 0 ? "overlay" : null, delRow: r,
+      rowKind: "overlay", rowIndex: r,
+      labelTitle: r === 0
+        ? "文字・効果・スタンプ（左から文字／効果／スタンプのロック。＋で行追加、帯を上下ドラッグで行移動）"
+        : "文字・効果・スタンプ " + (r + 1) + "行目"
+    });
+  }
+  const rowTrack = (v) => overlayTracks[clamp(rowOf(v), 0, overlayRowCount - 1)];
+  const rowChange = (label, set) => (newRow) => {
+    set(newRow);
+    logMsg(label + "を" + (newRow + 1) + "行目へ移しました（表示のみ。重なり順は変わりません）");
+    updateInfo(); drawFrame(currentT);
+  };
   const hasCommon = !!commonText.trim();
-  const textTrack = mkRow("文字", true, "text");
-  textTrack.style.height = (hasCommon ? 58 : 28) + "px";
-  if (td > 0) {
-    const seg = el("div", "miniSeg text absSeg", oneLine($("titleText").value.trim()) || "タイトル文字");
-    seg.style.left = "0%"; seg.style.width = Math.max(3, pct(td)) + "%"; seg.style.height = "28px";
-    seg.addEventListener("click", () => { openPanel("title"); });
-    textTrack.appendChild(seg);
-  }
+  // クリップ文字（文字なしは背景の薄い帯として1行目に残す）
   clips.forEach((c, i) => {
     const clipAbsStart = td + starts[i];
     if (c.text && c.text.trim()) {
@@ -6494,20 +6964,24 @@ function renderBandsImpl() {
       const seg = el("div", "miniSeg text absSeg", (grp ? "🔗" : "") + oneLine(c.text.trim()));
       seg.style.left = pct(item.start) + "%";
       seg.style.width = Math.max(3, pct(item.dur)) + "%";
-      seg.style.height = "28px";
-      seg.title = grp ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更。長押しで複数選択開始、選択中はタップで追加・解除"
-        : "ドラッグで文字の開始位置、右端で長さを変更。長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。選択してDeleteキーで文字を削除";
+      seg.style.height = "100%"; seg.style.zIndex = 100 + i;
+      seg.title = (grp ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更。"
+        : "ドラッグで文字の開始位置、右端で長さを変更。") +
+        "上下ドラッグで行移動。長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。選択してDeleteキーで文字を削除";
       seg.dataset.bandKey = gKey; seg.dataset.groupKey = gKey;
+      seg.dataset.row = rowOf(c.textRow);
       if (grp) seg.classList.add("grouped");
       if (multiSel.has(gKey)) seg.classList.add("multiSel");
       seg.setAttribute("aria-pressed", multiSel.has(gKey) ? "true" : "false");
-      if (isTrackLocked("text")) seg.classList.add("groupLocked");
+      if (isTrackLocked("text")) seg.classList.add("groupLocked", "lockedBand");
       if (bandKey(selectedBand) === seg.dataset.bandKey) seg.classList.add("sel");
       const edgeR = el("div", "segEdge right"); seg.appendChild(edgeR);
       attachAbsDrag(seg, item, "text", {
         label: grp ? "グループの表示範囲" : "クリップ文字の表示範囲",
         bandSel: { kind: "text", clipId: c.id }, groupKey: gKey,
         lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["text"],
+        row: rowOf(c.textRow),
+        onRowChange: rowChange("クリップ文字", (nr) => { c.textRow = nr; }),
         minStart: grp ? 0 : clipAbsStart,
         maxStart: grp ? 600 : clipAbsStart + Math.max(0, c.dur - 0.1),
         maxDur: grp ? 600 : c.dur,
@@ -6520,14 +6994,14 @@ function renderBandsImpl() {
         },
         onTap: () => { revealClipInPanel(i); }
       });
-      textTrack.appendChild(seg);
-    } else {
+      rowTrack(c.textRow).appendChild(seg);
+    } else if (rowOf(c.row, MAX_CLIP_ROWS) === 0) {
       const seg = el("div", "miniSeg empty absSeg", "（文字なし）");
       seg.style.left = pct(clipAbsStart) + "%";
       seg.style.width = Math.max(3, pct(c.dur)) + "%";
-      seg.style.height = "28px";
+      seg.style.height = "100%"; seg.style.zIndex = 0;
       seg.addEventListener("click", () => { revealClipInPanel(i); });
-      textTrack.appendChild(seg);
+      overlayTracks[0].appendChild(seg);
     }
   });
   if (hasCommon) {
@@ -6538,20 +7012,24 @@ function renderBandsImpl() {
     const seg = el("div", "miniSeg text absSeg", (grp ? "🔗" : "") + "共通：" + oneLine(commonText.trim()));
     seg.style.left = pct(item.start) + "%";
     seg.style.width = Math.max(3, pct(item.dur)) + "%";
-    seg.style.top = "30px"; seg.style.height = "28px";
-    seg.title = grp ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更。長押しで複数選択開始、選択中はタップで追加・解除"
-      : "ドラッグで共通文字の開始位置、右端で長さを変更。長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。選択してDeleteキーで文字を削除";
+    seg.style.height = "100%"; seg.style.zIndex = 200;
+    seg.title = (grp ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更。"
+      : "ドラッグで共通文字の開始位置、右端で長さを変更。") +
+      "上下ドラッグで行移動。長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。選択してDeleteキーで文字を削除";
     seg.dataset.bandKey = "common:"; seg.dataset.groupKey = "common:";
+    seg.dataset.row = rowOf(commonTextRow);
     if (grp) seg.classList.add("grouped");
     if (multiSel.has("common:")) seg.classList.add("multiSel");
     seg.setAttribute("aria-pressed", multiSel.has("common:") ? "true" : "false");
-    if (isTrackLocked("text")) seg.classList.add("groupLocked");
+    if (isTrackLocked("text")) seg.classList.add("groupLocked", "lockedBand");
     if (bandKey(selectedBand) === "common:") seg.classList.add("sel");
     const edgeR = el("div", "segEdge right"); seg.appendChild(edgeR);
     attachAbsDrag(seg, item, "common", {
       label: grp ? "グループの表示範囲" : "共通文字の表示範囲",
       bandSel: { kind: "common" }, groupKey: "common:",
       lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["text"],
+      row: rowOf(commonTextRow),
+      onRowChange: rowChange("共通文字", (nr) => { commonTextRow = nr; }),
       minStart: 0, maxStart: grp ? 600 : Math.min(600, Math.max(0, total - 0.1)),
       onChange: (it) => {
         if (grp) { grp.start = it.start; grp.dur = it.dur; }
@@ -6559,23 +7037,13 @@ function renderBandsImpl() {
       },
       onTap: () => { openPanel("text"); }
     });
-    textTrack.appendChild(seg);
+    rowTrack(commonTextRow).appendChild(seg);
   }
-  if (!clips.length && !td && !hasCommon) {
-    const seg = el("div", "miniSeg empty", "（文字なし）");
-    seg.style.flexGrow = 1;
-    seg.addEventListener("click", () => openPanel("text"));
-    textTrack.appendChild(seg);
-  }
-  // 画面効果帯
-  const effectTrack = mkRow("効果", true, "effect");
-  if (!effectItems.length) emptyTrack(effectTrack, "画面効果なし（タップで追加）", "effect");
-  effectTrack.style.height = Math.max(24, effectItems.length * 26) + "px";
-  effectItems.forEach((item, itemIdx) => {
+  // 画面効果
+  effectItems.forEach((item) => {
     const gKey = "effect:" + item.id, grp = groupOf(gKey);
     const spans = [];
     if (grp) {
-      // グループ中は適用範囲によらず、グループの時間の帯を1本だけ出す
       spans.push({ left: pct(grp.start), width: pct(grp.dur),
         start: grp.start, dur: grp.dur });
     } else if (item.scope === "range") {
@@ -6593,8 +7061,6 @@ function renderBandsImpl() {
       if (i >= 0) spans.push({ left: pct(td + starts[i]), width: pct(clips[i].dur),
         start: td + starts[i], dur: clips[i].dur });
     } else spans.push({ left: 0, width: 100, start: 0, dur: Math.max(0.1, total) });
-    // 適用先が無い効果（タイトルを消した・黒画面が無い等）も、保持している
-    // 開始・長さの位置に帯を出して選択・グループ化・削除できるようにする
     const noTarget = !spans.length;
     if (noTarget) spans.push({ left: pct(item.start), width: pct(item.dur),
       start: item.start, dur: item.dur });
@@ -6604,18 +7070,19 @@ function renderBandsImpl() {
         (grp ? "グループ中・元の適用範囲：" : noTarget ? "適用先なし・" : "") +
         effectScopeLabel(item) + "）");
       seg.style.left = span.left + "%";
-      seg.style.top = (itemIdx * 26) + "px";
-      seg.style.height = "28px";
+      seg.style.height = "100%"; seg.style.zIndex = 10;
       seg.style.width = Math.max(3, span.width) + "%";
-      seg.title = grp
-        ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更（元の適用範囲は変わりません）。長押しで複数選択開始、選択中はタップで追加・解除"
+      seg.title = (grp
+        ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更（元の適用範囲は変わりません）。"
         : EFFECT_LABELS[item.type] + "（" + effectScopeLabel(item) +
-          "、ドラッグで時間範囲指定に変更。長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。選択してDeleteキーで削除）";
+          "、ドラッグで時間範囲指定に変更。") +
+        "上下ドラッグで行移動。長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。選択してDeleteキーで削除";
       seg.dataset.bandKey = gKey; seg.dataset.groupKey = gKey;
+      seg.dataset.row = rowOf(item.tlRow);
       if (grp) seg.classList.add("grouped");
       if (multiSel.has(gKey)) seg.classList.add("multiSel");
       seg.setAttribute("aria-pressed", multiSel.has(gKey) ? "true" : "false");
-      if (isTrackLocked("effect")) seg.classList.add("groupLocked");
+      if (isTrackLocked("effect")) seg.classList.add("groupLocked", "lockedBand");
       if (noTarget || span.start >= total || span.start + span.dur > total)
         seg.classList.add("warnRange");
       if (bandKey(selectedBand) === seg.dataset.bandKey) seg.classList.add("sel");
@@ -6626,6 +7093,8 @@ function renderBandsImpl() {
         label: grp ? "グループの表示範囲" : "画面効果の範囲",
         bandSel: { kind: "effect", effectId: item.id }, groupKey: gKey,
         lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["effect"],
+        row: rowOf(item.tlRow),
+        onRowChange: rowChange("画面効果", (nr) => { item.tlRow = nr; }),
         onChange: (it) => {
           if (grp) { grp.start = it.start; grp.dur = it.dur; }
           else {
@@ -6635,29 +7104,26 @@ function renderBandsImpl() {
         },
         onTap: () => { openPanel("effect"); }
       });
-      effectTrack.appendChild(seg);
+      rowTrack(item.tlRow).appendChild(seg);
     });
   });
-  // スタンプ帯
-  const stampTrack = mkRow("スタンプ・飾り枠", true, "stamp");
-  if (!stampItems.length) emptyTrack(stampTrack, "スタンプ・枠なし（タップで追加）", "stamp");
-  stampTrack.style.height = Math.max(24, stampItems.length * 26) + "px";
-  // 帯の行もスタンプ一覧と同じく前面が上・後面が下。飾り枠は描画上スタンプより
-  // 下なので、行もスタンプの下に置く。
-  const stampBandItems = stampItems.filter(x => !isFrameKind(x.kind)).slice().reverse()
-    .concat(stampItems.filter(x => isFrameKind(x.kind)));
-  stampBandItems.forEach((st, stIdx) => {
+  // スタンプ・飾り枠（帯の重なりは描画順どおり：枠が下、スタンプは配列順で上）
+  stampItems.forEach((st, stIdx) => {
     const isFrame = isFrameKind(st.kind);
     const gKey = isFrame ? null : "stamp:" + st.id;
     const grp = gKey ? groupOf(gKey) : null;
     const tm = grp ? grp : st;
     const seg = el("div", "miniSeg effect absSeg", (grp ? "🔗" : "") + stampName(st) + (isFrame ? " 飾り枠" : " スタンプ"));
-    seg.style.top = (stIdx * 26) + "px"; seg.style.height = "24px";
+    seg.style.height = "100%";
+    seg.style.zIndex = isFrame ? 20 : 30 + stIdx;
     seg.style.left = pct(tm.start) + "%";
     seg.style.width = Math.max(3, pct(tm.dur)) + "%";
-    seg.title = grp ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更。長押しで複数選択開始、選択中はタップで追加・解除"
-      : "ドラッグで開始位置、右端で長さ。" + (isFrame ? "" : "長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。") + "選択してDeleteキーで削除";
+    seg.title = (grp ? "グループ中：ドラッグで全員一緒に移動、右端で全員の長さ変更。"
+      : "ドラッグで開始位置、右端で長さ。") + "上下ドラッグで行移動。" +
+      (isFrame ? "" : "長押しで複数選択開始、選択中はタップで追加・解除（グループ化用）。") +
+      "選択してDeleteキーで削除";
     seg.dataset.bandKey = "stamp:" + st.id;
+    seg.dataset.row = rowOf(st.tlRow);
     if (gKey) seg.dataset.groupKey = gKey;
     if (grp) seg.classList.add("grouped");
     if (gKey && multiSel.has(gKey)) seg.classList.add("multiSel");
@@ -6665,6 +7131,7 @@ function renderBandsImpl() {
       seg.setAttribute("aria-pressed", multiSel.has(gKey) ? "true" : "false");
       if (isTrackLocked("stamp")) seg.classList.add("groupLocked");
     }
+    if (isTrackLocked("stamp")) seg.classList.add("lockedBand");
     if (tm.start >= total || tm.start + tm.dur > total) seg.classList.add("warnRange");
     if (bandKey(selectedBand) === seg.dataset.bandKey) seg.classList.add("sel");
     const edgeR = el("div", "segEdge right"); seg.appendChild(edgeR);
@@ -6673,13 +7140,17 @@ function renderBandsImpl() {
       label: grp ? "グループの表示範囲" : isFrame ? "飾り枠の位置" : "スタンプの位置",
       bandSel: { kind: "stamp", stampId: st.id }, groupKey: gKey,
       lockKeys: grp ? [...new Set(grp.members.map(memberTrack))] : ["stamp"],
+      row: rowOf(st.tlRow),
+      onRowChange: rowChange(isFrame ? "飾り枠" : "スタンプ", (nr) => { st.tlRow = nr; }),
       onChange: (it) => { if (grp) { grp.start = it.start; grp.dur = it.dur; } else { st.start = it.start; st.dur = it.dur; } },
       onTap: () => { openPanel(isFrame ? "frame" : "stamp"); }
     });
-    stampTrack.appendChild(seg);
+    rowTrack(st.tlRow).appendChild(seg);
   });
+  if (!clips.length && !td && !hasCommon && !effectItems.length && !stampItems.length)
+    emptyTrack(overlayTracks[0], "文字・効果・スタンプなし（タップで文字設定）", "text");
   // 効果音帯
-  const sfxTrack = mkRow("効果音", true, "sfx");
+  const sfxTrack = mkRow("効果音", true, { locks: ["sfx"] });
   if (!sfxList.length) emptyTrack(sfxTrack, "効果音なし（タップで追加）", "sfx");
   sfxTrack.style.height = Math.max(24, sfxList.length * 26) + "px";
   sfxList.forEach((sfx, sfxIdx) => {
@@ -6701,7 +7172,7 @@ function renderBandsImpl() {
     sfxTrack.appendChild(seg);
   });
   // BGM帯
-  const bgmTrack = mkRow("BGM", true, "bgm");
+  const bgmTrack = mkRow("BGM", true, { locks: ["bgm"] });
   if (bgmBuffer) {
     const seg = el("div", "miniSeg bgm absSeg",
       "🎵 " + (bgmFile ? safeName(bgmFile.name) : "BGM"));
@@ -6735,7 +7206,6 @@ function renderBandsImpl() {
   inner.appendChild(ph);
   lastSeekIdx = -999;
   updateSeekUI(currentT);
-  // 再構築で中身の高さ・幅が一瞬変わっても、縦横スクロール位置を戻す
   if (bandsBox) {
     if (bandsBox.scrollTop !== keepScrollTop) bandsBox.scrollTop = keepScrollTop;
     if (bandsBox.scrollLeft !== keepScrollLeft) bandsBox.scrollLeft = keepScrollLeft;
@@ -6934,7 +7404,8 @@ document.addEventListener("keydown", (ev) => {
 // ---- もとに戻す／やり直す（編集履歴） ----
 const CLIP_FIELDS = ["id","assetId","type","name","srcDur","dur","trimStart","volume","muted",
   "text","textColor","textSize","textPos","filter","motion","textAnim","textX","textY",
-  "textAngle","transInType","transInSec","textStart","textDur","bgMode","bgColor","fadeIn","fadeOut","textFont","speed","cropZoom","cropX","cropY"];
+  "textAngle","transInType","transInSec","textStart","textDur","bgMode","bgColor","fadeIn","fadeOut","textFont","speed","cropZoom","cropX","cropY",
+  "textRow","row","start","pipX","pipY","pipScale"];
 const HISTORY_DOM_IDS = ["secPer",
   "titleText","titleTextColor","titleBg","titleSec","titleSize","titleAnim","bgmVol","transSec",
   "bulkFilter","bulkMotion","bulkTransType","bulkTransSecInput","bulkBgMode","bulkBgColor","sizeSelect"];
@@ -6958,6 +7429,7 @@ function takeSnapshot() {
       bulkBgMode, bulkBgColor, secPerVal, titleSecVal,
       commonTextX, commonTextY, titleTextX, titleTextY, commonTextAngle, titleTextAngle,
       commonTextStart, commonTextDur, bgmStart, bgmDur, bgmFadeIn, bgmFadeOut,
+      overlayRowCount, clipRowCount, commonTextRow,
       commonText, commonTextColor, commonTextSize, commonTextPos, commonTextAnim, textTargetMode,
       commonTextFont, titleFont,
       stampItems: JSON.parse(JSON.stringify(stampItems)), clipVolMaster, sfxVolMaster,
@@ -7066,6 +7538,9 @@ async function applySnapshot(snap) {
     titleTextX = g.titleTextX; titleTextY = g.titleTextY;
     commonTextAngle = g.commonTextAngle; titleTextAngle = g.titleTextAngle;
     commonTextStart = g.commonTextStart; commonTextDur = g.commonTextDur;
+    overlayRowCount = clamp(Math.floor(g.overlayRowCount) || 1, 1, MAX_OVERLAY_ROWS);
+    clipRowCount = clamp(Math.floor(g.clipRowCount) || 1, 1, MAX_CLIP_ROWS);
+    commonTextRow = rowOf(g.commonTextRow);
     commonText = g.commonText || ""; commonTextColor = g.commonTextColor || "#ffffff";
     commonTextSize = g.commonTextSize || 7; commonTextPos = g.commonTextPos || "bottom";
     commonTextAnim = g.commonTextAnim || "none"; textTargetMode = g.textTargetMode || "common";
@@ -7125,16 +7600,16 @@ function lockedDiffTrack(snap) {
     title: () => part(x => [x.globals.titleOn, x.dom.titleText, x.dom.titleSec, x.dom.titleTextColor,
         x.dom.titleBg, x.dom.titleSize, x.dom.titleAnim, x.globals.titleFont, x.globals.titleSecVal,
         x.globals.titleTextX, x.globals.titleTextY, x.globals.titleTextAngle]),
-    clip: () => part(x => clipPart(x.clips, ["id","assetId","type","name","srcDur","dur","trimStart","volume","muted","filter","motion","bgMode","bgColor","fadeIn","fadeOut","transInType","transInSec","speed","cropZoom","cropX","cropY"])) ||
+    clip: () => part(x => clipPart(x.clips, ["id","assetId","type","name","srcDur","dur","trimStart","volume","muted","filter","motion","bgMode","bgColor","fadeIn","fadeOut","transInType","transInSec","speed","cropZoom","cropX","cropY","row","start","pipX","pipY","pipScale"])) ||
       part(x => [x.globals.transType, x.globals.bulkTransSecVal, x.globals.bulkFilterVal,
         x.globals.bulkMotionVal, x.globals.bulkBgMode, x.globals.bulkBgColor, x.globals.secPerVal,
         x.globals.clipVolMaster, x.dom.secPer, x.dom.transSec, x.dom.bulkFilter, x.dom.bulkMotion,
         x.dom.bulkTransType, x.dom.bulkTransSecInput, x.dom.bulkBgMode, x.dom.bulkBgColor,
         x.assets.map(a => [a.id, a.type, a.name, a.file ? a.file.size : null])]),
-    text: () => part(x => clipPart(x.clips, ["id","text","textColor","textSize","textPos","textX","textY","textAnim","textFont","textAngle","textStart","textDur"])) ||
+    text: () => part(x => clipPart(x.clips, ["id","text","textColor","textSize","textPos","textX","textY","textAnim","textFont","textAngle","textStart","textDur","textRow"])) ||
       part(x => [x.globals.commonText, x.globals.commonTextColor, x.globals.commonTextSize,
         x.globals.commonTextPos, x.globals.commonTextAnim, x.globals.commonTextFont,
-        x.globals.commonTextAngle, x.globals.commonTextStart, x.globals.commonTextDur,
+        x.globals.commonTextAngle, x.globals.commonTextStart, x.globals.commonTextDur, x.globals.commonTextRow,
         x.globals.commonTextX, x.globals.commonTextY, x.globals.textTargetMode]) ||
       part(x => (x.globals.groups || []).filter(gr => gr.members.some(k => memberTrack(k) === "text"))),
     effect: () => part(x => x.globals.effectItems) ||
@@ -7211,6 +7686,7 @@ async function splitSelectedClip() {
   if (linkedEffects.length && guardLocked("effect")) return;
   const rec = clipRecord(c); delete rec.id;
   rec.dur = c.dur - offset;
+  if (rowOf(c.row, MAX_CLIP_ROWS) > 0) rec.start = (c.start || 0) + offset;
   if (c.type === "video") rec.trimStart = c.trimStart + offset * (c.speed || 1);
   rec.transInType = "none"; rec.transInSec = null; rec.fadeIn = 0;
   // 文字は分割位置をまたぐ場合、後半にも残りを付ける
@@ -7258,7 +7734,7 @@ $("dupClipBtn").addEventListener("click", async () => {
   const idx = selectedClipIdx;
   if (idx < 0 || idx >= clips.length) { showError("複製するクリップを帯で選んでください。"); return; }
   const c = clips[idx];
-  if (!canGrowTotal(c.dur)) { warnTotalDur(); return; }
+  if (rowOf(c.row, MAX_CLIP_ROWS) === 0 && !canGrowTotal(c.dur)) { warnTotalDur(); return; }
   if (c.text && c.text.trim() && guardLocked("text")) return;
   const rec = clipRecord(c);
   delete rec.id;
@@ -7373,6 +7849,51 @@ function deleteSelectedBand() {
 }
 document.addEventListener("keydown", (ev) => {
   const bandEl = ev.target && ev.target.closest ? ev.target.closest("[data-band-key]") : null;
+  if (bandEl && ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+    ev.preventDefault();
+    if (playing || exporting) return;
+    const dir = ev.key === "ArrowUp" ? 1 : -1;
+    const key = bandEl.dataset.bandKey || "";
+    let changed = false;
+    if (key.indexOf("clip:") === 0) {
+      const c = clips.find(x => x.id === Number(key.slice(5)));
+      if (c && !guardLocked("clip"))
+        changed = moveClipToRow(c, rowOf(c.row, MAX_CLIP_ROWS) + dir);
+      if (changed) renderClipList();
+    } else if (key.indexOf("text:") === 0) {
+      const c = clips.find(x => x.id === Number(key.slice(5)));
+      if (c && !guardLocked("text")) {
+        const nr = clamp(rowOf(c.textRow) + dir, 0, overlayRowCount - 1);
+        changed = nr !== rowOf(c.textRow); c.textRow = nr;
+      }
+    } else if (key === "common:") {
+      if (!guardLocked("text")) {
+        const nr = clamp(rowOf(commonTextRow) + dir, 0, overlayRowCount - 1);
+        changed = nr !== rowOf(commonTextRow); commonTextRow = nr;
+      }
+    } else if (key.indexOf("effect:") === 0) {
+      const x = effectItems.find(v => v.id === Number(key.slice(7)));
+      if (x && !guardLocked("effect")) {
+        const nr = clamp(rowOf(x.tlRow) + dir, 0, overlayRowCount - 1);
+        changed = nr !== rowOf(x.tlRow); x.tlRow = nr;
+      }
+    } else if (key.indexOf("stamp:") === 0) {
+      const x = stampItems.find(v => v.id === Number(key.slice(6)));
+      if (x && !guardLocked("stamp")) {
+        const nr = clamp(rowOf(x.tlRow) + dir, 0, overlayRowCount - 1);
+        changed = nr !== rowOf(x.tlRow); x.tlRow = nr;
+      }
+    }
+    if (changed) {
+      updateInfo(); drawFrame(currentT);
+      logMsg("帯を行移動しました（Alt＋" + (dir > 0 ? "↑" : "↓") + "）");
+      setTimeout(() => {
+        const n = document.querySelector('[data-band-key="' + key + '"]');
+        if (n) n.focus({ preventScroll: true });
+      }, 60);
+    }
+    return;
+  }
   if (bandEl && ev.key === " " && bandEl.dataset.groupKey) {
     ev.preventDefault(); toggleMultiSel(bandEl.dataset.groupKey); return;
   }
@@ -7451,7 +7972,9 @@ function collectState() {
       textSize: c.textSize, textPos: c.textPos, filter: c.filter, motion: c.motion,
       textAnim: c.textAnim, textX: c.textX, textY: c.textY,
       textAngle: c.textAngle || 0, transInType: c.transInType, transInSec: c.transInSec,
-      textStart: c.textStart || 0, textDur: c.textDur,
+      textStart: c.textStart || 0, textDur: c.textDur, textRow: rowOf(c.textRow),
+      row: rowOf(c.row, MAX_CLIP_ROWS), start: c.start || 0,
+      pipX: c.pipX, pipY: c.pipY, pipScale: c.pipScale,
       bgMode: c.bgMode || "blur", fadeIn: c.fadeIn || 0, fadeOut: c.fadeOut || 0,
       speed: c.speed || 1, cropZoom: c.cropZoom || 1, cropX: c.cropX || 0, cropY: c.cropY || 0,
       textFont: c.textFont || "gothic"
@@ -7472,6 +7995,7 @@ function collectState() {
       bulkTransType: transType, bulkTransSec: bulkTransSecVal,
       commonTextAngle, titleTextAngle,
       commonTextStart, commonTextDur, bgmStart, bgmDur, bgmFadeIn, bgmFadeOut,
+      overlayRowCount, clipRowCount, commonTextRow,
       bulkBgMode, bulkBgColor,
       size: val("sizeSelect"), commonTextX, commonTextY, titleTextX, titleTextY,
       selectedAssetId, tlViewSec, tlHeightPx, panelWidthPx,
@@ -7585,6 +8109,11 @@ function sanitizeState(st) {
       transInSec: c.transInType == null ? null : numC(c.transInSec, 0.8, 0.1, 3),
       textStart: numC(c.textStart, 0, 0, 600),
       textDur: c.textDur == null ? null : numC(c.textDur, 3, 0.1, 600),
+      textRow: Math.floor(numC(c.textRow, 0, 0, MAX_OVERLAY_ROWS - 1)),
+      row: Math.floor(numC(c.row, 0, 0, MAX_CLIP_ROWS - 1)),
+      start: numC(c.start, 0, 0, 600),
+      pipX: numC(c.pipX, 0.72, 0, 1), pipY: numC(c.pipY, 0.26, 0, 1),
+      pipScale: numC(c.pipScale, 0.42, 0.12, 1),
       bgMode: enumOf(["blur", "color"], c.bgMode, "blur"),
       textFont: enumOf(FONTS.map(f => f[0]), c.textFont, "gothic"),
       fadeIn: numC(c.fadeIn, 0, 0, 30), fadeOut: numC(c.fadeOut, 0, 0, 30),
@@ -7623,7 +8152,8 @@ function sanitizeState(st) {
     effectItems.push({
       id: effectItems.length + 1,
       type: enumOf(Object.keys(EFFECT_LABELS), x.type, "sparkle"),
-      scope, clipId, start: numC(x.start, 0, 0, 600), dur: numC(x.dur, 3, 0.1, 600)
+      scope, clipId, start: numC(x.start, 0, 0, 600), dur: numC(x.dur, 3, 0.1, 600),
+      tlRow: Math.floor(numC(x.tlRow, 0, 0, MAX_OVERLAY_ROWS - 1))
     });
   });
   // スタンプはIDを振り直すため、グループのメンバー参照用に対応表を作る
@@ -7637,7 +8167,8 @@ function sanitizeState(st) {
       id, kind: stampKindOf(x),
       start: numC(x.start, 0, 0, 600), dur: numC(x.dur, 3, 0.1, 600),
       x: numC(x.x, 0.5, 0, 1), y: numC(x.y, 0.42, 0, 1),
-      size: numC(x.size, 16, 2, 60), angle: numC(x.angle, 0, -180, 180)
+      size: numC(x.size, 16, 2, 60), angle: numC(x.angle, 0, -180, 180),
+      tlRow: Math.floor(numC(x.tlRow, 0, 0, MAX_OVERLAY_ROWS - 1))
     });
   });
   // グループ検証：実在するメンバーだけ・重複なし・2個以上。旧データ（groups無し）は空。
@@ -7669,6 +8200,16 @@ function sanitizeState(st) {
       start: numC(gr.start, 0, 0, 600), dur: numC(gr.dur, 3, 0.1, 600), members
     });
   });
+  const cleanCommonTextRow = Math.floor(numC(set.commonTextRow, 0, 0, MAX_OVERLAY_ROWS - 1));
+  const cleanOverlayRows = clamp(Math.max(
+    Math.floor(numC(set.overlayRowCount, 1, 1, MAX_OVERLAY_ROWS)),
+    cleanCommonTextRow + 1,
+    clips.reduce((m, c) => Math.max(m, c.textRow + 1), 1),
+    effectItems.reduce((m, x) => Math.max(m, x.tlRow + 1), 1),
+    cleanStamps.reduce((m, x) => Math.max(m, x.tlRow + 1), 1)), 1, MAX_OVERLAY_ROWS);
+  const cleanClipRows = clamp(Math.max(
+    Math.floor(numC(set.clipRowCount, 1, 1, MAX_CLIP_ROWS)),
+    clips.reduce((m, c) => Math.max(m, c.row + 1), 1)), 1, MAX_CLIP_ROWS);
   const sizeOptions = Array.from($("sizeSelect").options).map(o => o.value);
   const bulkTransType = enumOf(TRANS_V, set.bulkTransType || set.transType, "none");
   const settings = {
@@ -7701,6 +8242,8 @@ function sanitizeState(st) {
     commonTextAngle: numC(set.commonTextAngle, 0, -180, 180),
     commonTextStart: numC(set.commonTextStart, 0, 0, 600),
     commonTextDur: set.commonTextDur == null ? null : numC(set.commonTextDur, 3, 0.1, 600),
+    overlayRowCount: cleanOverlayRows, clipRowCount: cleanClipRows,
+    commonTextRow: cleanCommonTextRow,
     bgmStart: numC(set.bgmStart, 0, 0, 600),
     bgmDur: set.bgmDur == null ? null : numC(set.bgmDur, 3, 0.1, 600),
     bgmFadeIn: numC(set.bgmFadeIn, 0, 0, 30),
@@ -7842,6 +8385,9 @@ async function restoreProject() {
     titleTextAngle = set.titleTextAngle;
     commonTextStart = set.commonTextStart;
     commonTextDur = set.commonTextDur;
+    overlayRowCount = set.overlayRowCount || 1;
+    clipRowCount = set.clipRowCount || 1;
+    commonTextRow = set.commonTextRow || 0;
     commonText = set.textInput || "";
     commonTextColor = set.textColor || "#ffffff";
     commonTextSize = clamp(num(set.textSize, 7), 3, 16);
