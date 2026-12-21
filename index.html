@@ -831,8 +831,9 @@
   </div>
 </div></div>
 <div class="card" data-cat="stamp">
-  <div class="panelHead"><h2>5. スタンプ・絵文字</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="info">絵文字を押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。</div>
+  <div class="panelHead"><h2>5. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="info">ジャンルを選んでスタンプを押すと、再生位置に3秒間表示されるスタンプを追加します。プレビューでドラッグして位置を変えられます。タイムラインの「スタンプ」帯ドラッグで開始位置、右端で長さ、選択してDeleteキーで削除できます。<br>スタンプはすべて自前で描いた創作素材です（商用利用OK／クレジット表記不要／利用条件なし）。端末の絵文字ではないため、どの端末でも同じ見た目になります。</div>
+  <div class="row" style="margin-top:8px"><label>ジャンル <select id="stampGenre" aria-label="スタンプのジャンル"></select></label></div>
   <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp"></div>
   <div id="stampList" data-lock-track="stamp"></div>
 </div></div>
@@ -863,7 +864,7 @@
   <div id="log"></div>
 </div></div>
 </main>
-<nav id="bottomMenu"><button type="button" data-open="clips"><span class="ic">🎞</span>クリップ</button><button type="button" data-open="template"><span class="ic">🧩</span>テンプレート</button><button type="button" data-open="title"><span class="ic">🏷</span>タイトル・黒画面</button><button type="button" data-open="text"><span class="ic">T</span>文字</button><button type="button" data-open="stamp"><span class="ic">😀</span>スタンプ</button><button type="button" data-open="effect"><span class="ic">✨</span>画面効果</button><button type="button" data-open="trans"><span class="ic">🔀</span>切り替え</button><button type="button" data-open="bgm"><span class="ic">🎵</span>BGM</button><button type="button" data-open="sfx"><span class="ic">🔊</span>効果音</button><button type="button" data-open="size"><span class="ic">📐</span>サイズ・書き出し</button><button type="button" data-open="help"><span class="ic">❓</span>ヘルプ・ログ</button></nav>
+<nav id="bottomMenu"><button type="button" data-open="clips"><span class="ic">🎞</span>クリップ</button><button type="button" data-open="template"><span class="ic">🧩</span>テンプレート</button><button type="button" data-open="title"><span class="ic">🏷</span>タイトル・黒画面</button><button type="button" data-open="text"><span class="ic">T</span>文字</button><button type="button" data-open="stamp"><span class="ic">★</span>スタンプ</button><button type="button" data-open="effect"><span class="ic">✨</span>画面効果</button><button type="button" data-open="trans"><span class="ic">🔀</span>切り替え</button><button type="button" data-open="bgm"><span class="ic">🎵</span>BGM</button><button type="button" data-open="sfx"><span class="ic">🔊</span>効果音</button><button type="button" data-open="size"><span class="ic">📐</span>サイズ・書き出し</button><button type="button" data-open="help"><span class="ic">❓</span>ヘルプ・ログ</button></nav>
 
 <script>
 "use strict";
@@ -1157,7 +1158,7 @@ function toggleTrackLock(key) {
   renderClipList(); renderEffectList(); renderSfxList(); renderStampList();
   renderBands(); updateControlStates(); scheduleSave();
 }
-let stampItems = []; // {id,emoji,start,dur,x,y,size,angle}
+let stampItems = []; // {id,kind,start,dur,x,y,size,angle}
 let nextStampId = 1;
 let lastStampBoxes = [];
 let clipVolMaster = 1, sfxVolMaster = 1; // {kind:'clip'|'text'|'common'|'title'|'effect'|'sfx'|'bgm', clipId?, effectId?, sfxId?}
@@ -2024,9 +2025,7 @@ function drawStamps(tAbs) {
     ctx.globalAlpha = clamp(fade, 0, 1);
     ctx.translate(x, y);
     ctx.rotate((st.angle || 0) * Math.PI / 180);
-    ctx.font = size + "px sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(st.emoji, 0, 0);
+    drawStampArt(ctx, stampDef(st.kind), size);
     ctx.restore();
     const half = size * 0.62;
     const angRad = (st.angle || 0) * Math.PI / 180;
@@ -3480,18 +3479,398 @@ function stopSfx() {
 
 
 
-// ---- スタンプ・絵文字 ----
-const STAMP_EMOJIS = ["😀","😂","🥰","😎","🤔","👍","👏","🙏","❤️","💖","⭐","✨","🎉","🎂","🌸","🍀","☀️","🌈","🔥","💡","📌","✅","❗","❓","💬","🎵","📷","✈️","🍰","🐱","🐶","🌊"];
+
+// ---- スタンプ（自前の創作素材） ----
+// すべてこのHTML内でCanvas描画する自前素材。外部素材・絵文字フォント不使用。
+// 商用利用OK／クレジット表記不要／利用条件なし。
+const STAMP_GENRES = [
+  ["kawaii", "可愛い"], ["cool", "かっこいい"], ["funny", "面白い"],
+  ["season", "季節"], ["feeling", "気持ち"], ["symbol", "記号・図形"]
+];
+// [id, 名前, ジャンル, 形, 主色, 副色, 差し色]
+const STAMP_CATALOG = [
+  ["heart-pink","ピンクハート","kawaii","heart","#ff6b9d","#ffb3c9","#fff0f5"],
+  ["ribbon","リボン","kawaii","ribbon","#ff8fab","#ffc2d4","#d6336c"],
+  ["flower-pink","お花","kawaii","flower","#ffb3c9","#ffe5ec","#ffd60a"],
+  ["cat","ねこ","kawaii","cat","#ffffff","#ffd6e0","#ff8fab"],
+  ["rabbit","うさぎ","kawaii","rabbit","#ffffff","#ffe5ec","#ff8fab"],
+  ["cake","ケーキ","kawaii","cake","#fff3e0","#ff8fab","#e63946"],
+  ["bolt","稲妻","cool","bolt","#ffd60a","#ffb703","#ffffff"],
+  ["crown","王冠","cool","crown","#ffd60a","#ffb703","#e63946"],
+  ["star-gold","ゴールドスター","cool","star","#ffd60a","#ffb703","#fff3b0"],
+  ["shades","サングラス","cool","shades","#212529","#495057","#ffd60a"],
+  ["flame","炎","cool","flame","#f76707","#ffd60a","#e63946"],
+  ["note","音符","cool","note","#4361ee","#4cc9f0","#ffffff"],
+  ["laugh","大笑い","funny","laugh","#ffe066","#ffd60a","#212529"],
+  ["surprise","びっくり","funny","surprise","#ffe066","#ffd60a","#212529"],
+  ["bubble-ex","びっくり吹き出し","funny","bubble","#ffffff","#e7f5ff","#e63946"],
+  ["banana","バナナ","funny","banana","#ffe066","#ffd60a","#8a6d00"],
+  ["frog","かえる","funny","frog","#69db7c","#d3f9d8","#2b8a3e"],
+  ["robot","ロボット","funny","robot","#ced4da","#e9ecef","#4361ee"],
+  ["sakura","さくら","season","sakura","#ffb3c9","#ffe5ec","#ff8fab"],
+  ["sunflower","ひまわり","season","sunflower","#ffd60a","#ffb703","#8a5a00"],
+  ["maple","もみじ","season","maple","#e63946","#f76707","#ffd60a"],
+  ["snowman","雪だるま","season","snowman","#ffffff","#e7f5ff","#e63946"],
+  ["pumpkin","かぼちゃ","season","pumpkin","#f76707","#ffa94d","#2b8a3e"],
+  ["tree","クリスマスツリー","season","tree","#2b8a3e","#40c057","#ffd60a"],
+  ["love","大好き","feeling","love","#ffe066","#ffd60a","#e63946"],
+  ["wink","ウインク","feeling","wink","#ffe066","#ffd60a","#212529"],
+  ["sleepy","眠い","feeling","sleepy","#ffe066","#ffd60a","#4361ee"],
+  ["angry","怒り","feeling","angry","#ffa94d","#f76707","#c92a2a"],
+  ["tear","涙","feeling","tear","#ffe066","#ffd60a","#4dabf7"],
+  ["thanks","ありがとうハート","feeling","thanks","#ffffff","#ffe5ec","#ff6b9d"],
+  ["check","チェック","symbol","badge-check","#2b8a3e","#40c057","#ffffff"],
+  ["exclaim","びっくりマーク","symbol","badge-ex","#e63946","#ff6b6b","#ffffff"],
+  ["question","はてな","symbol","badge-q","#4361ee","#4cc9f0","#ffffff"],
+  ["arrow","矢印","symbol","arrow","#f76707","#ffa94d","#ffffff"],
+  ["pin","ピン","symbol","pin","#e63946","#ff6b6b","#ffffff"],
+  ["play","再生ボタン","symbol","badge-play","#212529","#495057","#ffffff"]
+];
+const STAMP_BY_ID = {};
+STAMP_CATALOG.forEach(a => { STAMP_BY_ID[a[0]] = { id: a[0], name: a[1], genre: a[2], shape: a[3], main: a[4], sub: a[5], accent: a[6] }; });
+// 旧保存データの絵文字スタンプは、近い創作スタンプへ置き換える
+const LEGACY_STAMP_MAP = {
+  "😀":"laugh","😂":"laugh","🥰":"love","😎":"shades","🤔":"question","👍":"check","👏":"thanks","🙏":"thanks",
+  "❤️":"heart-pink","💖":"heart-pink","⭐":"star-gold","✨":"star-gold","🎉":"bubble-ex","🎂":"cake","🌸":"sakura",
+  "🍀":"flower-pink","☀️":"sunflower","🌈":"ribbon","🔥":"flame","💡":"bubble-ex","📌":"pin","✅":"check",
+  "❗":"exclaim","❓":"question","💬":"thanks","🎵":"note","📷":"play","✈️":"arrow","🍰":"cake","🐱":"cat","🐶":"rabbit","🌊":"tear"
+};
+function stampDef(kind) { return STAMP_BY_ID[kind] || STAMP_BY_ID["heart-pink"]; }
+function stampName(st) { return stampDef(st && st.kind).name; }
+function stampKindOf(x) {
+  if (x && STAMP_BY_ID[x.kind]) return x.kind;
+  if (x && LEGACY_STAMP_MAP[x.emoji]) return LEGACY_STAMP_MAP[x.emoji];
+  return "heart-pink";
+}
+function stCircle(c, x, y, r, fill, stroke) {
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+}
+function stEllipse(c, x, y, rx, ry, rot, fill, stroke) {
+  c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+}
+function stHeartPath(c, s) {
+  c.beginPath();
+  c.moveTo(0, s * 0.42);
+  c.bezierCurveTo(-s * 0.62, s * 0.02, -s * 0.46, -s * 0.48, -s * 0.2, -s * 0.48);
+  c.bezierCurveTo(-s * 0.05, -s * 0.48, 0, -s * 0.36, 0, -s * 0.26);
+  c.bezierCurveTo(0, -s * 0.36, s * 0.05, -s * 0.48, s * 0.2, -s * 0.48);
+  c.bezierCurveTo(s * 0.46, -s * 0.48, s * 0.62, s * 0.02, 0, s * 0.42);
+  c.closePath();
+}
+function stStarPath(c, s, points, inner) {
+  c.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const r = (i % 2 === 0 ? s * 0.5 : s * 0.5 * inner);
+    const a = -Math.PI / 2 + i * Math.PI / points;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+  }
+  c.closePath();
+}
+function stPoly(c, pts, s, fill, stroke) {
+  c.beginPath();
+  pts.forEach((pt, i) => { if (i === 0) c.moveTo(pt[0] * s, pt[1] * s); else c.lineTo(pt[0] * s, pt[1] * s); });
+  c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+}
+function stFace(c, s, d, mood) {
+  stCircle(c, 0, 0, s * 0.46, d.main, "rgba(0,0,0,0.18)");
+  c.strokeStyle = "#212529"; c.fillStyle = "#212529"; c.lineCap = "round";
+  const eyeY = -s * 0.08, eyeX = s * 0.17;
+  if (mood === "laugh" || mood === "love") {
+    [-1, 1].forEach(k => {
+      c.beginPath(); c.arc(k * eyeX, eyeY + s * 0.03, s * 0.075, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+    });
+  } else if (mood === "wink") {
+    stCircle(c, -eyeX, eyeY, s * 0.045, "#212529");
+    c.beginPath(); c.moveTo(eyeX - s * 0.07, eyeY); c.lineTo(eyeX + s * 0.07, eyeY); c.stroke();
+  } else if (mood === "sleepy") {
+    [-1, 1].forEach(k => {
+      c.beginPath(); c.arc(k * eyeX, eyeY - s * 0.04, s * 0.075, Math.PI * 0.12, Math.PI * 0.88); c.stroke();
+    });
+  } else {
+    stCircle(c, -eyeX, eyeY, s * 0.05, "#212529");
+    stCircle(c, eyeX, eyeY, s * 0.05, "#212529");
+  }
+  if (mood === "angry") {
+    c.strokeStyle = d.accent;
+    c.beginPath(); c.moveTo(-eyeX - s * 0.09, eyeY - s * 0.16); c.lineTo(-eyeX + s * 0.07, eyeY - s * 0.07); c.stroke();
+    c.beginPath(); c.moveTo(eyeX + s * 0.09, eyeY - s * 0.16); c.lineTo(eyeX - s * 0.07, eyeY - s * 0.07); c.stroke();
+  }
+  c.strokeStyle = "#212529";
+  if (mood === "laugh") {
+    c.beginPath(); c.arc(0, s * 0.1, s * 0.19, Math.PI * 0.08, Math.PI * 0.92); c.closePath();
+    c.fillStyle = "#7f1d1d"; c.fill();
+    stEllipse(c, 0, s * 0.24, s * 0.1, s * 0.05, 0, "#ff8fab");
+  } else if (mood === "surprise") {
+    stEllipse(c, 0, s * 0.2, s * 0.09, s * 0.13, 0, "#7f1d1d");
+  } else if (mood === "angry") {
+    c.beginPath(); c.arc(0, s * 0.34, s * 0.14, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+  } else if (mood === "sleepy") {
+    stCircle(c, 0, s * 0.2, s * 0.055, "#7f1d1d");
+    c.fillStyle = d.accent; c.font = "800 " + s * 0.3 + "px sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Z", s * 0.42, -s * 0.38);
+  } else {
+    c.beginPath(); c.arc(0, s * 0.08, s * 0.17, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+  }
+  if (mood === "love") {
+    [-1, 1].forEach(k => {
+      c.save(); c.translate(k * eyeX, eyeY - s * 0.02); c.scale(0.34, 0.34);
+      stHeartPath(c, s); c.fillStyle = d.accent; c.fill(); c.restore();
+    });
+  }
+  if (mood === "tear") {
+    stEllipse(c, -s * 0.3, s * 0.12, s * 0.07, s * 0.13, 0.3, d.accent);
+    stEllipse(c, s * 0.3, s * 0.12, s * 0.07, s * 0.13, -0.3, d.accent);
+  }
+  stEllipse(c, -s * 0.3, s * 0.14, s * 0.09, s * 0.055, 0, "rgba(255,120,160,0.55)");
+  stEllipse(c, s * 0.3, s * 0.14, s * 0.09, s * 0.055, 0, "rgba(255,120,160,0.55)");
+}
+function drawStampArt(c, d, s) {
+  c.save();
+  c.lineJoin = "round"; c.lineCap = "round";
+  c.lineWidth = Math.max(1.5, s * 0.045);
+  const M = d.main, S = d.sub, A = d.accent, ink = "rgba(0,0,0,0.18)";
+  switch (d.shape) {
+    case "heart":
+      stHeartPath(c, s); c.fillStyle = M; c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = s * 0.07; c.stroke();
+      stEllipse(c, -s * 0.2, -s * 0.24, s * 0.11, s * 0.06, -0.6, "rgba(255,255,255,0.75)");
+      break;
+    case "ribbon":
+      stPoly(c, [[-0.05,0],[-0.48,-0.3],[-0.48,0.3]], s, M, ink);
+      stPoly(c, [[0.05,0],[0.48,-0.3],[0.48,0.3]], s, M, ink);
+      stPoly(c, [[-0.08,0.08],[-0.3,0.46],[-0.08,0.4],[0.02,0.46]], s, S, ink);
+      stPoly(c, [[0.08,0.08],[0.3,0.46],[0.08,0.4],[-0.02,0.46]], s, S, ink);
+      stCircle(c, 0, 0, s * 0.14, A, "#ffffff");
+      break;
+    case "flower": case "sakura": case "sunflower": {
+      const petals = d.shape === "sunflower" ? 12 : 5;
+      for (let i = 0; i < petals; i++) {
+        const a = i * Math.PI * 2 / petals - Math.PI / 2;
+        stEllipse(c, Math.cos(a) * s * 0.27, Math.sin(a) * s * 0.27,
+          s * (d.shape === "sunflower" ? 0.24 : 0.2), s * 0.13, a, M, ink);
+      }
+      stCircle(c, 0, 0, s * 0.17, d.shape === "sunflower" ? A : "#ffd60a", ink);
+      if (d.shape === "sakura") {
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 2 / 5;
+          stCircle(c, Math.cos(a) * s * 0.07, Math.sin(a) * s * 0.07, s * 0.03, A);
+        }
+      } else if (d.shape !== "sunflower") {
+        stCircle(c, -s * 0.06, -s * 0.02, s * 0.028, "#212529");
+        stCircle(c, s * 0.06, -s * 0.02, s * 0.028, "#212529");
+        c.strokeStyle = "#212529"; c.beginPath(); c.arc(0, s * 0.03, s * 0.07, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+      }
+      break;
+    }
+    case "cat": case "rabbit": case "frog": {
+      if (d.shape === "cat") {
+        stPoly(c, [[-0.38,-0.18],[-0.42,-0.48],[-0.12,-0.34]], s, M, ink);
+        stPoly(c, [[0.38,-0.18],[0.42,-0.48],[0.12,-0.34]], s, M, ink);
+        stPoly(c, [[-0.34,-0.24],[-0.36,-0.4],[-0.18,-0.3]], s, S);
+        stPoly(c, [[0.34,-0.24],[0.36,-0.4],[0.18,-0.3]], s, S);
+      } else if (d.shape === "rabbit") {
+        stEllipse(c, -s * 0.2, -s * 0.38, s * 0.11, s * 0.26, -0.18, M, ink);
+        stEllipse(c, s * 0.2, -s * 0.38, s * 0.11, s * 0.26, 0.18, M, ink);
+        stEllipse(c, -s * 0.2, -s * 0.38, s * 0.055, s * 0.17, -0.18, S);
+        stEllipse(c, s * 0.2, -s * 0.38, s * 0.055, s * 0.17, 0.18, S);
+      } else {
+        stCircle(c, -s * 0.24, -s * 0.34, s * 0.14, M, ink);
+        stCircle(c, s * 0.24, -s * 0.34, s * 0.14, M, ink);
+        stCircle(c, -s * 0.24, -s * 0.34, s * 0.07, "#ffffff");
+        stCircle(c, s * 0.24, -s * 0.34, s * 0.07, "#ffffff");
+        stCircle(c, -s * 0.24, -s * 0.34, s * 0.035, "#212529");
+        stCircle(c, s * 0.24, -s * 0.34, s * 0.035, "#212529");
+      }
+      stEllipse(c, 0, s * 0.08, s * 0.42, s * 0.36, 0, M, ink);
+      if (d.shape !== "frog") {
+        stCircle(c, -s * 0.16, s * 0.02, s * 0.045, "#212529");
+        stCircle(c, s * 0.16, s * 0.02, s * 0.045, "#212529");
+      }
+      stEllipse(c, 0, s * 0.16, s * 0.05, s * 0.035, 0, A);
+      c.strokeStyle = "#212529";
+      c.beginPath(); c.arc(-s * 0.06, s * 0.2, s * 0.06, Math.PI * 0.1, Math.PI * 0.9); c.stroke();
+      c.beginPath(); c.arc(s * 0.06, s * 0.2, s * 0.06, Math.PI * 0.1, Math.PI * 0.9); c.stroke();
+      stEllipse(c, -s * 0.28, s * 0.18, s * 0.08, s * 0.05, 0, "rgba(255,120,160,0.55)");
+      stEllipse(c, s * 0.28, s * 0.18, s * 0.08, s * 0.05, 0, "rgba(255,120,160,0.55)");
+      break;
+    }
+    case "cake":
+      stPoly(c, [[-0.42,0.42],[-0.42,-0.05],[0.42,-0.05],[0.42,0.42]], s, M, ink);
+      stPoly(c, [[-0.42,-0.05],[-0.42,-0.22],[0.42,-0.22],[0.42,-0.05]], s, S, ink);
+      [-0.28, 0, 0.28].forEach(x => stCircle(c, x * s, -s * 0.3, s * 0.09, A, "#ffffff"));
+      c.strokeStyle = A; c.beginPath(); c.moveTo(-s * 0.42, s * 0.18); c.lineTo(s * 0.42, s * 0.18); c.stroke();
+      break;
+    case "bolt":
+      stPoly(c, [[0.12,-0.5],[-0.3,0.08],[-0.02,0.08],[-0.14,0.5],[0.32,-0.1],[0.02,-0.1]], s, M, "#ffffff");
+      break;
+    case "crown":
+      stPoly(c, [[-0.46,0.34],[-0.46,-0.24],[-0.18,0.02],[0,-0.42],[0.18,0.02],[0.46,-0.24],[0.46,0.34]], s, M, ink);
+      stCircle(c, -s * 0.46, -s * 0.3, s * 0.07, S); stCircle(c, 0, -s * 0.46, s * 0.07, S); stCircle(c, s * 0.46, -s * 0.3, s * 0.07, S);
+      stCircle(c, 0, s * 0.16, s * 0.09, A, "#ffffff");
+      stCircle(c, -s * 0.28, s * 0.16, s * 0.06, "#4cc9f0", "#ffffff");
+      stCircle(c, s * 0.28, s * 0.16, s * 0.06, "#4cc9f0", "#ffffff");
+      break;
+    case "star":
+      stStarPath(c, s, 5, 0.52); c.fillStyle = M; c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = s * 0.06; c.stroke();
+      stCircle(c, -s * 0.1, -s * 0.04, s * 0.04, "#212529");
+      stCircle(c, s * 0.1, -s * 0.04, s * 0.04, "#212529");
+      c.strokeStyle = "#212529"; c.lineWidth = s * 0.04;
+      c.beginPath(); c.arc(0, s * 0.06, s * 0.11, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+      break;
+    case "shades":
+      stCircle(c, 0, 0, s * 0.46, "#ffe066", ink);
+      stPoly(c, [[-0.44,-0.16],[-0.06,-0.16],[-0.1,0.08],[-0.36,0.08]], s, M);
+      stPoly(c, [[0.44,-0.16],[0.06,-0.16],[0.1,0.08],[0.36,0.08]], s, M);
+      c.strokeStyle = M; c.lineWidth = s * 0.06;
+      c.beginPath(); c.moveTo(-s * 0.06, -s * 0.12); c.lineTo(s * 0.06, -s * 0.12); c.stroke();
+      c.strokeStyle = "#212529"; c.lineWidth = s * 0.045;
+      c.beginPath(); c.arc(0, s * 0.14, s * 0.17, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+      break;
+    case "flame":
+      c.beginPath();
+      c.moveTo(0, -s * 0.5);
+      c.bezierCurveTo(s * 0.34, -s * 0.16, s * 0.44, s * 0.08, s * 0.34, s * 0.3);
+      c.bezierCurveTo(s * 0.22, s * 0.52, -s * 0.22, s * 0.52, -s * 0.34, s * 0.3);
+      c.bezierCurveTo(-s * 0.46, s * 0.06, -s * 0.2, -s * 0.08, -s * 0.12, -s * 0.3);
+      c.bezierCurveTo(-s * 0.04, -s * 0.16, s * 0.02, -s * 0.3, 0, -s * 0.5);
+      c.closePath(); c.fillStyle = M; c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = s * 0.06; c.stroke();
+      c.beginPath();
+      c.moveTo(0, -s * 0.08);
+      c.bezierCurveTo(s * 0.2, s * 0.12, s * 0.2, s * 0.34, 0, s * 0.42);
+      c.bezierCurveTo(-s * 0.2, s * 0.34, -s * 0.2, s * 0.12, 0, -s * 0.08);
+      c.closePath(); c.fillStyle = S; c.fill();
+      break;
+    case "note":
+      c.fillStyle = M;
+      stEllipse(c, -s * 0.2, s * 0.34, s * 0.16, s * 0.12, -0.35, M);
+      stEllipse(c, s * 0.26, s * 0.24, s * 0.16, s * 0.12, -0.35, M);
+      c.fillRect(-s * 0.08, -s * 0.42, s * 0.07, s * 0.76);
+      c.fillRect(s * 0.38, -s * 0.52, s * 0.07, s * 0.76);
+      stPoly(c, [[-0.08,-0.42],[0.45,-0.52],[0.45,-0.32],[-0.08,-0.22]], s, S);
+      break;
+    case "laugh": case "surprise": case "love": case "wink": case "sleepy": case "angry": case "tear":
+      stFace(c, s, d, d.shape);
+      break;
+    case "bubble": case "thanks": {
+      c.beginPath();
+      const w = s * 0.46, h = s * 0.34, r = s * 0.16;
+      c.roundRect(-w, -h, w * 2, h * 2, r);
+      c.fillStyle = M; c.fill(); c.strokeStyle = ink; c.stroke();
+      stPoly(c, [[-0.12,0.32],[0.14,0.32],[-0.04,0.5]], s, M, ink);
+      if (d.shape === "bubble") {
+        c.fillStyle = A; c.font = "900 " + s * 0.62 + "px sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("!", 0, -s * 0.02);
+      } else {
+        c.save(); c.translate(0, -s * 0.02); c.scale(0.62, 0.62);
+        stHeartPath(c, s); c.fillStyle = A; c.fill(); c.restore();
+      }
+      break;
+    }
+    case "banana":
+      c.beginPath();
+      c.moveTo(-s * 0.42, -s * 0.34);
+      c.bezierCurveTo(-s * 0.3, s * 0.3, s * 0.18, s * 0.48, s * 0.46, s * 0.34);
+      c.bezierCurveTo(s * 0.14, s * 0.3, -s * 0.16, s * 0.08, -s * 0.24, -s * 0.42);
+      c.closePath(); c.fillStyle = M; c.fill(); c.strokeStyle = ink; c.stroke();
+      c.strokeStyle = A; c.beginPath();
+      c.moveTo(-s * 0.3, -s * 0.28);
+      c.bezierCurveTo(-s * 0.2, s * 0.2, s * 0.16, s * 0.36, s * 0.38, s * 0.3); c.stroke();
+      break;
+    case "robot":
+      c.strokeStyle = A; c.beginPath(); c.moveTo(0, -s * 0.34); c.lineTo(0, -s * 0.48); c.stroke();
+      stCircle(c, 0, -s * 0.5, s * 0.06, "#e63946");
+      c.beginPath(); c.roundRect(-s * 0.42, -s * 0.34, s * 0.84, s * 0.72, s * 0.14);
+      c.fillStyle = M; c.fill(); c.strokeStyle = ink; c.stroke();
+      stCircle(c, -s * 0.17, -s * 0.08, s * 0.09, "#ffffff");
+      stCircle(c, s * 0.17, -s * 0.08, s * 0.09, "#ffffff");
+      stCircle(c, -s * 0.17, -s * 0.08, s * 0.045, A);
+      stCircle(c, s * 0.17, -s * 0.08, s * 0.045, A);
+      c.strokeStyle = "#212529"; c.beginPath(); c.moveTo(-s * 0.16, s * 0.18); c.lineTo(s * 0.16, s * 0.18); c.stroke();
+      stEllipse(c, -s * 0.3, s * 0.12, s * 0.07, s * 0.045, 0, "rgba(255,120,160,0.6)");
+      stEllipse(c, s * 0.3, s * 0.12, s * 0.07, s * 0.045, 0, "rgba(255,120,160,0.6)");
+      break;
+    case "maple":
+      stStarPath(c, s, 7, 0.45); c.fillStyle = M; c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = s * 0.05; c.stroke();
+      c.strokeStyle = "#8a5a00"; c.lineWidth = s * 0.06;
+      c.beginPath(); c.moveTo(0, s * 0.2); c.lineTo(0, s * 0.5); c.stroke();
+      break;
+    case "snowman":
+      stCircle(c, 0, s * 0.24, s * 0.3, M, ink);
+      stCircle(c, 0, -s * 0.24, s * 0.22, M, ink);
+      stCircle(c, -s * 0.08, -s * 0.3, s * 0.032, "#212529");
+      stCircle(c, s * 0.08, -s * 0.3, s * 0.032, "#212529");
+      stPoly(c, [[0,-0.22],[0.2,-0.17],[0,-0.13]], s, "#f76707");
+      c.strokeStyle = A; c.lineWidth = s * 0.09;
+      c.beginPath(); c.moveTo(-s * 0.2, -s * 0.04); c.lineTo(s * 0.2, -s * 0.04); c.stroke();
+      stCircle(c, 0, s * 0.18, s * 0.04, "#212529");
+      stCircle(c, 0, s * 0.34, s * 0.04, "#212529");
+      break;
+    case "pumpkin":
+      stEllipse(c, 0, s * 0.08, s * 0.44, s * 0.38, 0, M, ink);
+      c.strokeStyle = "rgba(0,0,0,0.15)";
+      [-0.24, 0, 0.24].forEach(x => { c.beginPath(); c.ellipse(x * s, s * 0.08, s * 0.16, s * 0.36, 0, 0, Math.PI * 2); c.stroke(); });
+      stPoly(c, [[-0.06,-0.28],[0.08,-0.28],[0.12,-0.48],[-0.02,-0.48]], s, A, ink);
+      stPoly(c, [[-0.24,-0.02],[-0.1,-0.02],[-0.17,0.1]], s, "#212529");
+      stPoly(c, [[0.24,-0.02],[0.1,-0.02],[0.17,0.1]], s, "#212529");
+      c.strokeStyle = "#212529"; c.lineWidth = s * 0.05;
+      c.beginPath(); c.arc(0, s * 0.16, s * 0.2, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+      break;
+    case "tree":
+      stPoly(c, [[0,-0.5],[0.3,-0.12],[-0.3,-0.12]], s, M, ink);
+      stPoly(c, [[0,-0.28],[0.38,0.16],[-0.38,0.16]], s, M, ink);
+      stPoly(c, [[0,-0.02],[0.46,0.4],[-0.46,0.4]], s, M, ink);
+      c.fillStyle = "#8a5a00"; c.fillRect(-s * 0.07, s * 0.4, s * 0.14, s * 0.12);
+      stStarPath(c, s * 0.34, 5, 0.52);
+      c.save(); c.translate(0, -s * 0.44); stStarPath(c, s * 0.3, 5, 0.52); c.fillStyle = A; c.fill(); c.restore();
+      [[-0.16,0.02],[0.14,0.12],[-0.08,0.28],[0.22,0.3]].forEach((pt, i) =>
+        stCircle(c, pt[0] * s, pt[1] * s, s * 0.045, ["#e63946","#ffd60a","#4cc9f0","#ff8fab"][i]));
+      break;
+    case "badge-check": case "badge-ex": case "badge-q": case "badge-play":
+      stCircle(c, 0, 0, s * 0.46, M, "#ffffff");
+      c.strokeStyle = A; c.fillStyle = A; c.lineWidth = s * 0.11;
+      if (d.shape === "badge-check") {
+        c.beginPath(); c.moveTo(-s * 0.24, 0); c.lineTo(-s * 0.07, s * 0.18); c.lineTo(s * 0.27, -s * 0.2); c.stroke();
+      } else if (d.shape === "badge-play") {
+        stPoly(c, [[-0.14,-0.24],[0.26,0],[-0.14,0.24]], s, A);
+      } else {
+        c.font = "900 " + s * 0.66 + "px sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(d.shape === "badge-ex" ? "!" : "?", 0, s * 0.02);
+      }
+      break;
+    case "arrow":
+      stPoly(c, [[-0.46,-0.16],[0.08,-0.16],[0.08,-0.38],[0.48,0],[0.08,0.38],[0.08,0.16],[-0.46,0.16]], s, M, "#ffffff");
+      break;
+    case "pin":
+      c.beginPath();
+      c.moveTo(0, s * 0.5);
+      c.bezierCurveTo(-s * 0.42, s * 0.08, -s * 0.4, -s * 0.18, -s * 0.26, -s * 0.34);
+      c.bezierCurveTo(-s * 0.1, -s * 0.52, s * 0.1, -s * 0.52, s * 0.26, -s * 0.34);
+      c.bezierCurveTo(s * 0.4, -s * 0.18, s * 0.42, s * 0.08, 0, s * 0.5);
+      c.closePath(); c.fillStyle = M; c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = s * 0.06; c.stroke();
+      stCircle(c, 0, -s * 0.16, s * 0.16, "#ffffff");
+      break;
+    default:
+      stCircle(c, 0, 0, s * 0.44, M, ink);
+  }
+  c.restore();
+}
 function renderStampList() {
   const list = $("stampList");
   if (!list) return;
   const restoreScroll = capturePanelScroll();
   list.innerHTML = "";
-  if (!stampItems.length) list.appendChild(el("div", "info", "スタンプはまだありません。上の絵文字を押して追加してください。"));
+  if (!stampItems.length) list.appendChild(el("div", "info", "スタンプはまだありません。上のスタンプを押して追加してください。"));
   stampItems.forEach(st => {
     const box = el("div", "clip");
     const g = el("div", "grid");
-    g.appendChild(el("span", "name", st.emoji + " スタンプ"));
+    g.appendChild(el("span", "name", stampName(st) + " スタンプ"));
     const startIn = numInput(st.start, 0, 600, 0.5);
     startIn.addEventListener("input", () => { if (startIn.value === "") return; st.start = clamp(num(startIn.value, st.start), 0, 600); renderBands(); drawFrame(currentT); scheduleSave(); });
     const durIn = numInput(st.dur, 0.1, 600, 0.5);
@@ -3514,7 +3893,7 @@ function renderStampList() {
       if (guardLocked("stamp")) return;
       stampItems = stampItems.filter(x => x.id !== st.id);
       renderStampList(); updateInfo(); drawFrame(currentT);
-      logMsg("スタンプを削除しました：" + st.emoji);
+      logMsg("スタンプを削除しました：" + stampName(st));
     });
     g.append(labeled("開始（秒）", startIn), labeled("長さ（秒）", durIn),
       labeled("大きさ", sizeIn), labeled("大きさ（数値）", sizeNum),
@@ -3526,24 +3905,48 @@ function renderStampList() {
 }
 (function initStampPalette() {
   const host = $("stampPalette");
-  STAMP_EMOJIS.forEach(emoji => {
-    const b = el("button", "small", emoji); b.type = "button";
-    b.style.fontSize = "22px"; b.style.minWidth = "48px"; b.style.minHeight = "48px";
-    b.title = "スタンプを追加：" + emoji;
-    b.addEventListener("click", () => {
-      if (playing || exporting) return;
-      if (guardLocked("stamp")) return;
-      if (!clips.length && !titleOn) { showError("先にクリップを追加してください。スタンプはその位置に入ります。"); openPanel("clips"); return; }
-      if (stampItems.length >= LIMITS.stamps) { showError("スタンプは" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なスタンプを削除してください。"); return; }
-      const st = { id: nextStampId++, emoji, start: clamp(currentT, 0, 600), dur: 3,
-        x: 0.5, y: 0.42, size: 16, angle: 0 };
-      stampItems.push(st);
-      selectedBand = { kind: "stamp", stampId: st.id };
-      renderStampList(); updateInfo(); drawFrame(currentT);
-      logMsg("スタンプを追加しました：" + emoji + "（" + fmt(st.start) + "から3秒、プレビューでドラッグ移動、右下ハンドルや2本指で大きさ・角度変更）");
-    });
-    host.appendChild(b);
+  const genreSel = $("stampGenre");
+  STAMP_GENRES.forEach(g => {
+    const o = document.createElement("option");
+    o.value = g[0]; o.textContent = g[1];
+    genreSel.appendChild(o);
   });
+  host.style.display = "grid";
+  host.style.gridTemplateColumns = "repeat(3, 1fr)";
+  host.style.gap = "6px";
+  function renderPalette() {
+    host.innerHTML = "";
+    STAMP_CATALOG.filter(a => a[2] === genreSel.value).forEach(a => {
+      const def = STAMP_BY_ID[a[0]];
+      const b = el("button", "small"); b.type = "button";
+      b.style.minWidth = "0"; b.style.minHeight = "64px"; b.style.padding = "4px 2px";
+      b.title = "スタンプを追加：" + def.name;
+      b.setAttribute("aria-label", "スタンプを追加：" + def.name);
+      const cv = document.createElement("canvas");
+      cv.width = 96; cv.height = 96;
+      cv.style.width = "44px"; cv.style.height = "44px"; cv.style.display = "block"; cv.style.margin = "0 auto";
+      const c2 = cv.getContext("2d");
+      c2.translate(48, 48);
+      drawStampArt(c2, def, 84);
+      b.appendChild(cv);
+      b.appendChild(el("div", null, def.name)).style.fontSize = "10px";
+      b.addEventListener("click", () => {
+        if (playing || exporting) return;
+        if (guardLocked("stamp")) return;
+        if (!clips.length && !titleOn) { showError("先にクリップを追加してください。スタンプはその位置に入ります。"); openPanel("clips"); return; }
+        if (stampItems.length >= LIMITS.stamps) { showError("スタンプは" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なスタンプを削除してください。"); return; }
+        const st = { id: nextStampId++, kind: def.id, start: clamp(currentT, 0, 600), dur: 3,
+          x: 0.5, y: 0.42, size: 16, angle: 0 };
+        stampItems.push(st);
+        selectedBand = { kind: "stamp", stampId: st.id };
+        renderStampList(); updateInfo(); drawFrame(currentT);
+        logMsg("スタンプを追加しました：" + def.name + "（" + fmt(st.start) + "から3秒、プレビューでドラッグ移動、右下ハンドルや2本指で大きさ・角度変更）");
+      });
+      host.appendChild(b);
+    });
+  }
+  genreSel.addEventListener("change", renderPalette);
+  renderPalette();
 })();
 // ---- テンプレート（一括スタイル） ----
 const TEMPLATES = [
@@ -4700,7 +5103,7 @@ function endPointer(ev) {
   const wasDragging = !!dragState || !!pinchState || !!rotateState;
   if ((stampDragState || stampPinchState) && activePointers.size <= 1) {
     const st = (stampDragState || stampPinchState).st;
-    logMsg("スタンプを変更しました：" + st.emoji + "（大きさ " + Math.round(st.size) +
+    logMsg("スタンプを変更しました：" + stampName(st) + "（大きさ " + Math.round(st.size) +
       " / 角度 " + Math.round(st.angle || 0) + "度）");
     stampDragState = null; stampPinchState = null;
     renderStampList();
@@ -5171,7 +5574,7 @@ function rangeWarnings() {
   };
   effectItems.forEach(x => { if (x.scope === "range") chk("画面効果「" + EFFECT_LABELS[x.type] + "」", x.start, x.dur); });
   sfxList.forEach(x => chk("効果音「" + x.name + "」", x.start, x.dur != null ? x.dur : (x.buffer ? x.buffer.duration : null)));
-  stampItems.forEach(x => chk("スタンプ" + x.emoji, x.start, x.dur));
+  stampItems.forEach(x => chk("スタンプ「" + stampName(x) + "」", x.start, x.dur));
   if (commonText.trim()) chk("共通文字", commonTextStart, commonTextDur);
   if (bgmBuffer) chk("BGM", bgmStart, bgmDur);
   return out;
@@ -5399,7 +5802,7 @@ function renderBandsImpl() {
   if (!stampItems.length) emptyTrack(stampTrack, "スタンプなし（タップで追加）", "stamp");
   stampTrack.style.height = Math.max(24, stampItems.length * 26) + "px";
   stampItems.forEach((st, stIdx) => {
-    const seg = el("div", "miniSeg effect absSeg", st.emoji + " スタンプ");
+    const seg = el("div", "miniSeg effect absSeg", stampName(st) + " スタンプ");
     seg.style.top = (stIdx * 26) + "px"; seg.style.height = "24px";
     seg.style.left = pct(st.start) + "%";
     seg.style.width = Math.max(3, pct(st.dur)) + "%";
@@ -6341,7 +6744,7 @@ function sanitizeState(st) {
     titleFont: enumOf(FONTS.map(f => f[0]), set.titleFont, "gothic"),
     stampItems: (Array.isArray(set.stampItems) ? set.stampItems.slice(0, LIMITS.stamps) : [])
       .filter(x => isObj(x)).map((x, i) => ({
-        id: i + 1, emoji: str(x.emoji, 8, "⭐"),
+        id: i + 1, kind: stampKindOf(x),
         start: numC(x.start, 0, 0, 600), dur: numC(x.dur, 3, 0.1, 600),
         x: numC(x.x, 0.5, 0, 1), y: numC(x.y, 0.42, 0, 1),
         size: numC(x.size, 16, 2, 60), angle: numC(x.angle, 0, -180, 180)
