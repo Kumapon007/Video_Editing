@@ -116,11 +116,19 @@
   input[type="range"].mini { height: 40px; flex: 1 1 80px; }
   .seg button.on { background: linear-gradient(90deg, #7b5cff, #00c2ff); border-color: transparent; color: #fff; }
   .info { font-size: 13px; color: #c9c9e4; margin-top: 8px; word-break: break-all; }
+  /* プレビューの余白：動画に含まれない範囲。斜線模様で動画部分と区別する */
+  #previewWrap { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0;
+    display: flex; padding: 12px; box-sizing: border-box; border-radius: 12px;
+    background: repeating-linear-gradient(45deg, #26263e 0 8px, #1a1a2c 8px 16px); }
   canvas#preview {
     touch-action: none; cursor: grab;
-    width: auto; height: auto; max-width: 100%; max-height: calc(100% - 54px); min-height: 0;
-    object-fit: contain; display: block; background: #000; border-radius: 12px; margin: auto;
+    width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0;
+    object-fit: contain; display: block; background: transparent; border-radius: 0; margin: auto;
   }
+  /* 完成品（動画）の範囲を示す赤色の極細点線。DOM表示なので書き出しには入らない。
+     プレビュー内では常に最前面（文字・スタンプ・飾り枠より前）。操作は素通し。 */
+  #previewFrameGuide { position: absolute; box-sizing: border-box; pointer-events: none;
+    border: 1px dotted #ff0000; z-index: 999; }
   #stage { order: 1; flex: none; display: flex; height: min(31dvh, 330px); margin-bottom: 8px; }
   #poolCard { padding: 10px; margin: 10px 0; display: flex; flex-direction: column; }
   #poolCard h2 { font-size: 13px; margin: 0 0 8px; }
@@ -412,7 +420,9 @@
     position: fixed; inset: 0; z-index: 100; margin: 0; border-radius: 0;
     background: #050510; padding: calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);
   }
-  #previewCard.expanded canvas#preview { flex: 1 1 auto; min-height: 0; }
+  #previewCard.expanded #previewWrap { flex: 1 1 auto; min-height: 0; padding: 16px; }
+  /* 拡大時は余白の内側いっぱいに表示（映像はcontainで中央、余りは斜線の余白が見える） */
+  #previewCard.expanded canvas#preview { width: 100%; height: 100%; }
   #previewCard.expanded #closeExpandBtn { display: inline-flex; }
   #previewCard.expanded #expandBtn { display: none; }
   #progressWrap { display: none; margin-top: 12px; }
@@ -551,7 +561,10 @@
 <div id="stage">
 <div class="card" id="previewCard">
   <h2>プレビュー</h2>
-  <canvas id="preview" width="720" height="1280" role="img" aria-label="動画プレビュー（文字やスタンプはドラッグで動かせます）"></canvas>
+  <div id="previewWrap">
+    <canvas id="preview" width="720" height="1280" role="img" aria-label="動画プレビュー（赤い点線の内側が動画の範囲で、外側の余白は動画に含まれません。文字やスタンプはドラッグで動かせます）"></canvas>
+    <div id="previewFrameGuide" aria-hidden="true"></div>
+  </div>
   <div id="seekRow">
     <button type="button" id="homeBtn" title="最初へ（再生位置を最初に戻す）" aria-label="最初へ">⏮</button>
     <button id="playBtn" type="button" title="再生／一時停止" aria-label="再生／一時停止">▶</button>
@@ -871,6 +884,7 @@
   <div class="panelHead"><h2>❓ 使い方ヘルプ・ログ</h2><span class="summary" id="sum-help"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="info" style="line-height:1.9">
   1. 「クリップ」で素材を取り込み、素材プールで選んで「＋ 追加」<br>
+  プレビューの赤い点線の内側が完成品（動画）の範囲です。点線の外側の斜線の余白は動画に含まれず、点線自体も書き出しには入りません<br>
   2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。<br>
   行：文字・効果・スタンプはそれぞれ別の行に表示されます。同じカテゴリで同じタイミングに重なる帯は、元の行の左端の「＋」でそのカテゴリの行を下に増やし（効果2、効果3…。＋は元の行についたままです）、帯を上下にドラッグして同じカテゴリの別の行へ分けてください（PCでは帯を選んでAlt＋↑↓でも行移動。行は表示のみで、プレビュー・書き出しの重なり順は変わりません）。追加した行の「×」でその行を消すと、中の帯は1つ下の行へ移ります（最後の行を消した場合は1つ上の行へ。帯自体は消えません）。クリップも元の行の「＋」で行を下に増やせて、クリップ2以降のクリップは本編の上に小さく重なって表示されます（番号が大きいほど前面。写真を動画の上に重ねる等）。重ねたクリップは横ドラッグで開始位置、プレビューでドラッグして位置、2本指／ホイールで大きさを変えられます。重ねた動画の音は各クリップの音量・ミュート・フェード設定どおりに重なり、切り替え効果は本編（1行目）だけに効きます（重ねクリップは短いフェードで出入りします）。全体ロック・行ロック中の帯は行移動できず、ロック中の行・ロック中の帯が移る行の削除もできません（空の行の追加はできます。移動先の行がロック中でも行移動できません）<br>赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したクリップ（無地背景含む）の直後の境目だけ個別に設定できます<br>
   3. 文字はプレビューでドラッグ移動、ピンチで大きさ、丸ハンドルで回転。改行できます<br>
@@ -1593,7 +1607,33 @@ function setCanvasResolution() {
     canvas.width = w; canvas.height = h;
     if (typeof clearPhotoCache === "function") clearPhotoCache();
   }
+  // 出力サイズ変更・拡大・書き出し前後でも赤い点線を表示中の映像へ合わせ直す
+  requestAnimationFrame(() => updatePreviewGuide());
 }
+// 完成品（動画）の範囲を示す赤い点線を、実際に表示されている映像の矩形へ合わせる。
+// object-fit: contain の余白（canvas要素内の上下左右）も考慮する。
+// DOM要素なので、canvasを録画する書き出しには点線も余白も入らない。
+function updatePreviewGuide() {
+  const wrap = $("previewWrap"), guide = $("previewFrameGuide");
+  if (!wrap || !guide) return;
+  const wr = wrap.getBoundingClientRect(), r = canvas.getBoundingClientRect();
+  if (!wr.width || !wr.height || !r.width || !r.height) return;
+  const scale = Math.min(r.width / outW, r.height / outH);
+  const w = outW * scale, h = outH * scale;
+  const left = r.left - wr.left + (r.width - w) / 2;
+  const top = r.top - wr.top + (r.height - h) / 2;
+  guide.style.left = left + "px";
+  guide.style.top = top + "px";
+  guide.style.width = w + "px";
+  guide.style.height = h + "px";
+}
+if (window.ResizeObserver) {
+  const guideRO = new ResizeObserver(() => updatePreviewGuide());
+  guideRO.observe($("previewWrap"));
+  guideRO.observe(canvas);
+}
+window.addEventListener("resize", updatePreviewGuide);
+window.addEventListener("orientationchange", () => setTimeout(updatePreviewGuide, 60));
 function secPer() { return secPerVal; }
 function titleDur() { return 0; } // 旧タイトル分は無地背景クリップ化済み（時刻計算の互換用に残す）
 function baseClips() { return clips.filter(c => rowOf(c.row, MAX_CLIP_ROWS) === 0); }
