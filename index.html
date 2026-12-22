@@ -669,7 +669,7 @@
   <div id="clipList"></div>
 </div></div>
 <div class="card" data-cat="text">
-  <div class="panelHead"><h2>4. 文字（共通／選択中のクリップ）</h2><span class="summary" id="sum-text"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>2. 文字（共通／選択中のクリップ）</h2><span class="summary" id="sum-text"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row seg" id="textTargetSeg">
     <button type="button" data-target="common" class="on">共通文字</button>
     <button type="button" data-target="clip">選択中のクリップ</button>
@@ -712,7 +712,7 @@
   <div id="textItemList"></div>
 </div></div>
 <div class="card" data-cat="bgm">
-  <div class="panelHead"><h2>9. BGM（任意）</h2><span class="summary" id="sum-bgm"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>7. BGM（任意）</h2><span class="summary" id="sum-bgm"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row">
     <label class="filebtn" for="bgmInput">🎵 BGMを選ぶ</label>
     <button id="clearBgm" type="button">外す</button>
@@ -741,7 +741,7 @@
   <div id="freeBgmList" data-lock-track="bgm"></div>
 </div></div>
 <div class="card" data-cat="sfx">
-  <div class="panelHead"><h2>10. 効果音（任意・複数可）</h2><span class="summary" id="sum-sfx"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>8. 効果音（任意・複数可）</h2><span class="summary" id="sum-sfx"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row">
     <label class="filebtn" for="sfxInput">🔊 効果音を追加</label>
   </div>
@@ -753,7 +753,7 @@
   <div id="freeSfxList" data-lock-track="sfx"></div>
 </div></div>
 <div class="card" data-cat="effect">
-  <div class="panelHead"><h2>7. 画面効果</h2><span class="summary" id="sum-effect"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>5. 画面効果</h2><span class="summary" id="sum-effect"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row seg" id="effectSeg"></div>
   <div class="row" style="margin-top:8px">
     <span>適用範囲</span>
@@ -773,7 +773,7 @@
   <div id="effectList"></div>
 </div></div>
 <div class="card" data-cat="trans">
-  <div class="panelHead"><h2>8. 切り替え効果</h2><span class="summary" id="sum-trans"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>6. 切り替え効果</h2><span class="summary" id="sum-trans"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row" style="margin-bottom:6px"><span>適用先</span></div>
   <div class="row seg" id="transTargetSeg">
     <button type="button" data-trans-target="bulk" class="on">一括適用</button>
@@ -789,7 +789,7 @@
   </div>
 </div></div>
 <div class="card" data-cat="size">
-  <div class="panelHead"><h2>11. サイズ・書き出し</h2><span class="summary" id="sum-size"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>9. サイズ・書き出し</h2><span class="summary" id="sum-size"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row">
     <select id="sizeSelect" style="flex:1; min-height:52px; font-size:16px">
       <optgroup label="標準">
@@ -836,7 +836,7 @@
   </div>
 </div></div>
 <div class="card" data-cat="stamp">
-  <div class="panelHead"><h2>5. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>3. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row" style="margin-top:8px"><label>ジャンル <select id="stampGenre" aria-label="スタンプのジャンル"></select></label></div>
   <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp" data-lock-row="0"></div>
   <div id="stampList"></div>
@@ -849,13 +849,9 @@
   <div id="groupList"></div>
 </div></div>
 <div class="card" data-cat="frame">
-  <div class="panelHead"><h2>6. 飾り枠</h2><span class="summary" id="sum-frame"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
+  <div class="panelHead"><h2>4. 飾り枠</h2><span class="summary" id="sum-frame"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row" id="framePalette" style="margin-top:8px" data-lock-track="frame" data-lock-row="0"></div>
   <div id="frameList"></div>
-</div></div>
-<div class="card" data-cat="template">
-  <div class="panelHead"><h2>2. テンプレート（一括スタイル）</h2><span class="summary" id="sum-template"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="row" style="margin-top:8px" id="templateList" data-lock-any="clip,effect,text"></div>
 </div></div>
 <div class="card" data-cat="help">
   <div class="panelHead"><h2>❓ 使い方ヘルプ・ログ</h2><span class="summary" id="sum-help"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
@@ -872,7 +868,7 @@
   6. 右上の「書き出し」を押すと案内が出ます。OKを押したら終わるまでそのままの画面で待ち（別アプリ・別タブへの切り替えや画面消灯で映像が欠けます）、終わったら「ダウンロード」または「共有／保存」で保存してください。保存前に閉じると完成ファイルは消えます。書き出しは動画と同じ時間がかかります<br>
   用語：素材プール＝取り込んだ写真・動画の置き場（まだ動画に入っていません）。帯＝タイムライン上の横長のブロック（位置＝開始、長さ＝表示時間）。境目＝クリップとクリップの間。<br>
   クリップの分割：分割したいクリップを選んで「複製」し、前半は長さを短く、後半は開始位置（トリム）を後ろにずらすと分割と同じ結果になります。<br>
-  7. ロック：クリップ・文字・効果・スタンプ・飾り枠の各行の左端に「全🔓」（そのカテゴリの全行をまとめてロック）と「行🔓」（その行だけをロック）があります。ロック中はその行の帯の移動・長さ変更・削除・行移動・設定変更（パネル・プレビュー含む）ができず、もとに戻すでもその行は変更されません。ロックしていない行は通常どおり編集できます。一括適用・テンプレートなど全体に効く操作は、行ロック中も止まります。効果音・BGMは従来どおり全体ロックのみです<br>
+  7. ロック：クリップ・文字・効果・スタンプ・飾り枠の各行の左端に「全🔓」（そのカテゴリの全行をまとめてロック）と「行🔓」（その行だけをロック）があります。ロック中はその行の帯の移動・長さ変更・削除・行移動・設定変更（パネル・プレビュー含む）ができず、もとに戻すでもその行は変更されません。ロックしていない行は通常どおり編集できます。一括適用など全体に効く操作は、行ロック中も止まります。効果音・BGMは従来どおり全体ロックのみです<br>
   8. 分割は、クリップを選んで再生バーを途中へ動かし、タイムライン上の「✂ 分割」を押します。切り抜きはクリップ設定の「拡大・左右・上下」か、プレビューをドラッグ／ピンチ／ホイールで調整できます。動画の速度はクリップ設定で0.25〜4倍に変えられます（音程はなるべく保ちます）。素材プールと帯は、クリック後に矢印キーで移動、Enterで選択・追加できます。<br>
   9. 「プロジェクト保存」で素材入りのファイルを保存し、「読み込み」で戻せます。自動保存はこのブラウザ内だけです。ただし自動保存は認証なしで次に開いた人に復元されるため、共有端末ではクリップ画面の「自動保存を消去する」を使ってください<br>
   10. 端末スペック判定：ブラウザから取得できるメモリ量（対応ブラウザのみ）・CPUコア数・画面サイズ・モバイル判定などから「低スペック／標準／高スペック」を判定し、低スペックでは素材・クリップ・効果音・画面効果・スタンプの上限、合計時間、音声の読み込み量、画面効果の同時表示数・粒子数を抑え、大きな書き出しサイズでは確認を出します。判定結果と制限値は下の「端末スペック判定」とログに表示されます。端末情報は外部へ送信されません<br>
@@ -890,8 +886,6 @@
   <div class="info">自動保存の消去後は、再読み込みするまで自動保存しません（今の編集は画面に残ります）。</div>
   <div class="info">切り替えは一括適用後も、クリップ設定で境目ごとに個別変更できます（個別が優先）。</div>
   <div class="info">余白背景の初期値は色です（劣化した同じ画像が残像のように見えないため）。ぼかしにしたいときだけ選んでください。一括適用後も、クリップ設定で個別に変えられます。</div>
-  <h4 style="margin:10px 0 4px;color:#9fd8ff">テンプレート</h4>
-  <div class="info">切り替え・フィルター・写真の動き・画面効果・文字フォントをまとめて適用します（素材と文字はそのまま）。適用後も個別に変更でき、もとに戻すで取り消せます。</div>
   <h4 style="margin:10px 0 4px;color:#9fd8ff">文字</h4>
   <div class="info">フォントは端末標準のものから選びます。端末に無いフォントは近い書体で代替表示されます。</div>
   <div class="info">文字帯をドラッグしても開始位置、右端ドラッグで長さを変えられます。選択中のクリップが変わると、入力欄もそのクリップの文字に切り替わります。<br><b>重なり順：文字は常に最前面</b>で、スタンプ・飾り枠・画面効果より前に表示されます（スタンプの上に文字を重ねられます）。スタンプ同士の順序は「スタンプ」画面の各スタンプにある「↑ 前面へ」「↓ 後面へ」で変えられます。</div>
@@ -921,7 +915,7 @@
   <div id="log"></div>
 </div></div>
 </main>
-<nav id="bottomMenu"><button type="button" data-open="clips"><span class="ic">🎞</span>クリップ</button><button type="button" data-open="template"><span class="ic">🧩</span>テンプレート</button><button type="button" data-open="text"><span class="ic">T</span>文字</button><button type="button" data-open="stamp"><span class="ic">★</span>スタンプ</button><button type="button" data-open="group"><span class="ic">🔗</span>グループ</button><button type="button" data-open="frame"><span class="ic">🖼</span>飾り枠</button><button type="button" data-open="effect"><span class="ic">✨</span>画面効果</button><button type="button" data-open="trans"><span class="ic">🔀</span>切り替え</button><button type="button" data-open="bgm"><span class="ic">🎵</span>BGM</button><button type="button" data-open="sfx"><span class="ic">🔊</span>効果音</button><button type="button" data-open="size"><span class="ic">📐</span>サイズ・書き出し</button><button type="button" data-open="help"><span class="ic">❓</span>ヘルプ・ログ</button></nav>
+<nav id="bottomMenu"><button type="button" data-open="clips"><span class="ic">🎞</span>クリップ</button><button type="button" data-open="text"><span class="ic">T</span>文字</button><button type="button" data-open="stamp"><span class="ic">★</span>スタンプ</button><button type="button" data-open="group"><span class="ic">🔗</span>グループ</button><button type="button" data-open="frame"><span class="ic">🖼</span>飾り枠</button><button type="button" data-open="effect"><span class="ic">✨</span>画面効果</button><button type="button" data-open="trans"><span class="ic">🔀</span>切り替え</button><button type="button" data-open="bgm"><span class="ic">🎵</span>BGM</button><button type="button" data-open="sfx"><span class="ic">🔊</span>効果音</button><button type="button" data-open="size"><span class="ic">📐</span>サイズ・書き出し</button><button type="button" data-open="help"><span class="ic">❓</span>ヘルプ・ログ</button></nav>
 
 <script>
 "use strict";
@@ -1228,15 +1222,11 @@ function guardLocked(key) { if (isTrackLocked(key)) { notifyLocked(key); return 
 function guardRowLocked(key, row) {
   if (isRowLocked(key, row)) { notifyLocked(key, row); return true; } return false;
 }
-// 一括適用・テンプレートなど全体に効く操作用（行ロックが1つでもあれば止める）
+// 一括適用など全体に効く操作用（行ロックが1つでもあれば止める）
 function guardAnyLock(key) {
   if (isTrackLocked(key)) { notifyLocked(key); return true; }
   const r = firstLockedRow(key);
   if (r >= 0) { notifyLocked(key, r); return true; }
-  return false;
-}
-function guardLockedAny(keys) {
-  for (const k of keys) if (guardAnyLock(k)) return true;
   return false;
 }
 function anyLocked(keys) { return keys.some(k => hasAnyLock(k)); }
@@ -1483,7 +1473,7 @@ function toggleTrackLock(key) { // 全体ロック
   if (exporting) return;
   lockedTracks[key] = !lockedTracks[key];
   let lm = lockedTracks[key]
-    ? "🔒 「" + TRACK_LABELS[key] + "」全体をロックしました（全行の帯・パネル・プレビュー・テンプレート・もとに戻すでも変更できません）"
+    ? "🔒 「" + TRACK_LABELS[key] + "」全体をロックしました（全行の帯・パネル・プレビュー・もとに戻すでも変更できません）"
     : "🔓 「" + TRACK_LABELS[key] + "」全体のロックを解除しました";
   if (!lockedTracks[key] && firstLockedRow(key) >= 0)
     lm += "（行ロック中の行はそのままロックされています）";
@@ -5590,63 +5580,6 @@ let renderFramePaletteOnce = null;
     applyLockUI();
   };
 })();
-// ---- テンプレート（一括スタイル） ----
-const TEMPLATES = [
-  { id: "memory", name: "💭 思い出", trans: "crossfade", transSec: 0.8, filter: "soft", motion: "zoomin", effect: "sparkle", font: "maru" },
-  { id: "genki", name: "🎉 元気", trans: "slide", transSec: 0.5, filter: "vivid", motion: "panright", effect: "confetti", font: "pop" },
-  { id: "movie", name: "🎬 映画風", trans: "black", transSec: 1.0, filter: "sepia", motion: "zoomout", effect: null, font: "mincho" },
-  { id: "sakura", name: "🌸 さくら", trans: "circle", transSec: 0.8, filter: "bright", motion: "panleft", effect: "sakura", font: "maru" },
-  { id: "simple", name: "⬜ シンプル", trans: "none", transSec: 0.8, filter: "none", motion: "none", effect: null, font: "gothic" }
-];
-(function initTemplates() {
-  const host = $("templateList");
-  TEMPLATES.forEach(tpl => {
-    const b = el("button", null, tpl.name); b.type = "button";
-    b.addEventListener("click", () => {
-      if (playing || exporting) return;
-      if (guardLockedAny(["clip", "effect", "text"])) return;
-      // 画面効果の置き換えでグループが解けるとスタンプの時間も変わるため、
-      // 効果を含むグループがあるときはスタンプのロックも守る
-      const lockedStampMember = groups
-        .filter(gr => gr.members.some(k => memberTrack(k) === "effect"))
-        .flatMap(gr => gr.members)
-        .find(k => memberTrack(k) === "stamp" && memberLocked(k));
-      if (lockedStampMember) {
-        notifyLocked("stamp", memberRow(lockedStampMember)); return;
-      }
-      if (effectItems.length && !confirm("テンプレートを適用すると、今の画面効果は置き換わります。続けますか？（もとに戻すで取り消せます）")) return;
-      { const savedType = transType, savedSec = bulkTransSecVal;
-        const savedIn = clips.map(c => [c.transInType, c.transInSec]);
-        transType = tpl.trans; bulkTransSecVal = tpl.transSec;
-        clips.forEach(c => { c.transInType = null; c.transInSec = null; });
-        const over = totalSec() > LIMITS.totalDurSec + 0.001;
-        transType = savedType; bulkTransSecVal = savedSec;
-        clips.forEach((c, i) => { c.transInType = savedIn[i][0]; c.transInSec = savedIn[i][1]; });
-        if (over) { warnTotalDur(); return; } }
-      transType = tpl.trans; bulkTransSecVal = tpl.transSec;
-      bulkFilterVal = tpl.filter; bulkMotionVal = tpl.motion;
-      $("bulkFilter").value = tpl.filter; $("bulkMotion").value = tpl.motion;
-      $("bulkTransType").value = tpl.trans; $("bulkTransSecInput").value = tpl.transSec;
-      $("transSec").value = tpl.transSec;
-      document.querySelectorAll("#transSeg button").forEach(x =>
-        x.classList.toggle("on", x.dataset.trans === tpl.trans));
-      clips.forEach(c => {
-        c.transInType = null; c.transInSec = null;
-        if (c.type !== "black") c.filter = tpl.filter;
-        if (c.type === "photo") c.motion = tpl.motion;
-        c.textFont = tpl.font;
-      });
-      commonTextFont = tpl.font;
-      effectItems = tpl.effect
-        ? [{ id: nextEffectId++, type: tpl.effect, scope: "all", clipId: null, start: 0, dur: 3 }]
-        : [];
-      renderEffectList(); renderClipList(); renderGroupList(); syncTextMenu(); updateInfo(); drawFrame(currentT);
-      logMsg("テンプレートを適用しました：" + tpl.name + "（もとに戻すで取り消せます）");
-      showToast("テンプレート「" + tpl.name + "」を適用しました（もとに戻すで取り消せます）", true);
-    });
-    host.appendChild(b);
-  });
-})();
 // ---- 音量バランス ----
 $("clipVolMaster").addEventListener("input", (ev) => {
   if (guardAnyLock("clip")) { ev.target.value = Math.round(clipVolMaster * 100); return; }
@@ -7131,7 +7064,6 @@ function updateSummaries() {
   set("stamp", stampItems.filter(x => !isFrameKind(x.kind)).length ? stampItems.filter(x => !isFrameKind(x.kind)).length + "個" : "なし");
   set("frame", stampItems.filter(x => isFrameKind(x.kind)).length ? stampItems.filter(x => isFrameKind(x.kind)).length + "個" : "なし");
   set("group", groups.length ? groups.length + "グループ" : "なし");
-  set("template", "5種");
   set("help", "使い方");
   set("export", exporting ? "書き出し中…" : "約" + fmt(totalSec()));
 }
