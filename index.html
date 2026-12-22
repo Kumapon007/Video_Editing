@@ -655,14 +655,14 @@
   <div class="row" style="margin-top:6px">
     <span>背景一括</span>
     <select id="bulkBgMode">
-      <option value="blur" selected>ぼかし</option>
-      <option value="color">色</option>
+      <option value="color" selected>色</option>
+      <option value="blur">ぼかし</option>
     </select>
     <span class="swatches" id="bulkBgPalette"></span>
     <input type="color" id="bulkBgColor" value="#101024" title="背景の自由色">
     <button id="applyBulkBg" type="button" class="small">全クリップに適用</button>
   </div>
-  <div class="info">余白背景は一括適用後も、クリップ設定で個別に変えられます。</div>
+  <div class="info">余白背景の初期値は色です（劣化した同じ画像が残像のように見えないため）。ぼかしにしたいときだけ選んでください。一括適用後も、クリップ設定で個別に変えられます。</div>
   <div class="info" id="filterNote" style="display:none;color:#ffd479"></div>
   <div class="info textLockNotice" style="display:none;color:#ffd479"><span class="textLockNoticeText">🔒 文字がロック中のため、文字入力ができません（クリップのロックとは別です）。</span><button type="button" class="small textLockUnlockBtn" data-lock-exempt="1">文字ロックを解除</button></div>
   <div id="clipList"></div>
@@ -788,7 +788,7 @@
     <span>秒</span>
     <button type="button" id="transClearIndividual" class="small" style="display:none">この境目を一括に戻す</button>
   </div>
-  <div class="info">初期値は「一括適用」です。一括は全ての境目（クリップ→無地背景、無地背景→クリップ等）の基準になり、個別設定した境目は個別が優先されます。「選択クリップの後」を選ぶと、タイムラインやクリップ一覧で選択したクリップ（無地背景含む）の直後の境目だけを個別に設定できます。個別も含めて全部そろえたいときは、クリップ設定の「切り替え一括」で適用してください。</div>
+  <div class="info">初期値は「一括適用」です。一括は全ての境目（クリップ→無地背景、無地背景→クリップ等）の基準になり、個別設定した境目は個別が優先されます。「選択クリップの後」を選ぶと、タイムラインやクリップ一覧で選択したクリップ（無地背景含む）の直後の境目だけを個別に設定できます。個別も含めて全部そろえたいときは、クリップ設定の「切り替え一括」で適用してください。切り替え効果が載るのはクリップだけで、文字・スタンプ・飾り枠・画面効果は即表示されます。</div>
 </div></div>
 <div class="card" data-cat="size">
   <div class="panelHead"><h2>11. サイズ・書き出し</h2><span class="summary" id="sum-size"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
@@ -949,7 +949,7 @@ function fontCss(id, size) {
 }
 let bgmStart = 0, bgmDur = null; // null=最後まで
 let bgmFadeIn = 0, bgmFadeOut = 0;
-let bulkBgMode = "blur", bulkBgColor = "#101024";
+let bulkBgMode = "color", bulkBgColor = "#101024";
 const BG_PALETTE = ["#000000","#ffffff","#101024","#1b1b38","#7b5cff","#00c2ff","#ff6b9d","#ffd479","#7be0a3","#ff4757","#8b5a2b","#808080"];
 let bulkFilterVal = "none", bulkMotionVal = "none", bulkTransSecVal = 0.8;
 let secPerVal = 3;
@@ -2005,22 +2005,32 @@ function setExportingUI(on) {
 const blurTiny = document.createElement("canvas");
 blurTiny.width = 32; blurTiny.height = 32;
 function fitDraw(g, src, sw, sh, dx, W, H, clip) {
-  // 余白背景（ぼかし cover・小canvas拡大方式でiOS Safariでも有効／単色）＋本体（contain）
+  // 余白背景（初期値は単色。ぼかしは明示選択時だけ、本体の外の余白部分に限る）＋本体（contain）
+  // ぼかしを全面に敷くと、本体の透過部分や四辺から劣化した同じ画像が
+  // 残像のように見えるため、本体の矩形の内側には絶対に描かない。
   W = W || outW; H = H || outH;
-  const bgMode = clip && clip.bgMode === "color" ? "color" : "blur";
+  const bgMode = clip && clip.bgMode === "blur" ? "blur" : "color";
   const filter = clip && ctxFilterSupported && clip.filter && clip.filter !== "none"
     ? filterCss(clip.filter) : null;
+  const zoom = clip ? clamp(num(clip.cropZoom, 1), 1, 4) : 1;
+  const fitScale = Math.min(W / sw, H / sh) * zoom;
+  const fw = sw * fitScale, fh = sh * fitScale;
+  const ox = clip ? clamp(num(clip.cropX, 0), -1, 1) * W * 0.45 : 0;
+  const oy = clip ? clamp(num(clip.cropY, 0), -1, 1) * H * 0.45 : 0;
+  const fx = dx + (W - fw) / 2 + ox, fy = (H - fh) / 2 + oy;
   g.save();
   g.beginPath(); g.rect(dx, 0, W, H); g.clip();
-  if (bgMode === "color") {
-    // 背景色にはフィルターをかけない（選んだ色そのまま）
-    g.fillStyle = (clip && clip.bgColor) || "#101024"; g.fillRect(dx, 0, W, H);
-    if (filter) { try { g.filter = filter; } catch (e) {} }
-  } else {
-    g.fillStyle = "#101024"; g.fillRect(dx, 0, W, H);
+  // 背景色にはフィルターをかけない（選んだ色そのまま）
+  g.fillStyle = (clip && clip.bgColor) || "#101024"; g.fillRect(dx, 0, W, H);
+  if (bgMode === "blur" &&
+      (fx > dx + 0.5 || fy > 0.5 || fx + fw < dx + W - 0.5 || fy + fh < H - 0.5)) {
+    g.save();
+    g.beginPath(); g.rect(dx, 0, W, H); g.rect(fx, fy, fw, fh);
+    g.clip("evenodd"); // 本体の外（余白）だけにぼかしを描く
     if (filter) { try { g.filter = filter; } catch (e) {} }
     try {
       const tg = blurTiny.getContext("2d");
+      tg.clearRect(0, 0, 32, 32); // 前の画像が透過部分から残らないように消す
       const cs = Math.max(32 / sw, 32 / sh);
       tg.imageSmoothingEnabled = true;
       tg.drawImage(src, (32 - sw * cs) / 2, (32 - sh * cs) / 2, sw * cs, sh * cs);
@@ -2028,19 +2038,16 @@ function fitDraw(g, src, sw, sh, dx, W, H, clip) {
       const m = Math.max(W, H) * 0.06;
       g.drawImage(blurTiny, dx - m, -m, W + m * 2, H + m * 2);
       try { g.filter = "none"; } catch (e) {}
-      g.fillStyle = "rgba(0,0,0,0.38)"; g.fillRect(dx, 0, W, H); // 暗幕
-      if (filter) { try { g.filter = filter; } catch (e) {} }
+      g.fillStyle = "rgba(0,0,0,0.38)"; g.fillRect(dx, 0, W, H); // 暗幕（余白のみ）
     } catch (e) {}
+    g.restore();
   }
-  const zoom = clip ? clamp(num(clip.cropZoom, 1), 1, 4) : 1;
-  const fitScale = Math.min(W / sw, H / sh) * zoom;
-  const fw = sw * fitScale, fh = sh * fitScale;
-  const ox = clip ? clamp(num(clip.cropX, 0), -1, 1) * W * 0.45 : 0;
-  const oy = clip ? clamp(num(clip.cropY, 0), -1, 1) * H * 0.45 : 0;
-  g.drawImage(src, dx + (W - fw) / 2 + ox, (H - fh) / 2 + oy, fw, fh);
+  if (filter) { try { g.filter = filter; } catch (e) {} }
+  g.drawImage(src, fx, fy, fw, fh);
   try { g.filter = "none"; } catch (e) {}
   g.restore();
 }
+
 function applyPixelFilter(cv, name) {
   // ctx.filter非対応ブラウザ向けの近似焼き込み
   const P = {
@@ -2078,7 +2085,7 @@ function applyPixelFilter(cv, name) {
 }
 function photoCanvas(clip) {
   const W = Math.max(2, Math.round(outW * renderScale)), H = Math.max(2, Math.round(outH * renderScale));
-  const key = clip.assetId + "|" + (clip.filter || "none") + "|" + (clip.bgMode || "blur") +
+  const key = clip.assetId + "|" + (clip.filter || "none") + "|" + (clip.bgMode || "color") +
     "|" + (clip.bgColor || "") + "|" + (clip.cropZoom || 1) + "," + (clip.cropX || 0) + "," + (clip.cropY || 0) + "|" + W + "x" + H;
   let bc = photoCache.get(key);
   if (bc) { photoCache.delete(key); photoCache.set(key, bc); return bc; } // LRU touch
@@ -2088,13 +2095,17 @@ function photoCanvas(clip) {
   fitDraw(g, clip.img, clip.img.naturalWidth, clip.img.naturalHeight, 0, W, H, clip);
   if (!ctxFilterSupported && clip.filter && clip.filter !== "none") {
     applyPixelFilter(bc, clip.filter);
-    if (clip.bgMode === "color") {
-      // 近似フィルターで色が変わった余白を、選んだ背景色に戻す
+    if (clip.bgMode !== "blur") {
+      // 近似フィルターで色が変わった余白を、選んだ背景色に戻す（本体の外だけ）
       const iw = clip.img.naturalWidth, ih = clip.img.naturalHeight;
-      const fs = Math.min(W / iw, H / ih), fw = iw * fs, fh = ih * fs;
-      g.fillStyle = clip.bgColor || "#101024";
-      g.fillRect(0, 0, W, (H - fh) / 2); g.fillRect(0, (H + fh) / 2, W, (H - fh) / 2);
-      g.fillRect(0, 0, (W - fw) / 2, H); g.fillRect((W + fw) / 2, 0, (W - fw) / 2, H);
+      const fs = Math.min(W / iw, H / ih) * clamp(num(clip.cropZoom, 1), 1, 4);
+      const fw = iw * fs, fh = ih * fs;
+      const fx = (W - fw) / 2 + clamp(num(clip.cropX, 0), -1, 1) * W * 0.45;
+      const fy = (H - fh) / 2 + clamp(num(clip.cropY, 0), -1, 1) * H * 0.45;
+      g.save();
+      g.beginPath(); g.rect(0, 0, W, H); g.rect(fx, fy, fw, fh); g.clip("evenodd");
+      g.fillStyle = clip.bgColor || "#101024"; g.fillRect(0, 0, W, H);
+      g.restore();
     }
   }
   photoCache.set(key, bc);
@@ -2145,7 +2156,7 @@ function drawClip(clip, alpha, dx, local, opts) {
   } else {
     const v = clip.video;
     if (v && v.videoWidth && v.readyState >= 2) fitDraw(ctx, v, v.videoWidth, v.videoHeight, dx, outW, outH, clip);
-    else { ctx.fillStyle = clip.bgMode === "color" ? (clip.bgColor || "#101024") : "#101024"; ctx.fillRect(dx, 0, outW, outH); }
+    else { ctx.fillStyle = clip.bgColor || "#101024"; ctx.fillRect(dx, 0, outW, outH); }
   }
   ctx.restore();
 }
@@ -2455,12 +2466,10 @@ function drawStamps(tAbs) {
   // プレビューと書き出しは同じ drawFrame 経路なので同じ位置・大きさになる。
   active.filter(st => isFrameKind(st.kind)).forEach(st => {
     const tm = timingOf(st);
-    const local = tAbs - tm.start;
-    const fade = Math.min(1, local / 0.25, Math.max(0, (tm.dur - local) / 0.25));
     const size = outW * (st.size / 100);
     const x = st.x * outW, y = st.y * outH;
     ctx.save();
-    ctx.globalAlpha = clamp(fade, 0, 1);
+    ctx.globalAlpha = 1; // 飾り枠は切り替え効果なし・即表示
     ctx.translate(x, y);
     ctx.rotate((st.angle || 0) * Math.PI / 180);
     drawStampArt(ctx, stampDef(st.kind), size);
@@ -2488,12 +2497,10 @@ function drawStamps(tAbs) {
   });
   active.filter(st => !isFrameKind(st.kind)).forEach(st => {
     const tm = timingOf(st);
-    const local = tAbs - tm.start;
-    const fade = Math.min(1, local / 0.25, Math.max(0, (tm.dur - local) / 0.25));
     const size = outW * (st.size / 100);
     const x = st.x * outW, y = st.y * outH;
     ctx.save();
-    ctx.globalAlpha = clamp(fade, 0, 1);
+    ctx.globalAlpha = 1; // スタンプは切り替え効果なし・即表示
     ctx.translate(x, y);
     ctx.rotate((st.angle || 0) * Math.PI / 180);
     drawStampArt(ctx, stampDef(st.kind), size);
@@ -3106,10 +3113,10 @@ function renderClipList() {
     }
     if (c.type !== "black") {
       const bgModeIn = el("select");
-      [["blur", "ぼかし"], ["color", "色"]].forEach(([v, label]) => {
+      [["color", "色"], ["blur", "ぼかし"]].forEach(([v, label]) => {
         const o = el("option", null, label); o.value = v; bgModeIn.appendChild(o);
       });
-      bgModeIn.value = c.bgMode === "color" ? "color" : "blur";
+      bgModeIn.value = c.bgMode === "blur" ? "blur" : "color";
       const bgColorIn = el("input", "mini"); bgColorIn.type = "color";
       bgColorIn.value = c.bgColor || "#101024"; bgColorIn.title = "余白背景の自由色";
       const applyBg = () => { if (!playing) drawFrame(currentT); scheduleSave(); };
@@ -8624,7 +8631,7 @@ function collectState() {
       textStart: c.textStart || 0, textDur: c.textDur, textRow: rowOf(c.textRow),
       row: rowOf(c.row, MAX_CLIP_ROWS), start: c.start || 0,
       pipX: c.pipX, pipY: c.pipY, pipScale: c.pipScale,
-      bgMode: c.bgMode || "blur", fadeIn: c.fadeIn || 0, fadeOut: c.fadeOut || 0,
+      bgMode: c.bgMode || "color", fadeIn: c.fadeIn || 0, fadeOut: c.fadeOut || 0,
       speed: c.speed || 1, cropZoom: c.cropZoom || 1, cropX: c.cropX || 0, cropY: c.cropY || 0,
       textFont: c.textFont || "gothic"
     })),
@@ -8644,7 +8651,7 @@ function collectState() {
       commonTextAngle,
       commonTextStart, commonTextDur, commonTextAbsolute, bgmStart, bgmDur, bgmFadeIn, bgmFadeOut,
       textRowCount, effectRowCount, stampRowCount, clipRowCount, commonTextRow,
-      bulkBgMode, bulkBgColor,
+      bulkBgMode, bulkBgColor, bgModeMigrated: true,
       size: val("sizeSelect"), commonTextX, commonTextY,
       selectedAssetId, tlViewSec, tlHeightPx, panelWidthPx,
       lockedTracks: { ...lockedTracks },
@@ -8667,6 +8674,10 @@ function sanitizeState(st) {
   };
   const color = (v, def) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : def;
   const enumOf = (list, v, def) => list.indexOf(v) >= 0 ? v : def;
+  // 旧保存データは余白背景の初期値が「ぼかし」で、劣化した同じ画像が
+  // 残像のように見えた。新形式（bgModeMigrated）で明示選択したぼかしだけ残し、
+  // 旧データは一度だけ単色へ寄せる。
+  const bgModeMigrated = st.settings.bgModeMigrated === true;
   const FILTER_V = FILTERS.map(f => f[0]), MOTION_V = MOTIONS.map(m => m[0]),
         ANIM_V = TEXT_ANIMS.map(a => a[0]), TRANS_V = TRANS_TYPES.map(t => t[0]);
   // 旧タイトル画面（titleOn）は先頭の無地背景クリップ＋文字へ変換する。
@@ -8792,7 +8803,7 @@ function sanitizeState(st) {
       start: numC(c.start, 0, 0, 600),
       pipX: numC(c.pipX, 0.72, 0, 1), pipY: numC(c.pipY, 0.26, 0, 1),
       pipScale: numC(c.pipScale, 0.42, 0.12, 1),
-      bgMode: enumOf(["blur", "color"], c.bgMode, "blur"),
+      bgMode: bgModeMigrated ? enumOf(["blur", "color"], c.bgMode, "color") : "color",
       textFont: enumOf(FONTS.map(f => f[0]), c.textFont, "gothic"),
       fadeIn: numC(c.fadeIn, 0, 0, 30), fadeOut: numC(c.fadeOut, 0, 0, 30),
       speed: numC(c.speed, 1, 0.25, 4), cropZoom: numC(c.cropZoom, 1, 1, 4),
@@ -8962,7 +8973,8 @@ function sanitizeState(st) {
     bgmDur: set.bgmDur == null ? null : numC(set.bgmDur, 3, 0.1, 600),
     bgmFadeIn: numC(set.bgmFadeIn, 0, 0, 30),
     bgmFadeOut: numC(set.bgmFadeOut, 0, 0, 30),
-    bulkBgMode: enumOf(["blur", "color"], set.bulkBgMode, "blur"),
+    bulkBgMode: bgModeMigrated ? enumOf(["blur", "color"], set.bulkBgMode, "color") : "color",
+    bgModeMigrated: true,
     bulkBgColor: color(set.bulkBgColor, "#101024"),
     titleTextAngle: numC(set.titleTextAngle, 0, -180, 180),
     size: sizeOptions.indexOf(set.size) >= 0 ? set.size : "720x1280",
@@ -9146,7 +9158,7 @@ async function restoreProject() {
     bgmDur = set.bgmDur;
     bgmFadeIn = set.bgmFadeIn || 0;
     bgmFadeOut = set.bgmFadeOut || 0;
-    bulkBgMode = set.bulkBgMode || "blur";
+    bulkBgMode = set.bulkBgMode || "color";
     bulkBgColor = set.bulkBgColor || "#101024";
     $("bulkBgMode").value = bulkBgMode;
     $("bulkBgColor").value = bulkBgColor;
