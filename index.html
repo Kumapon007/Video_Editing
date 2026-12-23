@@ -166,8 +166,10 @@
   #bands img, #bands video { -webkit-user-drag: none; user-select: none; }
   #bandsInner { position: relative; }
   .bandRow { display: flex; gap: 3px; margin-top: 5px; align-items: stretch; }
+  /* 左ラベル内は右揃え：名前の長さによらず、ロック・＋／×ボタンの右端を
+     0秒地点（帯の開始位置）のすぐ左にそろえる */
   .bandLabel { flex: none; width: 152px; font-size: 9.5px; white-space: nowrap; color: #9fd8ff;
-    display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 2px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 0;
     position: sticky; left: 0; z-index: 6; background: #1e1e3d; border-radius: 6px; }
   .bandLabel.locked { background: #3a2b12; color: #ffd479; }
   .bandLabel.globalLocked { background: #4a2412; color: #ffb37a; }
