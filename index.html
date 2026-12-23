@@ -843,7 +843,7 @@
 <div class="card" data-cat="stamp">
   <div class="panelHead"><h2>3. スタンプ</h2><span class="summary" id="sum-stamp"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="row" style="margin-top:8px"><label>ジャンル <select id="stampGenre" aria-label="スタンプのジャンル"></select></label></div>
-  <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp" data-lock-row="0"></div>
+  <div class="row" id="stampPalette" style="margin-top:8px" data-lock-track="stamp" data-lock-add="1"></div>
   <div id="stampList"></div>
 </div></div>
 <div class="card" data-cat="group">
@@ -855,7 +855,7 @@
 </div></div>
 <div class="card" data-cat="frame">
   <div class="panelHead"><h2>4. 飾り枠</h2><span class="summary" id="sum-frame"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
-  <div class="row" id="framePalette" style="margin-top:8px" data-lock-track="frame" data-lock-row="0"></div>
+  <div class="row" id="framePalette" style="margin-top:8px" data-lock-track="frame" data-lock-add="1"></div>
   <div id="frameList"></div>
 </div></div>
 <div class="card" data-cat="help">
@@ -873,7 +873,7 @@
   6. 右上の「書き出し」を押すと案内が出ます。OKを押したら終わるまでそのままの画面で待ち（別アプリ・別タブへの切り替えや画面消灯で映像が欠けます）、終わったら「ダウンロード」または「共有／保存」で保存してください。保存前に閉じると完成ファイルは消えます。書き出しは動画と同じ時間がかかります<br>
   用語：素材プール＝取り込んだ写真・動画の置き場（まだ動画に入っていません）。帯＝タイムライン上の横長のブロック（位置＝開始、長さ＝表示時間）。境目＝クリップとクリップの間。<br>
   クリップの分割：分割したいクリップを選んで「複製」し、前半は長さを短く、後半は開始位置（トリム）を後ろにずらすと分割と同じ結果になります。<br>
-  7. ロック：クリップ・文字・効果・スタンプ・飾り枠の各行の左端に「全🔓」（そのカテゴリの全行をまとめてロック）と「行🔓」（その行だけをロック）があります。ロック中はその行の帯の移動・長さ変更・削除・行移動・設定変更（パネル・プレビュー含む）ができず、もとに戻すでもその行は変更されません。ロックしていない行は通常どおり編集できます。一括適用など全体に効く操作は、行ロック中も止まります。効果音・BGMは従来どおり全体ロックのみです<br>
+  7. ロック：クリップ・文字・効果・スタンプ・飾り枠の各行の左端に「全🔓」（そのカテゴリの全行をまとめてロック）と「行🔓」（その行だけをロック）があります。ロック中はその行の帯の移動・長さ変更・削除・行移動・設定変更（パネル・プレビュー含む）ができず、もとに戻すでもその行は変更されません。ロックしていない行は通常どおり編集できます。全体ロック中はそのカテゴリへ追加できませんが、行ロックだけの場合は、ロックしていない行があれば追加でき、新しい帯はロックしていない行に入ります。一括適用など全体に効く操作は、行ロック中も止まります。効果音・BGMは従来どおり全体ロックのみです<br>
   8. 分割は、クリップを選んで再生バーを途中へ動かし、タイムライン上の「✂ 分割」を押します。切り抜きはクリップ設定の「拡大・左右・上下」か、プレビューをドラッグ／ピンチ／ホイールで調整できます。動画の速度はクリップ設定で0.25〜4倍に変えられます（音程はなるべく保ちます）。素材プールと帯は、クリック後に矢印キーで移動、Enterで選択・追加できます。<br>
   9. 「プロジェクト保存」で素材入りのファイルを保存し、「読み込み」で戻せます。自動保存はこのブラウザ内だけです。ただし自動保存は認証なしで次に開いた人に復元されるため、共有端末ではクリップ画面の「自動保存を消去する」を使ってください<br>
   10. 端末スペック判定：ブラウザから取得できるメモリ量（対応ブラウザのみ）・CPUコア数・画面サイズ・モバイル判定などから「低スペック／標準／高スペック」を判定し、低スペックでは素材・クリップ・効果音・画面効果・スタンプの上限、合計時間、音声の読み込み量、画面効果の同時表示数・粒子数を抑え、大きな書き出しサイズでは確認を出します。判定結果と制限値は下の「端末スペック判定」とログに表示されます。端末情報は外部へ送信されません<br>
@@ -1208,6 +1208,25 @@ function firstLockedRow(key) {
   return -1;
 }
 function hasAnyLock(key) { return isTrackLocked(key) || firstLockedRow(key) >= 0; }
+function rowCountForLockKey(key) {
+  return key === "clip" ? clipRowCount : overlayRowCountOf(key);
+}
+// 新規追加の入る行。全体ロック中、または既存の全行がロック中なら -1。
+// 行ロックだけなら、最初の未ロック行へ入れる（元の行がロック中でも追加できる）。
+function firstUnlockedRow(key) {
+  if (ROW_LOCK_KEYS.indexOf(key) < 0 || isTrackLocked(key)) return -1;
+  const count = Math.max(1, rowCountForLockKey(key) || 1);
+  for (let r = 0; r < count; r++) if (!isOnlyRowLocked(key, r)) return r;
+  return -1;
+}
+function canAddToCategory(key) { return firstUnlockedRow(key) >= 0; }
+// 追加先の行を返す。追加できない場合は画面に警告を出さずログだけ残して -1。
+function guardAddLocked(key) {
+  const row = firstUnlockedRow(key);
+  if (row >= 0) return row;
+  notifyLocked(key, isTrackLocked(key) ? null : 0);
+  return -1;
+}
 function trackKeyForBandKind(kind) { return (kind === "common" || kind === "text" || kind === "freetext") ? "text" : kind; }
 function lockRowLabel(key, row) {
   return "「" + (TRACK_LABELS[key] || key) + (row > 0 ? (row + 1) : "") + "」行";
@@ -1443,14 +1462,17 @@ function moveClipToRow(c, newRow) {
   return true;
 }
 // ロック中の行に属する入力をまとめて無効化する（data-lock-track の箱単位。
-// data-lock-row があればその行だけ、無ければ全体に効く操作として扱う）
+// data-lock-row があればその行だけ、data-lock-add は新規追加用で未ロック行が
+// あれば有効、無ければ全体に効く操作として扱う）
 function applyLockUI() {
   document.querySelectorAll("[data-lock-track]").forEach(box => {
     if (box.classList && box.classList.contains("lockBtn")) return; // ロック解除ボタン自体は無効化しない
     const key = box.dataset.lockTrack;
-    const locked = box.dataset.lockRow != null
-      ? isRowLocked(key, parseInt(box.dataset.lockRow, 10) || 0)
-      : hasAnyLock(key);
+    const locked = box.dataset.lockAdd != null
+      ? !canAddToCategory(key)
+      : box.dataset.lockRow != null
+        ? isRowLocked(key, parseInt(box.dataset.lockRow, 10) || 0)
+        : hasAnyLock(key);
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(box.tagName)) {
       if (locked) { box.disabled = true; box.dataset.lockDisabled = "1"; }
       else if (box.dataset.lockDisabled) { box.disabled = false; delete box.dataset.lockDisabled; }
@@ -1952,8 +1974,8 @@ function updateControlStates() {
   if (exporting) { setExportingUI(true); return; }
   const dis = (id, v) => { const e = $(id); if (e) e.disabled = !!v; };
   const scope = $("effectScope") ? $("effectScope").value : "clip";
-  // 効果の追加先は元の行（効果行）。その行がロック中なら追加系を止める
-  const effectAddLocked = isRowLocked("effect", 0);
+  // 効果の追加先は最初の未ロック行。全体ロック／全行ロックのときだけ追加系を止める
+  const effectAddLocked = !canAddToCategory("effect");
   dis("effectStart", scope !== "range" || effectAddLocked);
   dis("effectDur", scope !== "range" || effectAddLocked);
   dis("effectScope", effectAddLocked); dis("addEffect", effectAddLocked);
@@ -2003,8 +2025,15 @@ function updateControlStates() {
     .forEach(id => dis(id, textMenuLocked));
   ["commonTextStartInput","commonTextDurInput"]
     .forEach(id => dis(id, textTimingLocked));
-  dis("plainAdd", clipBaseLocked); dis("plainPos", clipBaseLocked); dis("plainBgColor", clipBaseLocked);
-  dis("poolAdd", clipBaseLocked || !assets.some(a => a.id === selectedAssetId) || playing || exporting);
+  const clipAddRow = firstUnlockedRow("clip");
+  const clipAddLocked = clipAddRow < 0;
+  dis("plainAdd", clipAddLocked);
+  // 追加先の位置指定は本編（1行目）へ入るときだけ。重ね行へ入るときは再生位置から表示する
+  dis("plainPos", clipAddRow !== 0);
+  dis("plainBgColor", clipAddLocked);
+  document.querySelectorAll("#plainBgPalette button").forEach(b => { b.disabled = clipAddLocked; });
+  dis("poolAdd", clipAddLocked || !assets.some(a => a.id === selectedAssetId) || playing || exporting);
+  dis("addTextItemBtn", !canAddToCategory("text") || playing || exporting);
   dis("clipVolMaster", clipAnyLocked);
   dis("sfxVolMaster", isTrackLocked("sfx"));
   dis("bgmInput", isTrackLocked("bgm")); dis("sfxInput", isTrackLocked("sfx"));
@@ -2034,7 +2063,9 @@ function updateHistoryButtons() {
     isRowLocked("text", rowOf(selClip.textRow));
   const selEffectLocked = !!selClip && effectItems.some(x =>
     x.scope === "clip" && x.clipId === selClip.id && isRowLocked("effect", rowOf(x.tlRow)));
-  dis("dupClipBtn", !hasSel || playing || exporting || selClipLocked || selTextLocked);
+  const dupTextLocked = !!selClip && !!(selClip.text && selClip.text.trim()) &&
+    !canAddToCategory("text");
+  dis("dupClipBtn", !hasSel || playing || exporting || !canAddToCategory("clip") || dupTextLocked);
   dis("tlSplit", !hasSel || playing || exporting || selClipLocked || selTextLocked || selEffectLocked);
   dis("delClipBtn", !hasSel || playing || exporting || selClipLocked);
   dis("tlDelete", playing || exporting || !(selectedBand || (selectedClipIdx >= 0 && clips[selectedClipIdx])));
@@ -3576,7 +3607,7 @@ function renderAssetPool() {
     });
     pool.appendChild(item);
   });
-  $("poolAdd").disabled = !assets.some(a => a.id === selectedAssetId) || playing || exporting || isRowLocked("clip", 0);
+  $("poolAdd").disabled = !assets.some(a => a.id === selectedAssetId) || playing || exporting || !canAddToCategory("clip");
   $("poolDelete").disabled = !assets.some(a => a.id === selectedAssetId) || playing || exporting;
   restoreScroll();
 }
@@ -3585,28 +3616,41 @@ async function addSelectedAssetToTimeline() {
   const asset = assets.find(a => a.id === selectedAssetId);
   if (!asset) { showError("先に素材プールから素材を選んでください。"); return; }
   if (playing || exporting || addingClip) return;
-  if (guardRowLocked("clip", 0)) return;
+  const destRow = guardAddLocked("clip");
+  if (destRow < 0) return;
   if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
   const addDur = asset.type === "video" ? Math.min(asset.srcDur, LIMITS.clipDurSec) : secPer();
-  if (!canGrowTotal(addDur)) { warnTotalDur(); return; }
+  const destStart = destRow > 0 ? clamp(currentT || 0, 0, LIMITS.totalDurSec) : 0;
+  if (destRow === 0 ? !canGrowTotal(addDur)
+                     : Math.max(totalSec(), destStart + addDur) > LIMITS.totalDurSec + 0.001) {
+    warnTotalDur(); return;
+  }
   addingClip = true;
   showError("");
   const epoch = projectEpoch;
   let clip;
   try { clip = await createClipFromAsset(asset); }
   finally { addingClip = false; }
-  if (epoch !== projectEpoch || exporting || playing || restoring || isRowLocked("clip", 0) ||
+  if (epoch !== projectEpoch || exporting || playing || restoring || isRowLocked("clip", destRow) ||
       !assets.some(a => a.id === asset.id) || clips.length >= LIMITS.clips) {
     if (clip.video) clip.video.remove();
     logMsg("読み込み中に状態が変わったため、クリップ追加を取り消しました");
     return;
   }
+  clip.row = destRow;
+  clip.start = destStart;
+  const textDestRow = firstUnlockedRow("text");
+  if (textDestRow >= 0) clip.textRow = textDestRow;
   clips.push(clip);
   selectedClipIdx = clips.length - 1;
   renderClipList(); renderAssetPool(); updateInfo();
   seekTo(titleDur() + clipStarts()[selectedClipIdx] + 0.001);
-  logMsg("タイムラインに追加しました：" + asset.name + "（" + clips.length + "個目、約" + fmt(totalSec()) + "）");
-  showToast("追加しました（" + clips.length + "個目）。次は文字・BGM、または右上の「書き出し」へ。", true);
+  logMsg("タイムラインに追加しました：" + asset.name + "（" + clips.length + "個目" +
+    (destRow > 0 ? "、クリップ" + (destRow + 1) + "行目へ重ね表示" : "") +
+    "、約" + fmt(totalSec()) + "）");
+  showToast("追加しました（" + clips.length + "個目" +
+    (destRow > 0 ? "、クリップ" + (destRow + 1) + "行目" : "") +
+    "）。次は文字・BGM、または右上の「書き出し」へ。", true);
 }
 $("poolAdd").addEventListener("click", addSelectedAssetToTimeline);
 (function initPlainBg() {
@@ -3617,18 +3661,28 @@ $("poolAdd").addEventListener("click", addSelectedAssetToTimeline);
 })();
 $("plainAdd").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardRowLocked("clip", 0)) return;
+  const destRow = guardAddLocked("clip");
+  if (destRow < 0) return;
   if (clips.length >= LIMITS.clips) { showError("クリップは" + LIMITS.clips + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なクリップを削除してください。"); return; }
-  if (!canGrowTotal(2.5)) { warnTotalDur(); return; }
+  const destStart = destRow > 0 ? clamp(currentT || 0, 0, LIMITS.totalDurSec) : 0;
+  if (destRow === 0 ? !canGrowTotal(2.5)
+                     : Math.max(totalSec(), destStart + 2.5) > LIMITS.totalDurSec + 0.001) {
+    warnTotalDur(); return;
+  }
   const pos = $("plainPos").value; // start=先頭 / end=最後尾 / after=選択クリップの後ろ
   let idx = clips.length, posLabel = "最後尾";
-  if (pos === "start") { idx = 0; posLabel = "先頭"; }
+  if (destRow > 0) posLabel = "クリップ" + (destRow + 1) + "行目（重ね表示）";
+  else if (pos === "start") { idx = 0; posLabel = "先頭"; }
   else if (pos === "after") {
     if (selectedClipIdx >= 0 && selectedClipIdx < clips.length) {
       idx = selectedClipIdx + 1; posLabel = "選択クリップの後ろ";
     } else posLabel = "最後尾（選択中のクリップがないため）";
   }
   const clip = createPlainClip();
+  clip.row = destRow;
+  clip.start = destStart;
+  const textDestRow = firstUnlockedRow("text");
+  if (textDestRow >= 0) clip.textRow = textDestRow;
   clip.bgColor = $("plainBgColor").value || "#000000";
   clips.splice(idx, 0, clip);
   selectedClipIdx = idx;
@@ -3954,7 +4008,7 @@ $("textFont").addEventListener("input", () => {
 });
 $("effectSeg").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button");
-  if (!btn || isRowLocked("effect", 0)) return;
+  if (!btn || !canAddToCategory("effect")) return;
   document.querySelectorAll("#effectSeg button").forEach(b => b.classList.toggle("on", b === btn));
   pendingEffectType = btn.dataset.effect;
 });
@@ -4032,12 +4086,13 @@ function renderEffectList() {
 }
 $("addEffect").addEventListener("click", () => {
   if (playing || exporting) return;
-  if (guardRowLocked("effect", 0)) return;
+  const destRow = guardAddLocked("effect");
+  if (destRow < 0) return;
   if (effectItems.length >= LIMITS.effects) { showError("画面効果は" + LIMITS.effects + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要な効果を削除してください。"); return; }
   const scope = $("effectScope").value;
   const item = { id: nextEffectId++, type: pendingEffectType, scope,
     clipId: null, start: clamp(num($("effectStart").value, 0), 0, 600),
-    dur: clamp(num($("effectDur").value, 3), 0.1, 600) };
+    dur: clamp(num($("effectDur").value, 3), 0.1, 600), tlRow: destRow };
   if (scope === "black" && !clips.some(c => c.type === "black")) {
     showError("先に無地背景を追加してください。"); openPanel("plain"); return;
   }
@@ -4051,7 +4106,8 @@ $("addEffect").addEventListener("click", () => {
   showError("");
   effectItems.push(item);
   renderEffectList(); updateInfo(); drawFrame(currentT);
-  logMsg("画面効果を追加しました：" + effectDisplayName(item) + "（" + effectScopeLabel(item) + "）");
+  logMsg("画面効果を追加しました：" + effectDisplayName(item) + "（" + effectScopeLabel(item) +
+    (destRow > 0 ? "、効果" + (destRow + 1) + "行目" : "") + "）");
 });
 
 // 追加文字の一覧（文字メニュー内）。各文字を個別に編集でき、
@@ -4182,7 +4238,7 @@ function renderTextItemList() {
 $("addTextItemBtn").addEventListener("click", () => {
   if (playing || exporting) return;
   if (textItems.length >= 100) { showError("追加文字は100個までです。不要な文字を削除してください。"); return; }
-  if (isTrackLocked("text")) { notifyLocked("text"); return; }
+  if (guardAddLocked("text") < 0) return;
   const start = clamp(currentT || 0, 0, 600), dur = 3;
   // 同じ時間に重なる文字帯が無い文字行へ入れる。無ければ文字行を増やす。
   const busy = [];
@@ -5528,15 +5584,18 @@ let renderStampPaletteOnce = null;
       b.appendChild(im); // 素材のみ表示（名前テキストは出さない。名前はtitle/aria-label）
       b.addEventListener("click", () => {
         if (playing || exporting) return;
-        if (guardRowLocked("stamp", 0)) return;
+        const destRow = guardAddLocked("stamp");
+        if (destRow < 0) return;
         if (!clips.length) { showError("先にクリップを追加してください。スタンプはその位置に入ります。"); openPanel("clips"); return; }
         if (stampItems.length >= LIMITS.stamps) { showError("スタンプは" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なスタンプを削除してください。"); return; }
         const st = { id: nextStampId++, kind: def.id, start: clamp(currentT, 0, 600), dur: 3,
-          x: 0.5, y: 0.42, size: 16, angle: 0, tlRow: 0 };
+          x: 0.5, y: 0.42, size: 16, angle: 0, tlRow: destRow };
         stampItems.push(st);
         selectedBand = { kind: "stamp", stampId: st.id };
         renderStampList(); updateInfo(); drawFrame(currentT);
-        logMsg("スタンプを追加しました：" + stampDisplayName(st) + "（" + fmt(st.start) + "から3秒、プレビューでドラッグ移動、右下ハンドルや2本指で大きさ・角度変更）");
+        logMsg("スタンプを追加しました：" + stampDisplayName(st) + "（" + fmt(st.start) + "から3秒" +
+          (destRow > 0 ? "、スタンプ" + (destRow + 1) + "行目" : "") +
+          "、プレビューでドラッグ移動、右下ハンドルや2本指で大きさ・角度変更）");
       });
       host.appendChild(b);
     });
@@ -5574,18 +5633,21 @@ let renderFramePaletteOnce = null;
       b.appendChild(im); // 素材のみ表示（名前テキストは出さない。名前はtitle/aria-label）
       b.addEventListener("click", () => {
         if (playing || exporting) return;
-        if (guardRowLocked("frame", 0)) return;
+        const destRow = guardAddLocked("frame");
+        if (destRow < 0) return;
         if (!clips.length) { showError("先にクリップを追加してください。飾り枠はその位置に入ります。"); openPanel("clips"); return; }
         if (stampItems.length >= LIMITS.stamps) { showError("スタンプ・飾り枠は合わせて" + LIMITS.stamps + "個までです（この端末のスペック判定：" + DEVICE.label + "）。不要なものを削除してください。"); return; }
         const start = clamp(currentT, 0, 600);
         const rest = totalSec() - start;
         const st = { id: nextStampId++, kind: def.id, start, dur: rest > 0.1 ? Math.min(600, rest) : 3,
           x: 0.5, y: 0.5, size: Math.round(Math.min(outW, outH) / outW * 100), angle: 0,
-          tlRow: 0, frameRow: 0 };
+          tlRow: destRow, frameRow: destRow };
         stampItems.push(st);
         selectedBand = { kind: "stamp", stampId: st.id };
         renderFrameList(); updateInfo(); drawFrame(currentT);
-        logMsg("飾り枠を追加しました：" + frameDisplayName(st) + "（" + fmt(st.start) + "から" + st.dur.toFixed(1) + "秒、プレビューの枠の縁をドラッグで移動、右下ハンドル・2本指・下の一覧のスライダーで大きさ変更）");
+        logMsg("飾り枠を追加しました：" + frameDisplayName(st) + "（" + fmt(st.start) + "から" + st.dur.toFixed(1) + "秒" +
+          (destRow > 0 ? "、飾り枠" + (destRow + 1) + "行目" : "") +
+          "、プレビューの枠の縁をドラッグで移動、右下ハンドル・2本指・下の一覧のスライダーで大きさ変更）");
       });
       host.appendChild(b);
     });
@@ -8664,11 +8726,25 @@ $("dupClipBtn").addEventListener("click", async () => {
   const idx = selectedClipIdx;
   if (idx < 0 || idx >= clips.length) { showError("複製するクリップを帯で選んでください。"); return; }
   const c = clips[idx];
-  if (guardRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS))) return;
-  if (rowOf(c.row, MAX_CLIP_ROWS) === 0 && !canGrowTotal(c.dur)) { warnTotalDur(); return; }
-  if (c.text && c.text.trim() && guardRowLocked("text", rowOf(c.textRow))) return;
+  const srcRow = rowOf(c.row, MAX_CLIP_ROWS);
+  const destRow = isRowLocked("clip", srcRow) ? guardAddLocked("clip") : srcRow;
+  if (destRow < 0) return;
+  const srcStart = clipStarts()[idx] || 0;
+  if (destRow === 0 && !canGrowTotal(c.dur)) { warnTotalDur(); return; }
+  if (destRow > 0 && Math.max(totalSec(), srcStart + c.dur) > LIMITS.totalDurSec + 0.001) {
+    warnTotalDur(); return;
+  }
+  let textDestRow = rowOf(c.textRow);
+  if (isRowLocked("text", textDestRow)) {
+    textDestRow = firstUnlockedRow("text");
+    if (textDestRow < 0 && c.text && c.text.trim()) { guardAddLocked("text"); return; }
+    if (textDestRow < 0) textDestRow = rowOf(c.textRow);
+  }
   const rec = clipRecord(c);
   delete rec.id;
+  rec.row = destRow;
+  rec.start = destRow > 0 ? srcStart : 0;
+  rec.textRow = textDestRow;
   const epoch = projectEpoch;
   addingClip = true;
   let nc;
@@ -8682,7 +8758,8 @@ $("dupClipBtn").addEventListener("click", async () => {
   } finally { addingClip = false; }
   const curIdx = clips.indexOf(c);
   if (epoch !== projectEpoch || exporting || playing || restoring ||
-      isRowLocked("clip", rowOf(c.row, MAX_CLIP_ROWS)) ||
+      isRowLocked("clip", destRow) ||
+      (nc.text && nc.text.trim() && isRowLocked("text", rowOf(nc.textRow))) ||
       curIdx < 0 || clips.length >= LIMITS.clips) {
     if (nc && nc.video) nc.video.remove();
     logMsg("読み込み中に状態が変わったため、複製を取り消しました");
@@ -8692,7 +8769,8 @@ $("dupClipBtn").addEventListener("click", async () => {
   selectedClipIdx = curIdx + 1;
   renderClipList(); renderAssetPool(); updateInfo();
   seekTo(titleDur() + clipStarts()[selectedClipIdx] + 0.001);
-  logMsg("クリップを複製しました：" + c.name);
+  logMsg("クリップを複製しました：" + c.name +
+    (destRow !== srcRow ? "（クリップ" + (destRow + 1) + "行目へ追加）" : ""));
 });
 $("delClipBtn").addEventListener("click", () => {
   if (playing || exporting) return;
