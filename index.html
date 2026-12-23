@@ -143,7 +143,8 @@
     background: rgba(0,0,0,.62); color: #fff; padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .assetItem .usedBadge { position: absolute; top: 2px; right: 2px; font-size: 10px; font-weight: 700;
     background: rgba(0,194,255,.9); color: #fff; border-radius: 999px; padding: 1px 6px; }
-  #poolEmpty { font-size: 11px; color: #a8a8c8; line-height: 1.6; padding: 4px 2px; }
+  /* 空表示はグリッドの1マスに閉じ込めず全幅で表示（右側の余白をなくす） */
+  #poolEmpty { grid-column: 1 / -1; font-size: 12px; color: #a8a8c8; line-height: 1.6; padding: 4px 2px; }
   #poolOps { flex: none; display: flex; gap: 6px; margin-top: 8px; }
   #poolOps button { height: 42px; min-height: 42px; padding: 8px 12px; font-size: 14px; flex: 1; }
   #poolAdd { background: linear-gradient(90deg, #7b5cff, #00c2ff); border: none; color: #fff; }
@@ -415,6 +416,9 @@
   @media (max-width: 430px) { #timelineCard #aspectInfo { display: none; } }
 
   #expandBtn { flex: none; }
+  /* 拡大・サイズ・閉じるは折り返しても離れないよう1組にする */
+  .seekBtnGroup { display: inline-flex; gap: 6px; flex: none; align-items: center; }
+  #sizeBtn.on { background: linear-gradient(90deg, #7b5cff, #00c2ff); border-color: transparent; color: #fff; }
   #closeExpandBtn { display: none; flex: none; }
   #previewCard.expanded {
     position: fixed; inset: 0; z-index: 100; margin: 0; border-radius: 0;
@@ -572,8 +576,7 @@
     <button type="button" class="cancelExport" title="書き出しをキャンセル">✕ 書き出し中止</button>
     <input type="range" id="seekBar" min="0" max="0" step="0.01" value="0">
     <div class="info" id="timeInfo">0.0秒 / 0.0秒</div>
-    <button id="expandBtn" type="button" title="プレビューを拡大" aria-label="プレビューを拡大">⛶ 拡大</button>
-    <button id="closeExpandBtn" type="button" title="拡大を閉じる">✕ 閉じる</button>
+    <span class="seekBtnGroup"><button id="expandBtn" type="button" title="プレビューを拡大" aria-label="プレビューを拡大">⛶ 拡大</button><button id="sizeBtn" type="button" data-open="size" title="出力サイズを設定（最初に決めるのがおすすめ）" aria-label="サイズ設定を開く">📐 サイズ</button><button id="closeExpandBtn" type="button" title="拡大を閉じる">✕ 閉じる</button></span>
   </div>
 </div>
 </div>
@@ -858,7 +861,7 @@
 <div class="card" data-cat="help">
   <div class="panelHead"><h2>❓ 使い方ヘルプ・ログ</h2><span class="summary" id="sum-help"></span><button type="button" class="closeBtn" title="閉じる">∧ 閉じる</button></div><div class="panelBody">
   <div class="info" style="line-height:1.9">
-  1. 「クリップ」で素材を取り込み、素材プールで選んで「＋ 追加」<br>
+  1. 最初にプレビュー下の「📐 サイズ」で出力サイズを決め、「クリップ」で素材を取り込み、素材プールで選んで「＋ 追加」<br>
   プレビューの赤い点線の内側が完成品（動画）の範囲です。点線の外側の斜線の余白は動画に含まれず、点線自体も書き出しには入りません<br>
   2. タイムラインの帯をドラッグして並び替え・長さ変更。＋−で拡大縮小。<br>
   行：文字・効果・スタンプ・飾り枠はそれぞれ別の行に表示されます。同じカテゴリで同じタイミングに重なる帯は、元の行の左端の「＋」でそのカテゴリの行を下に増やし（効果2、効果3…。＋は元の行についたままです）、帯を上下にドラッグして同じカテゴリの別の行へ分けてください（PCでは帯を選んでAlt＋↑↓でも行移動。行は表示のみで、プレビュー・書き出しの重なり順は変わりません）。追加した行の「×」でその行を消すと、中の帯は1つ下の行へ移ります（最後の行を消した場合は1つ上の行へ。帯自体は消えません）。クリップも元の行の「＋」で行を下に増やせて、クリップ2以降のクリップは本編の上に小さく重なって表示されます（番号が大きいほど前面。写真を動画の上に重ねる等）。重ねたクリップは横ドラッグで開始位置、プレビューでドラッグして位置、2本指／ホイールで大きさを変えられます。重ねた動画の音は各クリップの音量・ミュート・フェード設定どおりに重なり、切り替え効果は本編（1行目）だけに効きます（重ねクリップは短いフェードで出入りします）。全体ロック・行ロック中の帯は行移動できず、ロック中の行・ロック中の帯が移る行の削除もできません（空の行の追加はできます。移動先の行がロック中でも行移動できません）<br>赤い再生線は再生バーかクリップ帯タップで移動し、タイムラインのスワイプは左右スクロールだけです。切り替え効果は初期値が一括適用で、「選択クリップの後」に切り替えると、選択したクリップ（無地背景含む）の直後の境目だけ個別に設定できます<br>
@@ -917,7 +920,7 @@
   <div id="log"></div>
 </div></div>
 </main>
-<nav id="bottomMenu"><button type="button" data-open="clips"><span class="ic">🎞</span>クリップ</button><button type="button" data-open="text"><span class="ic">T</span>文字</button><button type="button" data-open="stamp"><span class="ic">★</span>スタンプ</button><button type="button" data-open="group"><span class="ic">🔗</span>グループ</button><button type="button" data-open="frame"><span class="ic">🖼</span>飾り枠</button><button type="button" data-open="effect"><span class="ic">✨</span>画面効果</button><button type="button" data-open="trans"><span class="ic">🔀</span>切り替え</button><button type="button" data-open="bgm"><span class="ic">🎵</span>BGM</button><button type="button" data-open="sfx"><span class="ic">🔊</span>効果音</button><button type="button" data-open="size"><span class="ic">📐</span>サイズ・書き出し</button><button type="button" data-open="help"><span class="ic">❓</span>ヘルプ・ログ</button></nav>
+<nav id="bottomMenu"><button type="button" data-open="clips"><span class="ic">🎞</span>クリップ</button><button type="button" data-open="text"><span class="ic">T</span>文字</button><button type="button" data-open="stamp"><span class="ic">★</span>スタンプ</button><button type="button" data-open="group"><span class="ic">🔗</span>グループ</button><button type="button" data-open="frame"><span class="ic">🖼</span>飾り枠</button><button type="button" data-open="effect"><span class="ic">✨</span>画面効果</button><button type="button" data-open="trans"><span class="ic">🔀</span>切り替え</button><button type="button" data-open="bgm"><span class="ic">🎵</span>BGM</button><button type="button" data-open="sfx"><span class="ic">🔊</span>効果音</button><button type="button" data-open="help"><span class="ic">❓</span>ヘルプ・ログ</button></nav>
 
 <script>
 "use strict";
@@ -6973,7 +6976,7 @@ function openPanel(cat) {
   const prevCat = currentPanelCat();
   document.querySelectorAll("#panelArea .card").forEach(c =>
     c.classList.toggle("open", c.dataset.cat === cat));
-  document.querySelectorAll("#bottomMenu button").forEach(b =>
+  document.querySelectorAll("#bottomMenu button, #sizeBtn").forEach(b =>
     b.classList.toggle("on", b.dataset.open === cat));
   $("panelHint").style.display = cat ? "none" : "";
   if (cat === "text" && typeof syncTextMenu === "function") syncTextMenu();
@@ -7039,7 +7042,7 @@ function revealClipInPanel(idx, opts) {
     catch (e) { panel.scrollTop = top; }
   });
 }
-document.querySelectorAll("#bottomMenu button").forEach(btn => {
+document.querySelectorAll("#bottomMenu button, #sizeBtn").forEach(btn => {
   btn.addEventListener("click", () => {
     const cat = btn.dataset.open;
     const card = document.querySelector('#panelArea .card[data-cat="' + cat + '"]');
